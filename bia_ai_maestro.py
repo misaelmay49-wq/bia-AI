@@ -123,8 +123,7 @@ class Maestro:
     def ver_todo(self):
         return [dict(c) for c in self.conocimiento if isinstance(c, dict)]
 
-if __name__ == "__main__":
-    print("--- BIA AI V3.8 - Maestro Final Definitivo ---")
+    print("--- BIA AI V3.8 ---")
     bia = Maestro()
     while True:
         t = input("\n¿Qué le enseñas? (salir): ")
@@ -149,3 +148,5 @@ if __name__ == "__main__":
 
     def contar(self):
         return len(self.ver_todo())
+        
+   if __name__ == "__main__":

@@ -1,0 +1,77 @@
+from flask import Flask, render_template, request, jsonify
+from functools import wraps
+import os
+from bia_ai_maestro import Maestro
+
+app = Flask(__name__)
+bia = Maestro()
+
+PASSWORD = os.environ.get("BIA_PASSWORD")
+if not PASSWORD:
+    raise RuntimeError("Falta BIA_PASSWORD")
+USUARIO = os.environ.get("BIA_USER", "jalupa")
+
+def login_requerido(f):
+    @wraps(f)
+    def decorado(*args, **kwargs):
+        auth = request.authorization
+        if not auth or auth.username != USUARIO or auth.password != PASSWORD:
+            return jsonify({"error": "No autorizado"}), 401, {'WWW-Authenticate': 'Basic realm="BIA Maestro"'}
+        return f(*args, **kwargs)
+    return decorado
+
+@app.route("/")
+@login_requerido
+def home():
+    return render_template("maestro.html")
+
+@app.route("/api/ensenar", methods=["POST"])
+@login_requerido
+def api_ensenar():
+    if not request.is_json:
+        return jsonify({"error": "Se requiere JSON"}), 400
+    data = request.get_json(silent=True)
+    if data is None:
+        return jsonify({"error": "JSON malformado"}), 400
+    if not isinstance(data, dict):
+        return jsonify({"error": "JSON debe ser objeto"}), 400
+    texto = data.get("texto")
+    tipo = data.get("tipo")
+    if texto is None or tipo is None:
+        return jsonify({"error": "Faltan campos: texto y tipo"}), 400
+    if not isinstance(texto, str) or not isinstance(tipo, str):
+        return jsonify({"error": "texto y tipo deben ser texto"}), 400
+
+    resultado = bia.ensenar(texto, tipo)
+
+    if not isinstance(resultado, dict):
+        return jsonify({"error": "Respuesta interna inesperada"}), 500
+
+    # Validación estricta punto A: ok debe ser booleano real
+    ok_val = resultado.get("ok")
+    if ok_val is True:
+        return jsonify({"mensaje": resultado.get("mensaje"), "total": bia.contar(), "registro": resultado.get("registro")})
+    elif ok_val is False:
+        return jsonify({"error": resultado.get("error", "Error"), "total": bia.contar()}), 400
+    else:
+        return jsonify({"error": "Contrato interno inválido: ok debe ser booleano"}), 500
+
+@app.route("/api/listar")
+@login_requerido
+def api_listar():
+    return jsonify(bia.ver_todo())
+
+@app.route("/api/buscar/<termino>")
+@login_requerido
+def api_buscar(termino):
+    return jsonify(bia.buscar(termino))
+
+@app.route("/api/contar")
+@login_requerido
+def api_contar():
+    return jsonify({"total": bia.contar()})
+
+if __name__ == "__main__":
+    host = os.environ.get("BIA_HOST", "127.0.0.1")
+    debug_mode = os.environ.get("BIA_ENV") == "dev"
+    app.run(host=host, port=5000, debug=debug_mode)

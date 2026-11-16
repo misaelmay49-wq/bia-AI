@@ -129,3 +129,12 @@ if __name__ == "__main__":
             break
         tp = input(f"Tipo {TIPOS_VALIDOS}: ")
         print(bia.ensenar(t, tp))
+
+         def buscar(self, termino):
+        termino = termino.lower().strip()
+        if not termino:
+            return []
+        return [c for c in self.conocimiento if termino in c["texto"].lower() or termino in c["tipo"].lower()]
+
+    def contar(self):
+        return len(self.ver_todo())

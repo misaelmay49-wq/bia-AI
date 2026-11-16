@@ -148,4 +148,4 @@ if __name__ == "__main__":
      ]
 
     def contar(self):
-        return len(self.ver_todo()
+        return len(self.ver_todo())

@@ -113,7 +113,11 @@ class Maestro:
         except Exception as e:
             self.conocimiento.pop()
             return {"ok": False, "error": f"Error al guardar: {e}"}
-        return f"✅ Aprendido [{tipo}] #{registro['id_numerico']}"
+        return {
+          "ok": True,
+          "mensaje": f"Aprendido [{tipo}] #{registro['id_numerico']}",
+          "registro": dict(registro)
+        }
 
     def ver_todo(self):
         return [dict(c) for c in self.conocimiento if isinstance(c, dict)]
@@ -128,7 +132,7 @@ if __name__ == "__main__":
         tp = input(f"Tipo {TIPOS_VALIDOS}: ")
         print(bia.ensenar(t, tp))
 
-         def buscar(self, termino):
+    def buscar(self, termino):
         termino = termino.lower().strip()
         if not termino:
             return []

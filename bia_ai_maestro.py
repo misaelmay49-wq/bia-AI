@@ -77,16 +77,14 @@ class Maestro:
 
     def ensenar(self, texto, tipo):
         if not isinstance(texto, str):
-            return "❌ Debe ser texto"
+            return {"ok": False, "error": "Debe ser texto"}
         texto_limpio = texto.strip()
         if not texto_limpio or len(texto_limpio) < 10:
-            return "❌ Texto muy corto (mín 10 caracteres)"
-
+            return {"ok": False, "error": "Texto muy corto (mín 10 caracteres)"}
         if not isinstance(tipo, str):
-            return "❌ Tipo inválido"
+            return {"ok": False, "error": "Tipo inválido"}
         tipo = tipo.strip().lower()
-        if tipo not in TIPOS_VALIDOS:
-            return f"❌ Usa: {', '.join(TIPOS_VALIDOS)}"
+            return {"ok": False, "error": f"Usa: {', '.join(TIPOS_VALIDOS)}"}
 
         max_id = max(
             (
@@ -114,7 +112,7 @@ class Maestro:
             self._guardado_atomico(self.conocimiento)
         except Exception as e:
             self.conocimiento.pop()
-            return f"❌ Error al guardar: {e}"
+            return {"ok": False, "error": f"Error al guardar: {e}"}
         return f"✅ Aprendido [{tipo}] #{registro['id_numerico']}"
 
     def ver_todo(self):

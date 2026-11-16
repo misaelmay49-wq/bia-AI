@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIA Maestro - Jalupa Privado</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#0f1115;color:#e5e7eb;padding:16px;max-width:720px;margin:auto}
+h2{font-size:22px;margin:12px 0 4px}
+.small{font-size:12px;opacity:0.6;margin-bottom:12px}
+.card{background:#1a1d24;padding:16px;border-radius:16px;margin:14px 0;border:1px solid #2a2e38}
+label{font-size:13px;opacity:0.8;margin-top:10px;display:block}
+textarea,input,select{width:100%;padding:14px;border-radius:12px;background:#0f1115;border:1px solid #333;color:#fff;margin-top:6px;font-size:16px;outline:none}
+button{width:100%;padding:14px;border-radius:12px;border:none;background:#4f46e5;color:#fff;font-weight:700;margin-top:12px;font-size:16px}
+button:disabled{opacity:0.5;pointer-events:none}
+.item{padding:12px;background:#0f1115;border-radius:12px;margin:10px 0;border-left:4px solid #4f46e5;word-break:break-word}
+.ok{color:#22c55e;font-weight:600}.err{color:#ef4444;font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;background:#2a2e38;font-size:11px;margin-right:4px}
+#msg{min-height:20px;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<h2>🧠 BIA Maestro - Jalupa</h2>
+<p class="small">Panel privado • Total: <b id="count">0</b></p>
+
+<div class="card">
+<label>¿Qué aprendiste hoy?</label>
+<textarea id="texto" rows="3"></textarea>
+<select id="tipo"><option value="temporada">temporada</option><option value="proveedor">proveedor</option><option value="margen">margen</option><option value="comportamiento">comportamiento</option></select>
+<button id="btnEnsenar" onclick="ensenar()">🚀 Enseñar a BIA</button>
+<div id="msg"></div>
+</div>
+
+<div class="card">
+<label>Buscar</label>
+<input id="buscar" placeholder="Ej: aceite, Italika" oninput="buscar()">
+<div id="lista" style="margin-top:12px"></div>
+</div>
+
+<script>
+function escapeHtml(t){ if(t==null) return ''; const d=document.createElement('div'); d.textContent=String(t); return d.innerHTML; }
+let buscarController = null;
+let ultimaOperacionId = 0;
+
+async function listar(){
+ const opId = ++ultimaOperacionId;
+ try{
+  const r=await fetch('/api/listar'); if(!r.ok) throw new Error('Error al consultar');
+  const data=await r.json(); if(!Array.isArray(data)) throw new Error('Respuesta inválida');
+  if(opId !== ultimaOperacionId) return;
+  document.getElementById('count').innerText=data.length; render(data);
+ }catch(e){ if(opId !== ultimaOperacionId) return; document.getElementById('lista').innerHTML=`<p class="err">❌ ${escapeHtml(e.message)}</p>`; }
+}
+function render(data){
+ if(!data || data.length===0){ document.getElementById('lista').innerHTML='<p class="small">Sin datos</p>'; return; }
+ document.getElementById('lista').innerHTML=data.slice().reverse().map(c=>`
+  <div class="item"><span class="badge">#${escapeHtml(c.id_numerico ?? '')}</span><span class="badge">${escapeHtml(c.tipo || '')}</span><div style="margin-top:6px">${escapeHtml(c.texto || '')}</div><div class="small" style="margin-top:6px">${escapeHtml(c.fecha ? new Date(c.fecha).toLocaleString('es-MX') : '')}</div></div>
+ `).join('');
+}
+async function ensenar(){
+ const btn=document.getElementById('btnEnsenar'); const texto=document.getElementById('texto').value; const tipo=document.getElementById('tipo').value; const msgEl=document.getElementById('msg');
+ if(!texto.trim()){ msgEl.innerHTML='<span class="err">❌ Escribe algo</span>'; return; }
+ const opId=++ultimaOperacionId; if(buscarController) buscarController.abort(); buscarController=null;
+ btn.disabled=true; msgEl.innerHTML='Enseñando...';
+ try{
+  const r=await fetch('/api/ensenar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texto,tipo})});
+  const contentType=r.headers.get('content-type')||''; if(!contentType.includes('application/json')){ const txt=await r.text(); throw new Error('Servidor devolvió no JSON: '+txt.slice(0,100)); }
+  let j; try{ j=await r.json(); }catch(e){ throw new Error('JSON inválido del servidor'); }
+  
+  if(opId !== ultimaOperacionId) return; // <- PARCHE FINAL QUE MARCÓ CHATGPT
+
+  if(r.ok){ msgEl.innerHTML=`<span class="ok">✅ ${escapeHtml(j.mensaje)}</span>`; document.getElementById('texto').value=''; }else{ msgEl.innerHTML=`<span class="err">❌ ${escapeHtml(j.error)}</span>`; }
+  if(j.total!==undefined) document.getElementById('count').innerText=String(j.total);
+  const filtro=document.getElementById('buscar').value.trim(); if(filtro){ buscar(); }else{ listar(); }
+ }catch(e){ if(e.name==='AbortError') return; if(opId !== ultimaOperacionId) return; msgEl.innerHTML=`<span class="err">❌ ${escapeHtml(e.message)}</span>`; }finally{ btn.disabled=false; }
+}
+async function buscar(){
+ const t=document.getElementById('buscar').value.trim(); if(!t){ if(buscarController) buscarController.abort(); buscarController=null; listar(); return; }
+ if(buscarController) buscarController.abort(); buscarController=new AbortController(); const opId=++ultimaOperacionId;
+ try{
+  const r=await fetch('/api/buscar/'+encodeURIComponent(t),{signal:buscarController.signal}); if(!r.ok) throw new Error('Error búsqueda'); const data=await r.json(); if(!Array.isArray(data)) throw new Error('Respuesta inválida');
+  if(opId !== ultimaOperacionId) return; render(data);
+ }catch(e){ if(e.name==='AbortError') return; if(opId !== ultimaOperacionId) return; document.getElementById('lista').innerHTML=`<p class="err">❌ ${escapeHtml(e.message)}</p>`; }
+}
+listar();
+</script>
+</body>
+</html>

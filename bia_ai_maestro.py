@@ -133,10 +133,18 @@ if __name__ == "__main__":
         print(bia.ensenar(t, tp))
 
     def buscar(self, termino):
-        termino = termino.lower().strip()
-        if not termino:
-            return []
-        return [c for c in self.conocimiento if termino in c["texto"].lower() or termino in c["tipo"].lower()]
+     if not isinstance(termino, str):
+        return []
+
+     termino = termino.lower().strip()
+     if not termino:
+         return []
+
+     return [
+         c for c in self.ver_todo()
+         if termino in str(c.get("texto", "")).lower()
+         or termino in str(c.get("tipo", "")).lower()
+     ]
 
     def contar(self):
         return len(self.ver_todo()

@@ -84,7 +84,7 @@ class Maestro:
         if not isinstance(tipo, str):
             return {"ok": False, "error": "Tipo inválido"}
         tipo = tipo.strip().lower()
-        if tipo not in TIPOS_VALIDOS 
+        if tipo not in TIPOS_VALIDOS: 
             return {"ok": False, "error": f"Usa: {', '.join(TIPOS_VALIDOS)}"}
 
         max_id = max(

@@ -123,15 +123,6 @@ class Maestro:
     def ver_todo(self):
         return [dict(c) for c in self.conocimiento if isinstance(c, dict)]
 
-    print("--- BIA AI V3.8 ---")
-    bia = Maestro()
-    while True:
-        t = input("\n¿Qué le enseñas? (salir): ")
-        if t.strip().lower() == "salir":
-            break
-        tp = input(f"Tipo {TIPOS_VALIDOS}: ")
-        print(bia.ensenar(t, tp))
-
     def buscar(self, termino):
      if not isinstance(termino, str):
         return []
@@ -149,4 +140,12 @@ class Maestro:
     def contar(self):
         return len(self.ver_todo())
         
-   if __name__ == "__main__":
+if __name__ == "__main__":
+    print("--- BIA AI V3.8 ---")
+    bia = Maestro()
+    while True:
+        t = input("\n¿Qué le enseñas? (salir): ")
+        if t.strip().lower() == "salir":
+            break
+        tp = input(f"Tipo {TIPOS_VALIDOS}: ")
+        print(bia.ensenar(t, tp))

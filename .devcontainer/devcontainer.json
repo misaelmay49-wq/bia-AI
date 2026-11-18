@@ -1,0 +1,1 @@
+{ "forwardPorts": [5000], "portsAttributes": { "5000": { "label": "BIA Maestro", "onAutoForward": "openBrowser" } }, "postStartCommand": "export BIA_USER=jalupa && export BIA_PASSWORD=jalupa123 && nohup python ai_app.py > /tmp/bia.log 2>&1 &" }

@@ -1,9 +1,12 @@
+
 {
   "forwardPorts": [5000],
   "portsAttributes": {
     "5000": {
       "label": "BIA Maestro",
-      "onAutoForward": "openBrowser"
+      "onAutoForward": "openBrowser",
+      "visibility": "public"
     }
-  }
+  },
+  "postStartCommand": "pip install flask flask-cors -q && nohup python ai_app.py > bia.log 2>&1 &"
 }

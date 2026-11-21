@@ -67,12 +67,43 @@ def entrenar(vueltas=500, tasa=0.3):
         print("SI APRENDIO - El error bajo con medicion precisa y comparable")
     else:
         print("NO APRENDIO - Hay que revisar tasa o ejemplos")
+    
     ok = red.guardar("pesos_bia.json")
+
     if ok:
         print("Memoria guardada correctamente")
+
+        print("\n=== PRUEBA DE RECUPERACION DE MEMORIA ===")
+
+        red_nueva = RedNeuronal()
+
+        if red_nueva.cargar("pesos_bia.json"):
+            print("Memoria cargada correctamente")
+
+            datos_prueba = EJEMPLOS[0]["entrada"]
+
+            resultado_original = red.pensar(datos_prueba)["_salida"]
+            resultado_cargado = red_nueva.pensar(datos_prueba)["_salida"]
+
+            print("Red original:", resultado_original)
+            print("Red recuperada:", resultado_cargado)
+
+            diferencias = [
+                abs(resultado_original[i] - resultado_cargado[i])
+                for i in range(3)
+            ]
+
+            if max(diferencias) < 0.000001:
+                print("PRUEBA SUPERADA: La memoria se recupero correctamente")
+            else:
+                print("ERROR: Los resultados no coinciden")
+        else:
+            print("ERROR: No se pudo recuperar la memoria")
     else:
-        print("FALLO al guardar memoria - Los pesos se perderan al cerrar")
+        print("FALLO al guardar memoria")
     return red
+
+        
 
 if __name__ == "__main__":
     entrenar(vueltas=500, tasa=0.3)

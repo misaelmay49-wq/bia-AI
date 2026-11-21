@@ -18,4 +18,4 @@ jobs:
           python-version: "3.12"
 
       - name: Ejecutar prueba
-        run: python prueba_red.py
+        run: python aprendizaje.py

@@ -45,4 +45,3 @@ class Neurona:
             self.pesos[i] += tasa * delta * self.ultimas_entradas[i]
         self.sesgo += tasa * delta
         return self.pesos
-import

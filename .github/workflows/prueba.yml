@@ -18,5 +18,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Recuperar memoria de BIA AI
+        uses: actions/cache@v4
+        with:
+          path: pesos_bia.json
+          key: bia-memoria-v1
+
       - name: Ejecutar aprendizaje
         run: python aprendizaje.py

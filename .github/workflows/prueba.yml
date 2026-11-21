@@ -22,7 +22,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: pesos_bia.json
-          key: bia-memoria-v1
+          key: bia-memoria-${{ github.run_id }}
+          restore-keys: |
+           bia-memoria-
 
       - name: Ejecutar aprendizaje
         run: python aprendizaje.py

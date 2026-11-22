@@ -54,7 +54,7 @@ def entrenar(vueltas=500, tasa=0.3):
     error_antes = probar(red, "ANTES DE ENTRENAR")
     print(f"\n--- Entrenando {vueltas} vueltas con {len(EJEMPLOS)} ejemplos ---")
     for vuelta in range(1, vueltas + 1):
-    for e in EJEMPLOS:
+      for e in EJEMPLOS:
         red.aprender(e["entrada"], e["esperado"], tasa=tasa)
 
     if vuelta % 100 == 0:

@@ -57,9 +57,9 @@ def entrenar(vueltas=500, tasa=0.3):
       for e in EJEMPLOS:
         red.aprender(e["entrada"], e["esperado"], tasa=tasa)
 
-    if vuelta % 100 == 0:
-        error_vuelta = calcular_error(red)
-        print(f"Vuelta {vuelta} - Error: {round(error_vuelta, 4)}")
+      if vuelta % 100 == 0:
+          error_vuelta = calcular_error(red)
+          print(f"Vuelta {vuelta} - Error: {round(error_vuelta, 4)}")
     error_despues = probar(red, "DESPUES DE ENTRENAR")
     print(f"\n=== RESULTADO FINAL ===")
     print(f"Error antes: {round(error_antes, 4)}")

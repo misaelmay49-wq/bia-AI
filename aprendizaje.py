@@ -51,7 +51,6 @@ def probar(red, titulo="PRUEBA"):
 
 def entrenar(vueltas=500, tasa=0.3):
     red = RedNeuronal()
-    red.cargar("pesos_bia.json")
     error_antes = probar(red, "ANTES DE ENTRENAR")
     print(f"\n--- Entrenando {vueltas} vueltas con {len(EJEMPLOS)} ejemplos ---")
     for vuelta in range(1, vueltas + 1):

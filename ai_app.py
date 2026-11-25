@@ -6,9 +6,12 @@ from bia_ai_maestro import Maestro
 app = Flask(__name__)
 bia = Maestro()
 
+AUTH_ACTIVO = os.environ.get("BIA_AUTH", "on").lower() != "off"
 PASSWORD = os.environ.get("BIA_PASSWORD")
-if not PASSWORD:
+if AUTH_ACTIVO and not PASSWORD:
     raise RuntimeError("Falta BIA_PASSWORD")
+if not PASSWORD:
+    PASSWORD = "off"
 USUARIO = os.environ.get("BIA_USER", "jalupa")
 
 def login_requerido(f):

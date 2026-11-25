@@ -17,6 +17,8 @@ USUARIO = os.environ.get("BIA_USER", "jalupa")
 def login_requerido(f):
     @wraps(f)
     def decorado(*args, **kwargs):
+        if not AUTH_ACTIVO:
+            return f(*args, **kwargs)
         auth = request.authorization
         if not auth or auth.username != USUARIO or auth.password != PASSWORD:
             return jsonify({"error": "No autorizado"}), 401, {'WWW-Authenticate': 'Basic realm="BIA Maestro"'}

@@ -68,6 +68,7 @@ class RazonadorBIA:
         return contexto
 
 
+    
     def analizar(
         self,
         datos_actuales,
@@ -82,12 +83,19 @@ class RazonadorBIA:
 
         resultado = {
             "ok": True,
-            "estado": "contexto_preparado",
+            "estado": "pendiente_de_razonamiento",
             "contexto": contexto,
-            "hipotesis": [],
-            "evidencias": [],
-            "conclusiones": [],
-            "incertidumbres": []
+            "investigaciones": [],
+            "resumen": {
+                "hechos": 2,
+                "conocimientos": len(
+                    contexto["conocimientos"]["contenido"]
+                ),
+                "hipotesis": 0,
+                "evidencias": 0,
+                "conclusiones": 0,
+                "incertidumbres": 0
+            }
         }
 
         self.ultima_investigacion = resultado

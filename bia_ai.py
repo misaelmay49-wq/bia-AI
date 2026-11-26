@@ -1,20 +1,128 @@
+
+import os
+import json
+import sqlite3
+
 from conector_maestro import ConectorMaestro
+
 
 class BIAAI:
 
     def __init__(self):
         self.maestro = ConectorMaestro()
-        self.conocimientos_maestro = []
+
+        self.archivo_db = os.environ.get(
+            "BIA_AI_DB",
+            "bia_ai_memoria.sqlite3"
+        )
+
+        self._inicializar_memoria()
+        self.conocimientos_maestro = self._cargar_memoria()
+
+    def _conectar_db(self):
+        conexion = sqlite3.connect(self.archivo_db, timeout=15)
+        conexion.row_factory = sqlite3.Row
+        return conexion
+
+    def _inicializar_memoria(self):
+        with self._conectar_db() as db:
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS conocimientos (
+                    id_unico TEXT PRIMARY KEY,
+                    id_numerico INTEGER,
+                    texto TEXT NOT NULL,
+                    tipo TEXT,
+                    origen TEXT,
+                    estado TEXT,
+                    fecha TEXT,
+                    datos_json TEXT NOT NULL
+                )
+            """)
+
+    def _cargar_memoria(self):
+        with self._conectar_db() as db:
+            registros = db.execute("""
+                SELECT datos_json
+                FROM conocimientos
+                ORDER BY id_numerico
+            """).fetchall()
+
+        return [
+            json.loads(registro["datos_json"])
+            for registro in registros
+        ]
 
     def sincronizar_maestro(self):
-        datos = self.maestro.obtener_todos()
+        try:
+            datos = self.maestro.obtener_todos()
 
-        self.conocimientos_maestro = datos
+            if not isinstance(datos, list):
+                raise ValueError("Maestro devolvió una lista inválida")
 
-        return {
-            "ok": True,
-            "total": len(self.conocimientos_maestro)
-        }
+            preparados = []
+            identificadores = set()
+
+            for registro in datos:
+                if not isinstance(registro, dict):
+                    raise ValueError("Registro inválido recibido")
+
+                identificador = registro.get("id_unico")
+                texto = registro.get("texto")
+
+                if not isinstance(identificador, str) or not identificador:
+                    raise ValueError("Conocimiento sin identificador válido")
+
+                if not isinstance(texto, str):
+                    raise ValueError("Conocimiento sin texto válido")
+
+                if identificador in identificadores:
+                    raise ValueError("Maestro devolvió identificadores duplicados")
+
+                identificadores.add(identificador)
+
+                preparados.append((
+                    identificador,
+                    registro.get("id_numerico"),
+                    texto,
+                    registro.get("tipo"),
+                    registro.get("origen"),
+                    registro.get("estado"),
+                    registro.get("fecha"),
+                    json.dumps(registro, ensure_ascii=False)
+                ))
+
+            with self._conectar_db() as db:
+                db.executemany("""
+                    INSERT INTO conocimientos (
+                        id_unico, id_numerico, texto,
+                        tipo, origen, estado, fecha, datos_json
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(id_unico) DO UPDATE SET
+                        id_numerico = excluded.id_numerico,
+                        texto = excluded.texto,
+                        tipo = excluded.tipo,
+                        origen = excluded.origen,
+                        estado = excluded.estado,
+                        fecha = excluded.fecha,
+                        datos_json = excluded.datos_json
+                """, preparados)
+
+            self.conocimientos_maestro = self._cargar_memoria()
+
+            return {
+                "ok": True,
+                "recibidos": len(datos),
+                "total": len(self.conocimientos_maestro)
+            }
+
+        except Exception as error:
+            return {
+                "ok": False,
+                "error": str(error),
+                "total": len(self.conocimientos_maestro)
+            }
 
     def consultar_conocimientos(self):
         return list(self.conocimientos_maestro)
+

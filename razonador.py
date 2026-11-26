@@ -17,6 +17,7 @@ class RazonadorBIA:
 
         return copy.deepcopy(datos)
 
+    
     def preparar_contexto(
         self,
         datos_actuales,
@@ -39,12 +40,33 @@ class RazonadorBIA:
         )
 
         contexto = {
-            "datos_actuales": actuales,
-            "historial": historicos,
-            "conocimientos_maestro": conocimientos
+            "hechos": {
+                "datos_actuales": {
+                    "origen": "datos_actuales",
+                    "estado": "recibido_no_verificado",
+                    "contenido": actuales
+                },
+                "historial": {
+                    "origen": "historial",
+                    "estado": "recibido_no_verificado",
+                    "contenido": historicos
+                }
+            },
+
+            "conocimientos": {
+                "origen": "bia_maestro",
+                "estado": "conocimiento_ensenado",
+                "contenido": conocimientos
+            },
+
+            "hipotesis": [],
+            "evidencias": [],
+            "conclusiones": [],
+            "incertidumbres": []
         }
 
         return contexto
+
 
     def analizar(
         self,

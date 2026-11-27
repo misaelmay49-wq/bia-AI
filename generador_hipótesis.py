@@ -1,0 +1,122 @@
+
+import copy
+import uuid
+
+class GeneradorHipotesis:
+
+    def __init__(self):
+        self.ultima_generacion = []
+
+    def _validar_lista(self, datos, nombre):
+
+        if datos is None:
+            return []
+
+        if not isinstance(datos, list):
+            raise ValueError(
+                f"'{nombre}' debe ser una lista"
+            )
+
+        return copy.deepcopy(datos)
+
+    def generar(self, relaciones, contexto=None):
+
+        relaciones = self._validar_lista(
+            relaciones,
+            "relaciones"
+        )
+
+        if contexto is None:
+            contexto = {}
+
+        if not isinstance(contexto, dict):
+            raise ValueError(
+                "El contexto debe ser un diccionario"
+            )
+
+        hipotesis = []
+        sin_explicaciones = []
+
+        for relacion in relaciones:
+
+            if not isinstance(relacion, dict):
+                continue
+
+            id_relacion = relacion.get("id")
+
+            if not isinstance(id_relacion, str) or not id_relacion:
+                continue
+
+            candidatos = relacion.get(
+                "mecanismos_candidatos",
+                []
+            )
+
+            if not isinstance(candidatos, list):
+                continue
+
+            candidatos_validos = 0
+
+            for mecanismo in candidatos:
+
+                if not isinstance(mecanismo, dict):
+                    continue
+
+                if mecanismo.get("relacion_id") != id_relacion:
+                    continue
+
+                descripcion = mecanismo.get("descripcion")
+
+                if (
+                    not isinstance(descripcion, str)
+                    or not descripcion.strip()
+                ):
+                    continue
+
+                candidatos_validos += 1
+
+                hipotesis.append({
+                    "id": str(uuid.uuid4()),
+
+                    "relacion_id": id_relacion,
+
+                    "relacion": copy.deepcopy(relacion),
+
+                    "explicacion_posible": descripcion,
+
+                    "mecanismo": copy.deepcopy(mecanismo),
+
+                    "contexto": copy.deepcopy(contexto),
+
+                    "estado": "pendiente_de_investigacion",
+
+                    "certeza": "indeterminada",
+
+                    "evidencias_favorables": [],
+
+                    "evidencias_contrarias": [],
+
+                    "preguntas_pendientes": []
+                })
+
+            if candidatos_validos == 0:
+
+                sin_explicaciones.append({
+                    "relacion_id": id_relacion,
+                    "estado": "sin_mecanismos_candidatos",
+                    "motivo": (
+                        "No existen mecanismos relacionados "
+                        "y suficientemente identificados."
+                    )
+                })
+
+        self.ultima_generacion = copy.deepcopy(
+            hipotesis
+        )
+
+        return {
+            "ok": True,
+            "total": len(hipotesis),
+            "hipotesis": hipotesis,
+            "relaciones_sin_explicaciones": sin_explicaciones
+        }

@@ -67,8 +67,6 @@ class RazonadorBIA:
 
         return contexto
 
-
-    
     def analizar(
         self,
         datos_actuales,
@@ -81,9 +79,13 @@ class RazonadorBIA:
             conocimientos_maestro
         )
 
+        hipotesis = self._generar_hipotesis(contexto)
+
+        contexto["hipotesis"] = hipotesis
+
         resultado = {
             "ok": True,
-            "estado": "pendiente_de_razonamiento",
+            "estado": "hipotesis_generadas",
             "contexto": contexto,
             "investigaciones": [],
             "resumen": {
@@ -91,7 +93,7 @@ class RazonadorBIA:
                 "conocimientos": len(
                     contexto["conocimientos"]["contenido"]
                 ),
-                "hipotesis": 0,
+                "hipotesis": len(hipotesis),
                 "evidencias": 0,
                 "conclusiones": 0,
                 "incertidumbres": 0
@@ -101,6 +103,7 @@ class RazonadorBIA:
         self.ultima_investigacion = resultado
 
         return resultado
+
 
     def _generar_hipotesis(self, contexto):
 

@@ -102,3 +102,63 @@ class RazonadorBIA:
 
         return resultado
 
+    def _generar_hipotesis(self, contexto):
+
+        datos = contexto["hechos"]["datos_actuales"]["contenido"]
+        historial = contexto["hechos"]["historial"]["contenido"]
+
+        hipotesis = []
+
+        ventas_actuales = datos.get("ventas")
+
+        if (
+            isinstance(ventas_actuales, bool)
+            or not isinstance(ventas_actuales, (int, float))
+        ):
+            return hipotesis
+
+        if not isinstance(historial, list) or not historial:
+            return hipotesis
+
+        ventas_historicas = []
+
+        for registro in historial:
+            if not isinstance(registro, dict):
+                continue
+
+            venta = registro.get("ventas")
+
+            if (
+                isinstance(venta, (int, float))
+                and not isinstance(venta, bool)
+            ):
+                ventas_historicas.append(venta)
+
+        if not ventas_historicas:
+            return hipotesis
+
+        valores = ventas_historicas + [ventas_actuales]
+
+        if len(valores) < 2:
+            return hipotesis
+
+        if all(
+            valores[i] < valores[i + 1]
+            for i in range(len(valores) - 1)
+        ):
+            hipotesis.append({
+                "id": "H001",
+                "tipo": "tendencia",
+                "descripcion": (
+                    "Las ventas muestran una tendencia ascendente "
+                    "en los periodos disponibles."
+                ),
+                "estado": "pendiente_de_investigacion",
+                "evidencias_iniciales": {
+                    "ventas": valores
+                },
+                "certeza": "indeterminada"
+            })
+
+        return hipotesis
+

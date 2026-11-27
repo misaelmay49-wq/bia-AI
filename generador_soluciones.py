@@ -1,0 +1,1030 @@
+
+import copy
+import itertools
+import uuid
+
+
+class GeneradorSoluciones:
+
+    OPERACIONES_GENERALES = {
+        "ajustar": {
+            "descripcion": "Modificar gradualmente una variable.",
+            "efecto": "Cambiar el comportamiento o nivel de la variable."
+        },
+        "redistribuir": {
+            "descripcion": "Redistribuir los recursos o elementos relacionados.",
+            "efecto": "Modificar cómo se distribuyen los elementos."
+        },
+        "sustituir": {
+            "descripcion": "Examinar la sustitución de un elemento por otro.",
+            "efecto": "Cambiar el elemento que participa en el proceso."
+        },
+        "separar": {
+            "descripcion": "Separar elementos o procesos que interactúan.",
+            "efecto": "Reducir o modificar la interacción entre elementos."
+        },
+        "combinar": {
+            "descripcion": "Combinar elementos o procesos compatibles.",
+            "efecto": "Crear una interacción entre elementos."
+        },
+        "secuenciar": {
+            "descripcion": "Modificar el orden de ejecución de un proceso.",
+            "efecto": "Cambiar cuándo ocurre cada actividad."
+        },
+        "sincronizar": {
+            "descripcion": "Coordinar temporalmente procesos relacionados.",
+            "efecto": "Modificar la coordinación entre actividades."
+        },
+        "limitar": {
+            "descripcion": "Establecer límites sobre una variable.",
+            "efecto": "Evitar que la variable supere determinados límites."
+        },
+        "ampliar": {
+            "descripcion": "Examinar la posibilidad de ampliar una variable.",
+            "efecto": "Aumentar la capacidad o disponibilidad."
+        }
+    }
+
+    def __init__(
+        self,
+        max_mecanismos_por_solucion=3,
+        max_alternativas=100,
+        max_mecanismos_derivados=100
+    ):
+
+        limites = [
+            max_mecanismos_por_solucion,
+            max_alternativas,
+            max_mecanismos_derivados
+        ]
+
+        for limite in limites:
+            if (
+                not isinstance(limite, int)
+                or isinstance(limite, bool)
+                or limite < 1
+            ):
+                raise ValueError(
+                    "Los límites deben ser enteros positivos."
+                )
+
+        self.max_mecanismos = max_mecanismos_por_solucion
+        self.max_alternativas = max_alternativas
+        self.max_mecanismos_derivados = max_mecanismos_derivados
+
+        self.ultima_generacion = []
+        self.ultimo_analisis = []
+        self.ultimos_mecanismos_derivados = []
+
+    def _validar_lista(self, datos, nombre):
+
+        if datos is None:
+            return []
+
+        if not isinstance(datos, list):
+            raise ValueError(
+                f"'{nombre}' debe ser una lista."
+            )
+
+        return copy.deepcopy(datos)
+
+    def _validar_diccionario(self, datos, nombre):
+
+        if datos is None:
+            return {}
+
+        if not isinstance(datos, dict):
+            raise ValueError(
+                f"'{nombre}' debe ser un diccionario."
+            )
+
+        return copy.deepcopy(datos)
+
+    def _texto_valido(self, valor):
+
+        return (
+            isinstance(valor, str)
+            and bool(valor.strip())
+        )
+
+    def _normalizar_textos(self, valores):
+
+        if not isinstance(valores, list):
+            return []
+
+        resultado = []
+
+        for valor in valores:
+
+            if self._texto_valido(valor):
+                valor = valor.strip()
+
+                if valor not in resultado:
+                    resultado.append(valor)
+
+        return resultado
+
+    def _obtener_variables(self, hipotesis):
+
+        variables = set()
+
+        relacionadas = hipotesis.get(
+            "variables_relacionadas",
+            []
+        )
+
+        variables.update(
+            self._normalizar_textos(relacionadas)
+        )
+
+        relacion = hipotesis.get("relacion", {})
+
+        if isinstance(relacion, dict):
+
+            variables.update(
+                self._normalizar_textos(
+                    relacion.get("variables", [])
+                )
+            )
+
+        mecanismo = hipotesis.get("mecanismo", {})
+
+        if isinstance(mecanismo, dict):
+
+            variables.update(
+                self._normalizar_textos(
+                    mecanismo.get("variables_objetivo", [])
+                )
+            )
+
+        return variables
+
+    def _obtener_metadatos_variable(
+        self,
+        variable,
+        relaciones
+    ):
+
+        metadatos = []
+
+        for relacion in relaciones:
+
+            if not isinstance(relacion, dict):
+                continue
+
+            informacion = relacion.get(
+                "variables_info",
+                {}
+            )
+
+            if isinstance(informacion, dict):
+
+                dato = informacion.get(variable)
+
+                if isinstance(dato, dict):
+                    metadatos.append(
+                        copy.deepcopy(dato)
+                    )
+
+            elif isinstance(informacion, list):
+
+                for dato in informacion:
+
+                    if (
+                        isinstance(dato, dict)
+                        and dato.get("nombre") == variable
+                    ):
+                        metadatos.append(
+                            copy.deepcopy(dato)
+                        )
+
+        return metadatos
+
+    def _analizar_causa(
+        self,
+        problema,
+        hipotesis,
+        datos_negocio,
+        conocimientos_maestro,
+        relaciones
+    ):
+
+        variables = self._obtener_variables(hipotesis)
+
+        relaciones_relevantes = []
+
+        for relacion in relaciones:
+
+            if not isinstance(relacion, dict):
+                continue
+
+            variables_relacion = set(
+                self._normalizar_textos(
+                    relacion.get("variables", [])
+                )
+            )
+
+            if variables.intersection(variables_relacion):
+
+                relaciones_relevantes.append(
+                    copy.deepcopy(relacion)
+                )
+
+        metadatos_variables = {}
+
+        for variable in variables:
+
+            metadatos_variables[variable] = (
+                self._obtener_metadatos_variable(
+                    variable,
+                    relaciones_relevantes
+                )
+            )
+
+        preguntas = []
+
+        if not variables:
+
+            preguntas.append(
+                "No se identificaron variables relacionadas "
+                "con la hipótesis."
+            )
+
+        if not hipotesis.get("explicacion_posible"):
+
+            preguntas.append(
+                "La explicación de la hipótesis necesita "
+                "mayor desarrollo."
+            )
+
+        if not datos_negocio:
+
+            preguntas.append(
+                "Faltan datos actuales del negocio."
+            )
+
+        if not conocimientos_maestro:
+
+            preguntas.append(
+                "No se proporcionaron conocimientos de BIA Maestro."
+            )
+
+        if not relaciones_relevantes:
+
+            preguntas.append(
+                "No se encontraron relaciones estructuradas "
+                "que permitan examinar la causa."
+            )
+
+        return {
+
+            "problema": copy.deepcopy(problema),
+
+            "hipotesis_id": hipotesis.get("id"),
+
+            "causa_propuesta": hipotesis.get(
+                "explicacion_posible"
+            ),
+
+            "mecanismo_causal": copy.deepcopy(
+                hipotesis.get("mecanismo", {})
+            ),
+
+            "variables_involucradas": sorted(variables),
+
+            "metadatos_variables": metadatos_variables,
+
+            "relaciones_relevantes": relaciones_relevantes,
+
+            "preguntas_pendientes": preguntas
+
+        }
+
+    def _extraer_mecanismos_fuentes(
+        self,
+        mecanismos_transformacion,
+        conocimientos_maestro,
+        relaciones
+    ):
+
+        mecanismos = []
+
+        mecanismos.extend(mecanismos_transformacion)
+
+        claves_conocimiento = [
+            "mecanismos_transformacion",
+            "mecanismos",
+            "mecanismos_intervencion"
+        ]
+
+        for clave in claves_conocimiento:
+
+            encontrados = conocimientos_maestro.get(
+                clave,
+                []
+            )
+
+            if isinstance(encontrados, list):
+                mecanismos.extend(encontrados)
+
+        for relacion in relaciones:
+
+            if not isinstance(relacion, dict):
+                continue
+
+            for clave in (
+                "mecanismos_candidatos",
+                "mecanismos_derivables"
+            ):
+
+                encontrados = relacion.get(clave, [])
+
+                if isinstance(encontrados, list):
+                    mecanismos.extend(encontrados)
+
+        return mecanismos
+
+    def _validar_mecanismos(self, mecanismos):
+
+        validos = []
+        identificadores = set()
+
+        for mecanismo in mecanismos:
+
+            if not isinstance(mecanismo, dict):
+                continue
+
+            mecanismo_id = mecanismo.get("id")
+
+            operacion = mecanismo.get("operacion")
+
+            if not self._texto_valido(mecanismo_id):
+                continue
+
+            if not self._texto_valido(operacion):
+                continue
+
+            mecanismo_id = mecanismo_id.strip()
+
+            if mecanismo_id in identificadores:
+                continue
+
+            identificadores.add(mecanismo_id)
+
+            mecanismo["variables_objetivo"] = (
+                self._normalizar_textos(
+                    mecanismo.get("variables_objetivo", [])
+                )
+            )
+
+            validos.append(mecanismo)
+
+        return validos
+
+    def _obtener_operaciones_permitidas(
+        self,
+        variable,
+        metadatos,
+        relaciones
+    ):
+
+        permitidas = []
+
+        for dato in metadatos:
+
+            operaciones = dato.get(
+                "transformaciones_permitidas",
+                []
+            )
+
+            permitidas.extend(
+                self._normalizar_textos(operaciones)
+            )
+
+        for relacion in relaciones:
+
+            operaciones = relacion.get(
+                "transformaciones_permitidas",
+                []
+            )
+
+            if not isinstance(operaciones, list):
+                continue
+
+            variables_relacion = set(
+                self._normalizar_textos(
+                    relacion.get("variables", [])
+                )
+            )
+
+            if variable in variables_relacion:
+
+                permitidas.extend(
+                    self._normalizar_textos(operaciones)
+                )
+
+        resultado = []
+
+        for operacion in permitidas:
+
+            if (
+                operacion in self.OPERACIONES_GENERALES
+                and operacion not in resultado
+            ):
+                resultado.append(operacion)
+
+        return resultado
+
+    def _derivar_mecanismos(
+        self,
+        analisis,
+        relaciones
+    ):
+
+        derivados = []
+        variables = analisis["variables_involucradas"]
+
+        for variable in variables:
+
+            if len(derivados) >= self.max_mecanismos_derivados:
+                break
+
+            metadatos = analisis[
+                "metadatos_variables"
+            ].get(variable, [])
+
+            operaciones = self._obtener_operaciones_permitidas(
+                variable,
+                metadatos,
+                relaciones
+            )
+
+            for operacion in operaciones:
+
+                if len(derivados) >= self.max_mecanismos_derivados:
+                    break
+
+                definicion = self.OPERACIONES_GENERALES[
+                    operacion
+                ]
+
+                descripciones = []
+
+                for dato in metadatos:
+
+                    descripcion = dato.get("descripcion")
+
+                    if self._texto_valido(descripcion):
+                        descripciones.append(descripcion)
+
+                mecanismos = []
+
+                for relacion in analisis["relaciones_relevantes"]:
+
+                    if variable in relacion.get("variables", []):
+
+                        mecanismos.append(
+                            relacion.get("id")
+                        )
+
+                derivados.append({
+
+                    "id": str(uuid.uuid4()),
+
+                    "operacion": operacion,
+
+                    "descripcion": (
+                        f"{definicion['descripcion']} "
+                        f"Variable involucrada: {variable}."
+                    ),
+
+                    "variables_objetivo": [variable],
+
+                    "justificacion": (
+                        f"Se deriva esta intervención porque "
+                        f"la variable '{variable}' participa "
+                        f"en las relaciones investigadas. "
+                        f"La operación propuesta busca modificar "
+                        f"su comportamiento."
+                    ),
+
+                    "fundamento_variable": descripciones,
+
+                    "efectos_esperados": [
+                        definicion["efecto"]
+                    ],
+
+                    "condiciones": [
+                        "Comprobar que la variable puede modificarse.",
+                        "Identificar los límites y recursos disponibles.",
+                        "Examinar los efectos sobre otras variables."
+                    ],
+
+                    "relaciones_origen": mecanismos,
+
+                    "origen": "derivacion_propia",
+
+                    "estado": "candidato_no_validado",
+
+                    "conflictos_con": [],
+
+                    "procedencia": {
+                        "hipotesis_id": analisis["hipotesis_id"],
+                        "variable_origen": variable,
+                        "operacion_generadora": operacion
+                    }
+
+                })
+
+        return derivados
+
+    def _examinar_mecanismo(
+        self,
+        mecanismo,
+        variables,
+        restricciones
+    ):
+
+        objetivos = set(
+            self._normalizar_textos(
+                mecanismo.get("variables_objetivo", [])
+            )
+        )
+
+        coincidencias = variables.intersection(objetivos)
+
+        observaciones = []
+
+        justificacion = mecanismo.get(
+            "justificacion",
+            ""
+        )
+
+        condiciones = mecanismo.get(
+            "condiciones",
+            []
+        )
+
+        efectos = mecanismo.get(
+            "efectos_esperados",
+            []
+        )
+
+        if not coincidencias:
+
+            observaciones.append(
+                "No existe una conexión identificada "
+                "con las variables de la hipótesis."
+            )
+
+        if not self._texto_valido(justificacion):
+
+            observaciones.append(
+                "Falta justificar el funcionamiento del mecanismo."
+            )
+
+        if not condiciones:
+
+            observaciones.append(
+                "No se especificaron condiciones necesarias."
+            )
+
+        if not efectos:
+
+            observaciones.append(
+                "No se especificaron efectos esperados."
+            )
+
+        restricciones_declaradas = mecanismo.get(
+            "restricciones_relevantes",
+            []
+        )
+
+        if not isinstance(restricciones_declaradas, list):
+            restricciones_declaradas = []
+
+        restricciones_detectadas = []
+
+        for nombre in restricciones_declaradas:
+
+            if nombre in restricciones:
+
+                restricciones_detectadas.append({
+                    "nombre": nombre,
+                    "valor": copy.deepcopy(
+                        restricciones[nombre]
+                    )
+                })
+
+        return {
+
+            "mecanismo_id": mecanismo.get("id"),
+
+            "variables_objetivo": sorted(objetivos),
+
+            "variables_conectadas": sorted(coincidencias),
+
+            "condiciones": copy.deepcopy(condiciones),
+
+            "efectos_esperados": copy.deepcopy(efectos),
+
+            "justificacion": justificacion,
+
+            "restricciones_detectadas": restricciones_detectadas,
+
+            "observaciones": observaciones
+
+        }
+
+    def _buscar_contradicciones(self, mecanismos):
+
+        ids = {
+            mecanismo.get("id")
+            for mecanismo in mecanismos
+        }
+
+        contradicciones = []
+
+        for mecanismo in mecanismos:
+
+            conflictos = mecanismo.get(
+                "conflictos_con",
+                []
+            )
+
+            if not isinstance(conflictos, list):
+                continue
+
+            for conflicto in conflictos:
+
+                if conflicto in ids:
+
+                    contradicciones.append({
+
+                        "mecanismo": mecanismo.get("id"),
+
+                        "conflicto": conflicto,
+
+                        "motivo": (
+                            "Los mecanismos declaran "
+                            "incompatibilidad entre sí."
+                        )
+
+                    })
+
+        return contradicciones
+
+    def _crear_alternativa(
+        self,
+        problema,
+        hipotesis,
+        mecanismos,
+        analisis,
+        contexto
+    ):
+
+        variables = set(
+            analisis["variables_involucradas"]
+        )
+
+        examinados = [
+            self._examinar_mecanismo(
+                mecanismo,
+                variables,
+                contexto["restricciones"]
+            )
+            for mecanismo in mecanismos
+        ]
+
+        contradicciones = self._buscar_contradicciones(
+            mecanismos
+        )
+
+        observaciones = []
+
+        for mecanismo in examinados:
+            observaciones.extend(
+                mecanismo["observaciones"]
+            )
+
+        observaciones.extend(
+            contradiccion["motivo"]
+            for contradiccion in contradicciones
+        )
+
+        preguntas = list(
+            analisis["preguntas_pendientes"]
+        )
+
+        for mecanismo in examinados:
+
+            if not mecanismo["condiciones"]:
+
+                preguntas.append(
+                    "¿Qué condiciones necesita el mecanismo "
+                    f"{mecanismo['mecanismo_id']}?"
+                )
+
+            if not mecanismo["efectos_esperados"]:
+
+                preguntas.append(
+                    "¿Qué consecuencias produciría el mecanismo "
+                    f"{mecanismo['mecanismo_id']}?"
+                )
+
+        return {
+
+            "id": str(uuid.uuid4()),
+
+            "problema": copy.deepcopy(problema),
+
+            "hipotesis_id": hipotesis.get("id"),
+
+            "causa_investigada": copy.deepcopy(analisis),
+
+            "mecanismos": copy.deepcopy(mecanismos),
+
+            "razonamiento_generativo": {
+
+                "variables_intervenidas": sorted({
+                    variable
+                    for mecanismo in examinados
+                    for variable in mecanismo["variables_objetivo"]
+                }),
+
+                "cadena_de_razonamiento": [
+                    {
+                        "etapa": "analisis_de_causa",
+                        "contenido": copy.deepcopy(analisis)
+                    },
+                    {
+                        "etapa": "examen_de_intervenciones",
+                        "contenido": copy.deepcopy(examinados)
+                    }
+                ],
+
+                "fundamento": [
+                    mecanismo.get("justificacion", "")
+                    for mecanismo in mecanismos
+                ],
+
+                "origenes": [
+                    mecanismo.get("origen", "no_especificado")
+                    for mecanismo in mecanismos
+                ]
+
+            },
+
+            "contexto": copy.deepcopy(contexto),
+
+            "consecuencias_previstas": [
+                efecto
+                for mecanismo in examinados
+                for efecto in mecanismo["efectos_esperados"]
+            ],
+
+            "riesgos": observaciones,
+
+            "contradicciones": contradicciones,
+
+            "preguntas_pendientes": list(dict.fromkeys(preguntas)),
+
+            "evidencias_necesarias": [],
+
+            "estado": "pendiente_de_investigacion",
+
+            "certeza": "indeterminada"
+
+        }
+
+    def _generar_alternativas(
+        self,
+        problema,
+        hipotesis,
+        mecanismos,
+        analisis,
+        contexto
+    ):
+
+        variables = set(
+            analisis["variables_involucradas"]
+        )
+
+        candidatos = []
+
+        for mecanismo in mecanismos:
+
+            examen = self._examinar_mecanismo(
+                mecanismo,
+                variables,
+                contexto["restricciones"]
+            )
+
+            if examen["variables_conectadas"]:
+                candidatos.append(mecanismo)
+
+        alternativas = []
+
+        limite = min(
+            self.max_mecanismos,
+            len(candidatos)
+        )
+
+        for cantidad in range(1, limite + 1):
+
+            for combinacion in itertools.combinations(
+                candidatos,
+                cantidad
+            ):
+
+                if len(alternativas) >= self.max_alternativas:
+                    return alternativas
+
+                if self._buscar_contradicciones(combinacion):
+                    continue
+
+                alternativas.append(
+                    self._crear_alternativa(
+                        problema,
+                        hipotesis,
+                        list(combinacion),
+                        analisis,
+                        contexto
+                    )
+                )
+
+        return alternativas
+
+    def generar(
+        self,
+        problema,
+        hipotesis,
+        mecanismos_transformacion=None,
+        datos_negocio=None,
+        conocimientos_maestro=None,
+        relaciones=None,
+        restricciones=None
+    ):
+
+        problema = self._validar_diccionario(
+            problema,
+            "problema"
+        )
+
+        hipotesis = self._validar_lista(
+            hipotesis,
+            "hipotesis"
+        )
+
+        mecanismos_transformacion = self._validar_lista(
+            mecanismos_transformacion,
+            "mecanismos_transformacion"
+        )
+
+        datos_negocio = self._validar_diccionario(
+            datos_negocio,
+            "datos_negocio"
+        )
+
+        conocimientos_maestro = self._validar_diccionario(
+            conocimientos_maestro,
+            "conocimientos_maestro"
+        )
+
+        relaciones = self._validar_lista(
+            relaciones,
+            "relaciones"
+        )
+
+        restricciones = self._validar_diccionario(
+            restricciones,
+            "restricciones"
+        )
+
+        contexto = {
+
+            "datos_negocio": datos_negocio,
+
+            "conocimientos_maestro": conocimientos_maestro,
+
+            "relaciones": relaciones,
+
+            "restricciones": restricciones
+
+        }
+
+        soluciones = []
+        analisis_hipotesis = []
+        hipotesis_sin_mecanismos = []
+        todos_los_derivados = []
+
+        mecanismos_fuentes = self._extraer_mecanismos_fuentes(
+            mecanismos_transformacion,
+            conocimientos_maestro,
+            relaciones
+        )
+
+        mecanismos_fuentes = self._validar_mecanismos(
+            mecanismos_fuentes
+        )
+
+        for hipotesis_actual in hipotesis:
+
+            if not isinstance(hipotesis_actual, dict):
+                continue
+
+            hipotesis_id = hipotesis_actual.get("id")
+
+            if not self._texto_valido(hipotesis_id):
+                continue
+
+            analisis = self._analizar_causa(
+                problema,
+                hipotesis_actual,
+                datos_negocio,
+                conocimientos_maestro,
+                relaciones
+            )
+
+            analisis_hipotesis.append(
+                copy.deepcopy(analisis)
+            )
+
+            derivados = self._derivar_mecanismos(
+                analisis,
+                analisis["relaciones_relevantes"]
+            )
+
+            todos_los_derivados.extend(derivados)
+
+            mecanismos_completos = (
+                mecanismos_fuentes + derivados
+            )
+
+            mecanismos_completos = (
+                self._validar_mecanismos(
+                    mecanismos_completos
+                )
+            )
+
+            alternativas = self._generar_alternativas(
+                problema,
+                hipotesis_actual,
+                mecanismos_completos,
+                analisis,
+                contexto
+            )
+
+            if not alternativas:
+
+                hipotesis_sin_mecanismos.append({
+
+                    "hipotesis_id": hipotesis_id,
+
+                    "estado": "sin_mecanismos_suficientes",
+
+                    "motivo": (
+                        "No se encontraron mecanismos con conexión "
+                        "identificable o no existen datos estructurados "
+                        "suficientes para derivar intervenciones."
+                    )
+
+                })
+
+                continue
+
+            soluciones.extend(alternativas)
+
+        self.ultima_generacion = copy.deepcopy(
+            soluciones
+        )
+
+        self.ultimo_analisis = copy.deepcopy(
+            analisis_hipotesis
+        )
+
+        self.ultimos_mecanismos_derivados = copy.deepcopy(
+            todos_los_derivados
+        )
+
+        return {
+
+            "ok": True,
+
+            "total": len(soluciones),
+
+            "soluciones": soluciones,
+
+            "analisis_hipotesis": analisis_hipotesis,
+
+            "mecanismos_derivados": todos_los_derivados,
+
+            "total_mecanismos_derivados": len(
+                todos_los_derivados
+            ),
+
+            "hipotesis_sin_mecanismos": (
+                hipotesis_sin_mecanismos
+            )
+
+        }

@@ -60,3 +60,46 @@ if __name__ == "__main__":
         debug=False
     )
 
+
+@app.route("/api/core/negocio", methods=["POST"])
+@autenticar_bia_link
+def recibir_negocio():
+
+    if not request.is_json:
+        return jsonify({
+            "ok": False,
+            "error": "Se requiere JSON"
+        }), 400
+
+    datos = request.get_json(silent=True)
+
+    if not isinstance(datos, dict):
+        return jsonify({
+            "ok": False,
+            "error": "Solicitud inválida"
+        }), 400
+
+    usuario_id = datos.get("usuario_id")
+
+    if isinstance(usuario_id, bool) or not isinstance(usuario_id, int) or usuario_id <= 0:
+        return jsonify({
+            "ok": False,
+            "error": "Identificador de negocio inválido"
+        }), 400
+
+    resultado = conector_bialink.obtener_datos_negocio(
+        usuario_id=usuario_id
+    )
+
+    if not resultado.get("ok"):
+        return jsonify({
+            "ok": False,
+            "error": resultado.get("error")
+        }), 500
+
+    return jsonify({
+        "ok": True,
+        "negocio": resultado
+    })
+
+

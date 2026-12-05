@@ -123,31 +123,31 @@ class ConectorBIALink:
                 ventas = cur.fetchall()
 
                 # 3. Separar ventas confiables e incidencias.
+                                # 3. Separar ventas confiables e incidencias.
                 ventas_validas = []
                 incidencias = []
 
                 for venta in ventas:
+                    propietario = venta["propietario_producto"]
 
-                  propietario = venta["propietario_producto"]
+                    if propietario is None:
+                        incidencias.append({
+                            "venta_id": venta["venta_id"],
+                            "motivo": "producto_no_encontrado"
+                        })
+                        continue
 
-                  if propietario is None:
-                     incidencias.append({
-                       "venta_id": venta["venta_id"],
-                       "motivo": "producto_no_encontrado"
-                     })
-                     continue
+                    if propietario != usuario_id:
+                        incidencias.append({
+                            "venta_id": venta["venta_id"],
+                            "motivo": "producto_de_otro_usuario"
+                        })
+                        continue
 
-                  elif propietario != usuario_id:
-                     incidencias.append({
-                       "venta_id": venta["venta_id"],
-                       "motivo": "producto_de_otro_usuario"
-                  })
-                  continue
+                    venta.pop("propietario_producto", None)
+                    ventas_validas.append(venta)
 
-                 venta.pop("propietario_producto", None)
-                 ventas_validas.append(venta)
-
-               ventas = ventas_validas
+                ventas = ventas_validas
 
                 # Quitamos el dato interno de validación.
                 for venta in ventas:

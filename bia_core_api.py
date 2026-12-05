@@ -4,8 +4,10 @@ import hmac
 
 from flask import Flask, request, jsonify
 from functools import wraps
+from conector_bialink import ConectorBIALink
 
 app = Flask(__name__)
+conector_bialink = ConectorBIALink()
 
 # Credencial exclusiva para la comunicación BIA LINK ↔ BIA AI.
 BIA_LINK_API_TOKEN = os.environ.get("BIA_LINK_API_TOKEN")

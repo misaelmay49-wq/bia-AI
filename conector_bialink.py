@@ -148,10 +148,6 @@ class ConectorBIALink:
 
                 ventas = ventas_validas
 
-                # Quitamos el dato interno de validación.
-                for venta in ventas:
-                    venta.pop("propietario_producto", None)
-
                 return {
                   "ok": True,
                   "usuario_id": usuario_id,

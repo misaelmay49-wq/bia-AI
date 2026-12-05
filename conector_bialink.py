@@ -123,7 +123,6 @@ class ConectorBIALink:
                 ventas = cur.fetchall()
 
                 # 3. Separar ventas confiables e incidencias.
-                                # 3. Separar ventas confiables e incidencias.
                 ventas_validas = []
                 incidencias = []
 

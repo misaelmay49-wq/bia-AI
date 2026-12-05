@@ -142,21 +142,21 @@ class ConectorBIALink:
                     venta.pop("propietario_producto", None)
 
                 return {
-                    "ok": True,
-                    "usuario_id": usuario_id,
+                  "ok": True,
+                  "usuario_id": usuario_id,
 
-                    "productos": productos,
-                    "ventas": ventas,
+                  "productos": productos,
+                  "ventas": ventas,
 
-                    "integridad": {
-                        "productos_encontrados": len(productos),
-                        "ventas_consultadas": len(ventas),
-                        "ventas_sin_producto": ventas_sin_producto,
-                        "ventas_de_otro_usuario":
-                            ventas_de_otro_usuario
-                    },
+                  "integridad": {
+                    "productos_encontrados": len(productos),
+                    "ventas_consultadas": len(ventas) + len(incidencias),
+                    "ventas_validas": len(ventas),
+                    "ventas_excluidas": len(incidencias)
+                  },
 
-                    "solo_lectura": True
+                  "incidencias": incidencias,
+                  "solo_lectura": True
                 }
 
         except Exception:

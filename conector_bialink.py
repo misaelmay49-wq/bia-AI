@@ -55,6 +55,18 @@ class ConectorBIALink:
             with conn.cursor(
                 cursor_factory=RealDictCursor
             ) as cur:
+                
+                cur.execute("""
+                    SELECT id
+                    FROM usuarios
+                    WHERE id = %s
+                """, (usuario_id,))
+
+                if cur.fetchone() is None:
+                    return {
+                        "ok": False,
+                        "error": "El negocio no existe"
+                    }
 
                 # 1. Productos pertenecientes al negocio.
                 cur.execute("""

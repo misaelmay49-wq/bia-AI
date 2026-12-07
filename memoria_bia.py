@@ -19,3 +19,28 @@ class MemoriaBIA:
             self.database_url,
             connect_timeout=10
         )
+
+if __name__ == "__main__":
+
+    memoria = MemoriaBIA()
+
+    try:
+        conn = memoria.conectar()
+
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT
+                    current_database(),
+                    current_schema()
+            """)
+
+            resultado = cur.fetchone()
+
+        print("CONEXIÓN EXITOSA")
+        print("Base de datos:", resultado[0])
+        print("Esquema:", resultado[1])
+
+        conn.close()
+
+    except Exception as e:
+        print("ERROR DE CONEXIÓN:", e)

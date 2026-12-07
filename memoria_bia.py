@@ -2,6 +2,7 @@
 import os
 import psycopg2
 
+
 class MemoriaBIA:
 
     def __init__(self):
@@ -20,27 +21,239 @@ class MemoriaBIA:
             connect_timeout=10
         )
 
+    def crear_estructura(self):
+
+        conn = self.conectar()
+
+        try:
+            with conn.cursor() as cur:
+
+                # 1. Identidad de cada negocio
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS negocios (
+                        usuario_id BIGINT PRIMARY KEY,
+                        fecha_registro TIMESTAMPTZ
+                            NOT NULL DEFAULT NOW(),
+                        configuracion JSONB
+                            NOT NULL DEFAULT '{}'::jsonb
+                    )
+                """)
+
+                # 2. Acontecimientos del negocio
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS acontecimientos (
+                        id BIGSERIAL PRIMARY KEY,
+                        usuario_id BIGINT NOT NULL
+                            REFERENCES negocios(usuario_id),
+                        tipo TEXT NOT NULL,
+                        fuente TEXT,
+                        entidad_tipo TEXT,
+                        entidad_id TEXT,
+                        datos JSONB NOT NULL DEFAULT '{}'::jsonb,
+                        fecha_evento TIMESTAMPTZ,
+                        fecha_registro TIMESTAMPTZ
+                            NOT NULL DEFAULT NOW(),
+                        UNIQUE (usuario_id, id)
+                    )
+                """)
+
+                # 3. Conocimientos individuales
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS conocimientos (
+                        id BIGSERIAL PRIMARY KEY,
+                        usuario_id BIGINT NOT NULL
+                            REFERENCES negocios(usuario_id),
+                        concepto TEXT NOT NULL,
+                        descripcion TEXT,
+                        propiedades JSONB
+                            NOT NULL DEFAULT '{}'::jsonb,
+                        relaciones JSONB
+                            NOT NULL DEFAULT '[]'::jsonb,
+                        fuente TEXT,
+                        confianza NUMERIC(5,4),
+                        estado TEXT NOT NULL DEFAULT 'pendiente',
+                        fecha_creacion TIMESTAMPTZ
+                            NOT NULL DEFAULT NOW(),
+                        fecha_actualizacion TIMESTAMPTZ
+                            NOT NULL DEFAULT NOW(),
+                        UNIQUE (usuario_id, id)
+                    )
+                """)
+
+                # 4. Investigaciones
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS investigaciones (
+                        id BIGSERIAL PRIMARY KEY,
+                        usuario_id BIGINT NOT NULL
+                            REFERENCES negocios(usuario_id),
+                        pregunta TEXT NOT NULL,
+                        motivo TEXT,
+                        contexto JSONB
+                            NOT NULL DEFAULT '{}'::jsonb,
+                        prioridad TEXT NOT NULL DEFAULT 'normal',
+                        estado TEXT NOT NULL DEFAULT 'abierta',
+                        fecha_inicio TIMESTAMPTZ
+                            NOT NULL DEFAULT NOW(),
+                        fecha_cierre TIMESTAMPTZ,
+                        UNIQUE (usuario_id, id)
+                    )
+                """)
+
+                # 5. Hipótesis y evidencias
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS hipotesis (
+                        id BIGSERIAL PRIMARY KEY,
+                        usuario_id BIGINT NOT NULL,
+                        investigacion_id BIGINT NOT NULL,
+                        explicacion TEXT NOT NULL,
+                        evidencias_favor JSONB
+                            NOT NULL DEFAULT '[]'::jsonb,
+                        evidencias_contra JSONB
+                            NOT NULL DEFAULT '[]'::jsonb,
+                        supuestos JSONB
+                            NOT NULL DEFAULT '[]'::jsonb,
+                        confianza NUMERIC(5,4),
+                        estado TEXT NOT NULL DEFAULT 'pendiente',
+                        fecha_creacion TIMESTAMPTZ
+                            NOT NULL DEFAULT NOW(),
+
+                        FOREIGN KEY (usuario_id)
+                            REFERENCES negocios(usuario_id),
+
+                        FOREIGN KEY (usuario_id, investigacion_id)
+                            REFERENCES investigaciones(usuario_id, id),
+
+                        UNIQUE (usuario_id, id)
+                    )
+                """)
+
+                # 6. Decisiones y soluciones
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS decisiones (
+                        id BIGSERIAL PRIMARY KEY,
+                        usuario_id BIGINT NOT NULL,
+                        investigacion_id BIGINT,
+                        hipotesis_id BIGINT,
+                        descripcion TEXT NOT NULL,
+                        justificacion JSONB
+                            NOT NULL DEFAULT '{}'::jsonb,
+                        consecuencias_previstas JSONB
+                            NOT NULL DEFAULT '[]'::jsonb,
+                        estado TEXT NOT NULL DEFAULT 'propuesta',
+                        fecha_creacion TIMESTAMPTZ
+                            NOT NULL DEFAULT NOW(),
+
+                        FOREIGN KEY (usuario_id)
+                            REFERENCES negocios(usuario_id),
+
+                        FOREIGN KEY (usuario_id, investigacion_id)
+                            REFERENCES investigaciones(usuario_id, id),
+
+                        FOREIGN KEY (usuario_id, hipotesis_id)
+                            REFERENCES hipotesis(usuario_id, id),
+
+                        UNIQUE (usuario_id, id)
+                    )
+                """)
+
+                # 7. Resultados y aprendizaje posterior
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS resultados (
+                        id BIGSERIAL PRIMARY KEY,
+                        usuario_id BIGINT NOT NULL,
+                        decision_id BIGINT,
+                        investigacion_id BIGINT,
+                        descripcion TEXT NOT NULL,
+                        datos_observados JSONB
+                            NOT NULL DEFAULT '{}'::jsonb,
+                        evaluacion TEXT,
+                        aprendizaje JSONB
+                            NOT NULL DEFAULT '{}'::jsonb,
+                        fecha_observacion TIMESTAMPTZ
+                            NOT NULL DEFAULT NOW(),
+
+                        FOREIGN KEY (usuario_id)
+                            REFERENCES negocios(usuario_id),
+
+                        FOREIGN KEY (usuario_id, decision_id)
+                            REFERENCES decisiones(usuario_id, id),
+
+                        FOREIGN KEY (usuario_id, investigacion_id)
+                            REFERENCES investigaciones(usuario_id, id)
+                    )
+                """)
+
+                # Índices para recuperar información por negocio
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_acontecimientos_negocio_fecha
+                    ON acontecimientos(usuario_id, fecha_evento)
+                """)
+
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_conocimientos_negocio_estado
+                    ON conocimientos(usuario_id, estado)
+                """)
+
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_investigaciones_negocio_estado
+                    ON investigaciones(usuario_id, estado)
+                """)
+
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_hipotesis_investigacion
+                    ON hipotesis(usuario_id, investigacion_id)
+                """)
+
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_decisiones_investigacion
+                    ON decisiones(usuario_id, investigacion_id)
+                """)
+
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_resultados_decision
+                    ON resultados(usuario_id, decision_id)
+                """)
+
+            conn.commit()
+
+            return {
+                "ok": True,
+                "mensaje": "Estructura de memoria creada correctamente"
+            }
+
+        except Exception:
+            conn.rollback()
+            raise
+
+        finally:
+            conn.close()
+
+
 if __name__ == "__main__":
 
     memoria = MemoriaBIA()
 
     try:
+        resultado = memoria.crear_estructura()
+        print("BIA CORE:", resultado["mensaje"])
+
         conn = memoria.conectar()
 
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT
-                    current_database(),
-                    current_schema()
+                SELECT tablename
+                FROM pg_tables
+                WHERE schemaname = 'public'
+                ORDER BY tablename
             """)
 
-            resultado = cur.fetchone()
-
-        print("CONEXIÓN EXITOSA")
-        print("Base de datos:", resultado[0])
-        print("Esquema:", resultado[1])
+            tablas = cur.fetchall()
 
         conn.close()
 
+        print("\nTABLAS DE MEMORIA:")
+        for tabla in tablas:
+            print("-", tabla[0])
+
     except Exception as e:
-        print("ERROR DE CONEXIÓN:", e)
+        print("ERROR:", e)

@@ -1,4 +1,3 @@
-
 import os
 import psycopg2
 
@@ -56,6 +55,26 @@ class MemoriaBIA:
                         UNIQUE (usuario_id, id)
                     )
                 """)
+
+                
+                # Identificador del acontecimiento en su sistema de origen.
+                cur.execute("""
+                    ALTER TABLE acontecimientos
+                    ADD COLUMN IF NOT EXISTS fuente_evento_id TEXT
+                """)
+
+                # Evitar acontecimientos duplicados.
+                cur.execute("""
+                    CREATE UNIQUE INDEX IF NOT EXISTS
+                    idx_acontecimientos_origen_unico
+                    ON acontecimientos(
+                        usuario_id,
+                        fuente,
+                        fuente_evento_id
+                    )
+                    WHERE fuente_evento_id IS NOT NULL
+                """)
+
 
                 # 3. Conocimientos individuales
                 cur.execute("""

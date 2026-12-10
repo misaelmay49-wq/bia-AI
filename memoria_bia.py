@@ -282,6 +282,83 @@ class MemoriaBIA:
             conexion.close()
 
 
+    def guardar_acontecimiento(
+        self,
+        usuario_id,
+        tipo,
+        datos,
+        fuente,
+        fuente_evento_id,
+        entidad_tipo=None,
+        entidad_id=None,
+        fecha_evento=None
+    ):
+        import json
+        from psycopg2.extras import Json
+
+        if not isinstance(usuario_id, int) or isinstance(usuario_id, bool) or usuario_id <= 0:
+            return {"ok": False, "error": "ID inválido"}
+
+        if not all(isinstance(x, str) and x.strip() for x in
+                   (tipo, fuente, fuente_evento_id)):
+            return {"ok": False, "error": "Faltan datos obligatorios"}
+
+        if not isinstance(datos, dict):
+            return {"ok": False, "error": "Los datos deben ser un diccionario"}
+
+        try:
+            json.dumps(datos)
+        except (TypeError, ValueError):
+            return {"ok": False, "error": "Los datos no son JSON válidos"}
+
+        conexion = self.conectar()
+        if not conexion:
+            return {"ok": False, "error": "No se pudo conectar"}
+
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute("""
+                    SELECT 1 FROM negocios
+                    WHERE usuario_id = %s
+                """, (usuario_id,))
+
+                if not cursor.fetchone():
+                    return {"ok": False, "error": "Negocio no registrado"}
+
+                cursor.execute("""
+                    INSERT INTO acontecimientos (
+                        usuario_id, tipo, fuente, entidad_tipo,
+                        entidad_id, datos, fuente_evento_id, fecha_evento
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s,
+                            COALESCE(%s, CURRENT_TIMESTAMP))
+                    ON CONFLICT (usuario_id, fuente, fuente_evento_id)
+                    WHERE fuente_evento_id IS NOT NULL
+                    DO NOTHING
+                    RETURNING id
+                """, (
+                    usuario_id, tipo, fuente, entidad_tipo,
+                    entidad_id, Json(datos), fuente_evento_id,
+                    fecha_evento
+                ))
+
+                resultado = cursor.fetchone()
+
+            conexion.commit()
+
+            if resultado:
+                return {"ok": True, "id": resultado[0], "duplicado": False}
+
+            return {"ok": True, "duplicado": True}
+
+        except Exception as e:
+            conexion.rollback()
+            return {"ok": False, "error": str(e)}
+
+        finally:
+            conexion.close()
+
+
 if __name__ == "__main__":
 
     memoria = MemoriaBIA()

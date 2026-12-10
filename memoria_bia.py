@@ -359,6 +359,45 @@ class MemoriaBIA:
             conexion.close()
 
 
+    def consultar_acontecimientos(self, usuario_id, limite=100, tipo=None):
+        from psycopg2.extras import RealDictCursor
+
+        if not isinstance(usuario_id, int) or isinstance(usuario_id, bool) or usuario_id <= 0:
+            return []
+
+        if not isinstance(limite, int) or isinstance(limite, bool):
+            return []
+
+        limite = max(1, min(limite, 500))
+
+        conexion = self.conectar()
+        if not conexion:
+            return []
+
+        try:
+            with conexion.cursor(cursor_factory=RealDictCursor) as cursor:
+                if tipo:
+                    cursor.execute("""
+                        SELECT * FROM acontecimientos
+                        WHERE usuario_id = %s AND tipo = %s
+                        ORDER BY fecha_evento DESC
+                        LIMIT %s
+                    """, (usuario_id, tipo, limite))
+                else:
+                    cursor.execute("""
+                        SELECT * FROM acontecimientos
+                        WHERE usuario_id = %s
+                        ORDER BY fecha_evento DESC
+                        LIMIT %s
+                    """, (usuario_id, limite))
+
+                return [dict(fila) for fila in cursor.fetchall()]
+
+        finally:
+            conexion.close()
+
+
+
 if __name__ == "__main__":
 
     memoria = MemoriaBIA()

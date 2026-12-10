@@ -248,6 +248,40 @@ class MemoriaBIA:
             conn.close()
 
 
+    def registrar_negocio(self, usuario_id):
+        if not isinstance(usuario_id, int) or isinstance(usuario_id, bool) or usuario_id <= 0:
+            return {"ok": False, "error": "ID de negocio inválido"}
+
+        conexion = self.conectar()
+        if not conexion:
+            return {"ok": False, "error": "No se pudo conectar a la memoria"}
+
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute("""
+                    INSERT INTO negocios (usuario_id)
+                    VALUES (%s)
+                    ON CONFLICT (usuario_id) DO NOTHING
+                    RETURNING usuario_id
+                """, (usuario_id,))
+
+                registrado = cursor.fetchone() is not None
+
+            conexion.commit()
+            return {
+                "ok": True,
+                "registrado": registrado,
+                "usuario_id": usuario_id
+            }
+
+        except Exception as e:
+            conexion.rollback()
+            return {"ok": False, "error": str(e)}
+
+        finally:
+            conexion.close()
+
+
 if __name__ == "__main__":
 
     memoria = MemoriaBIA()

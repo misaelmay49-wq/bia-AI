@@ -90,10 +90,10 @@ def recibir_negocio():
     registro = memoria.registrar_negocio(usuario_id)
 
     if not registro.get("ok"):
-       return jsonify({
-         "ok": False,
-         "error": "No se pudo registrar el negocio en la memoria de BIA CORE"
-     }), 500
+        return jsonify({
+          "ok": False,
+          "error": "No se pudo registrar el negocio en la memoria de BIA CORE"
+        }), 500
 
     return jsonify({
         "ok": True,

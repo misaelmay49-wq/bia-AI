@@ -9,6 +9,7 @@ from memoria_bia import MemoriaBIA
 
 app = Flask(__name__)
 conector_bialink = ConectorBIALink()
+memoria = MemoriaBIA()
 
 # Credencial exclusiva para la comunicación BIA LINK ↔ BIA AI.
 BIA_LINK_API_TOKEN = os.environ.get("BIA_LINK_API_TOKEN")

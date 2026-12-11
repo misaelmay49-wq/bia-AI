@@ -5,6 +5,7 @@ import hmac
 from flask import Flask, request, jsonify
 from functools import wraps
 from conector_bialink import ConectorBIALink
+from memoria_bia import MemoriaBIA
 
 app = Flask(__name__)
 conector_bialink = ConectorBIALink()

@@ -135,9 +135,14 @@ def recibir_negocio():
 
 
     return jsonify({
-        "ok": True,
-        "negocio": resultado
-    })
+    "ok": True,
+    "negocio": resultado,
+    "persistencia": {
+        "ventas_guardadas": ventas_guardadas,
+        "ventas_duplicadas": ventas_duplicadas,
+        "errores": errores_persistencia
+    }
+})
 
 if __name__ == "__main__":
     puerto = int(os.environ.get("PORT", 5000))

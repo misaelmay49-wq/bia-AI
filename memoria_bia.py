@@ -397,6 +397,39 @@ class MemoriaBIA:
             conexion.close()
 
 
+    def consultar_ultimo_estado_producto(self, usuario_id, producto_id):
+        from psycopg2.extras import RealDictCursor
+
+        if (
+            not isinstance(usuario_id, int)
+            or isinstance(usuario_id, bool)
+            or usuario_id <= 0
+        ):
+            return None
+
+        conexion = self.conectar()
+
+        try:
+            with conexion.cursor(
+                cursor_factory=RealDictCursor
+            ) as cursor:
+                cursor.execute("""
+                    SELECT datos, fecha_evento
+                    FROM acontecimientos
+                    WHERE usuario_id = %s
+                      AND fuente = 'bialink_inventario'
+                      AND entidad_tipo = 'producto'
+                      AND entidad_id = %s
+                    ORDER BY fecha_evento DESC, id DESC
+                    LIMIT 1
+                """, (usuario_id, str(producto_id)))
+
+                fila = cursor.fetchone()
+                return dict(fila) if fila else None
+
+        finally:
+            conexion.close()
+
 
 if __name__ == "__main__":
 

@@ -95,6 +95,45 @@ def recibir_negocio():
           "error": "No se pudo registrar el negocio en la memoria de BIA CORE"
         }), 500
 
+    ventas_guardadas = 0
+    ventas_duplicadas = 0
+    errores_persistencia = 0
+
+    for venta in resultado.get("ventas", []):
+        fecha = venta.get("fecha")
+
+        datos_venta = {
+            "venta_id": venta["venta_id"],
+            "producto_id": venta.get("producto_id"),
+            "nombre_producto": venta.get("nombre_producto"),
+            "cantidad": str(venta.get("cantidad")),
+            "precio_unitario": str(venta.get("precio_unitario")),
+            "costo_unitario": str(venta.get("costo_unitario")),
+            "total": str(venta.get("total")),
+            "ganancia": str(venta.get("ganancia")),
+            "fecha": fecha.isoformat() if fecha else None
+        }
+
+        guardado = memoria.guardar_acontecimiento(
+            usuario_id=usuario_id,
+            tipo="venta",
+            datos=datos_venta,
+            fuente="bialink_ventas",
+            fuente_evento_id=str(venta["venta_id"]),
+            entidad_tipo="producto",
+            entidad_id=str(venta.get("producto_id"))
+            if venta.get("producto_id") is not None else None,
+            fecha_evento=fecha
+        )
+
+        if not guardado.get("ok"):
+            errores_persistencia += 1
+        elif guardado.get("duplicado"):
+            ventas_duplicadas += 1
+        else:
+            ventas_guardadas += 1
+
+
     return jsonify({
         "ok": True,
         "negocio": resultado

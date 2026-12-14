@@ -219,7 +219,10 @@ def recibir_negocio():
     "persistencia": {
         "ventas_guardadas": ventas_guardadas,
         "ventas_duplicadas": ventas_duplicadas,
-        "errores": errores_persistencia
+        "errores": errores_persistencia,
+        "productos_guardados": productos_guardados,
+        "productos_sin_cambios": productos_sin_cambios,
+        "errores_inventario": errores_inventario
     }
 })
 

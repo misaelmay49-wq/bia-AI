@@ -133,6 +133,85 @@ def recibir_negocio():
         else:
             ventas_guardadas += 1
 
+    
+    # Persistir estados y cambios del inventario.
+    import hashlib
+    import json
+
+    productos_guardados = 0
+    productos_sin_cambios = 0
+    errores_inventario = 0
+
+    for producto in resultado.get("productos", []):
+        producto_id = producto.get("producto_id")
+
+        if producto_id is None:
+            errores_inventario += 1
+            continue
+
+        estado_actual = {
+            "producto_id": str(producto_id),
+            "nombre": producto.get("nombre"),
+            "precio": str(producto.get("precio")),
+            "costo": str(producto.get("costo")),
+            "cantidad": str(producto.get("cantidad")),
+            "categoria_id": str(producto.get("categoria_id"))
+            if producto.get("categoria_id") is not None else None
+        }
+
+        anterior = memoria.consultar_ultimo_estado_producto(
+            usuario_id, producto_id
+        )
+
+        if anterior and anterior.get("datos") == estado_actual:
+            productos_sin_cambios += 1
+            continue
+
+        cambios = {}
+
+        if anterior:
+            estado_anterior = anterior["datos"]
+
+            for campo, valor in estado_actual.items():
+                if estado_anterior.get(campo) != valor:
+                    cambios[campo] = {
+                        "anterior": estado_anterior.get(campo),
+                        "actual": valor
+                    }
+
+        huella = hashlib.sha256(
+            json.dumps(
+                estado_actual,
+                sort_keys=True,
+                ensure_ascii=False
+            ).encode("utf-8")
+        ).hexdigest()
+
+        datos_inventario = {
+            **estado_actual,
+            "estado_anterior": anterior.get("datos") if anterior else None,
+            "cambios": cambios,
+            "tipo_registro": "inicial" if anterior is None else "cambio"
+        }
+
+        guardado = memoria.guardar_acontecimiento(
+            usuario_id=usuario_id,
+            tipo="inventario_estado",
+            datos=datos_inventario,
+            fuente="bialink_inventario",
+            fuente_evento_id=f"{producto_id}:{huella}",
+            entidad_tipo="producto",
+            entidad_id=str(producto_id)
+        )
+
+        if not guardado.get("ok"):
+            errores_inventario += 1
+        elif not guardado.get("duplicado"):
+            productos_guardados += 1
+        else:
+            productos_sin_cambios += 1
+
+
 
     return jsonify({
     "ok": True,

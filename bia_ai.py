@@ -22,9 +22,9 @@ class BIAAI:
             "maestro": self.maestro,
             "memoria": self.memoria,
             "razonador": self.razonador,
-            "red_neuronal": None,
-            "generador_hipotesis": None,
-            "generador_soluciones": None,
+            "red_neuronal": RedNeuronal(),
+            "generador_hipotesis": GeneradorHipotesis(),
+            "generador_soluciones": GeneradorSoluciones(),
             "evaluador_evidencias": None
         }
 

@@ -46,6 +46,17 @@ class BIAAI:
         self._inicializar_memoria()
         self.conocimientos_maestro = self._cargar_memoria()
 
+    def guardar_red_neuronal(self):
+      try:
+         return self.componentes["red_neuronal"].guardar(
+           self.archivo_pesos
+         )
+      except Exception as error:
+        return {
+          "ok": False,
+          "error": str(error)
+         }
+
     def _conectar_db(self):
         conexion = sqlite3.connect(self.archivo_db, timeout=15)
         conexion.row_factory = sqlite3.Row

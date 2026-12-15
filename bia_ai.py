@@ -28,6 +28,16 @@ class BIAAI:
             "evaluador_evidencias": None
         }
 
+                # Preparar la memoria de la red neuronal.
+        self.archivo_pesos = os.environ.get(
+            "BIA_AI_PESOS",
+            "pesos_bia.json"
+        )
+
+        self.componentes["red_neuronal"].cargar(
+            self.archivo_pesos
+        )
+
         self.archivo_db = os.environ.get(
             "BIA_AI_DB",
             "bia_ai_memoria.sqlite3"

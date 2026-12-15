@@ -70,10 +70,10 @@ class BIAAI:
             if componente is None
         ]
 
-      return {
-        "ok": len(faltantes) == 0,
-        "componentes_faltantes": faltantes,
-        "componentes_disponibles": [
+        return {
+            "ok": len(faltantes) == 0,
+            "componentes_faltantes": faltantes,
+            "componentes_disponibles": [
           nombre
           for nombre, componente in self.componentes.items()
           if componente is not None

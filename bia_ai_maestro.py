@@ -19,10 +19,10 @@ class Maestro:
       self._crear_tabla()
 
     def _conexion(self):
-    return psycopg2.connect(
-        self.database_url,
-        connect_timeout=10
-    )
+        return psycopg2.connect(
+            self.database_url,
+            connect_timeout=10
+        )
 
 
     def _crear_tabla(self):

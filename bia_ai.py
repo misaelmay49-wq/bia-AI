@@ -14,6 +14,16 @@ class BIAAI:
         self.maestro = ConectorMaestro()
         self.razonador = RazonadorBIA()
         self.memoria = MemoriaBIA()
+        
+        self.componentes = {
+            "maestro": self.maestro,
+            "memoria": self.memoria,
+            "razonador": self.razonador,
+            "red_neuronal": None,
+            "generador_hipotesis": None,
+            "generador_soluciones": None,
+            "evaluador_evidencias": None
+        }
 
         self.archivo_db = os.environ.get(
             "BIA_AI_DB",

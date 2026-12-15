@@ -11,9 +11,12 @@ TIPOS_VALIDOS = ["temporada", "proveedor", "margen", "comportamiento"]
 
 class Maestro:
     def __init__(self):
-        self._escritura_bloqueada = False
-        self._motivo_bloqueo = ""
-        self.conocimiento = self._cargar_seguro()
+      self.database_url = os.environ.get("BIA_CORE_DATABASE_URL")
+
+      if not self.database_url:
+          raise RuntimeError("Falta BIA_CORE_DATABASE_URL")
+
+      self._crear_tabla()
 
     def _nombre_backup(self, tipo):
         return f"{ARCHIVO}.{tipo}.{datetime.now().strftime('%Y%m%d%H%M%S')}.{uuid.uuid4().hex[:8]}.json"

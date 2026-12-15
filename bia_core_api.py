@@ -6,6 +6,7 @@ from flask import Flask, request, jsonify
 from functools import wraps
 from conector_bialink import ConectorBIALink
 from memoria_bia import MemoriaBIA
+from bia_ai import BIAAI
 
 app = Flask(__name__)
 conector_bialink = ConectorBIALink()

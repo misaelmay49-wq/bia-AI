@@ -9,6 +9,16 @@ from generador_hipotesis import GeneradorHipotesis
 from generador_soluciones import GeneradorSoluciones
 from bia_ai import BIAAI
 
+bia_ai = None
+
+
+def obtener_bia_ai():
+    global bia_ai
+
+    if bia_ai is None:
+        bia_ai = BIAAI()
+
+    return bia_ai
 
 class BIAAI:
 

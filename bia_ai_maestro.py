@@ -188,18 +188,35 @@ class Maestro:
         conexion.close()
 
     def buscar(self, termino):
-     if not isinstance(termino, str):
+    if not isinstance(termino, str):
         return []
 
-     termino = termino.lower().strip()
-     if not termino:
-         return []
+    termino = termino.strip()
 
-     return [
-         c for c in self.ver_todo()
-         if termino in str(c.get("texto", "")).lower()
-         or termino in str(c.get("tipo", "")).lower()
-     ]
+    if not termino:
+        return []
+
+    conexion = self._conexion()
+
+    try:
+        with conexion.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("""
+                SELECT *
+                FROM conocimientos_maestro
+                WHERE texto ILIKE %s OR tipo ILIKE %s
+                ORDER BY id_numerico ASC
+            """, (f"%{termino}%", f"%{termino}%"))
+
+            registros = cursor.fetchall()
+
+            for registro in registros:
+                registro["id_unico"] = str(registro["id_unico"])
+                registro["fecha"] = registro["fecha"].isoformat()
+
+            return [dict(r) for r in registros]
+
+    finally:
+        conexion.close()
 
     def contar(self):
         return len(self.ver_todo())

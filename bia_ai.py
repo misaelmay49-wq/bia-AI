@@ -48,14 +48,14 @@ class BIAAI:
 
     def guardar_red_neuronal(self):
       try:
-         return self.componentes["red_neuronal"].guardar(
-           self.archivo_pesos
-         )
+          return self.componentes["red_neuronal"].guardar(
+              self.archivo_pesos
+          )
       except Exception as error:
-        return {
-          "ok": False,
-          "error": str(error)
-         }
+          return {
+              "ok": False,
+              "error": str(error)
+          }
 
     def estado_componentes(self):
       return {

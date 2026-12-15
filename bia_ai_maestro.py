@@ -119,17 +119,6 @@ class Maestro:
         if tipo not in TIPOS_VALIDOS: 
             return {"ok": False, "error": f"Usa: {', '.join(TIPOS_VALIDOS)}"}
 
-        max_id = max(
-            (
-                c["id_numerico"]
-                for c in self.conocimiento
-                if isinstance(c, dict)
-                and isinstance(c.get("id_numerico"), int)
-                and not isinstance(c.get("id_numerico"), bool)
-            ),
-            default=0
-        )
-
         registro = {
             "id_unico": str(uuid.uuid4()),
             "id_numerico": max_id + 1,

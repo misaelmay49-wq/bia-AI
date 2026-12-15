@@ -8,6 +8,19 @@ from conector_bialink import ConectorBIALink
 from memoria_bia import MemoriaBIA
 from bia_ai import BIAAI
 
+bia_ai = None
+
+
+def obtener_bia_ai():
+    global bia_ai
+
+    if bia_ai is None:
+        bia_ai = BIAAI()
+
+    return bia_ai
+
+
+
 app = Flask(__name__)
 conector_bialink = ConectorBIALink()
 memoria = MemoriaBIA()

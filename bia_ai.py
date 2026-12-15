@@ -57,6 +57,12 @@ class BIAAI:
           "error": str(error)
          }
 
+    def estado_componentes(self):
+      return {
+        nombre: componente is not None
+        for nombre, componente in self.componentes.items()
+      }
+
     def _conectar_db(self):
         conexion = sqlite3.connect(self.archivo_db, timeout=15)
         conexion.row_factory = sqlite3.Row

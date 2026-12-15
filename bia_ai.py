@@ -5,6 +5,7 @@ import sqlite3
 
 from conector_maestro import ConectorMaestro
 from razonador import RazonadorBIA
+from memoria_bia import MemoriaBIA
 
 
 class BIAAI:
@@ -12,6 +13,7 @@ class BIAAI:
     def __init__(self):
         self.maestro = ConectorMaestro()
         self.razonador = RazonadorBIA()
+        self.memoria = MemoriaBIA()
 
         self.archivo_db = os.environ.get(
             "BIA_AI_DB",

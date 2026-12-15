@@ -4,12 +4,14 @@ import json
 import sqlite3
 
 from conector_maestro import ConectorMaestro
+from razonador import RazonadorBIA
 
 
 class BIAAI:
 
     def __init__(self):
         self.maestro = ConectorMaestro()
+        self.razonador = RazonadorBIA()
 
         self.archivo_db = os.environ.get(
             "BIA_AI_DB",

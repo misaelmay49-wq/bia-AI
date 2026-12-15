@@ -121,24 +121,48 @@ class Maestro:
 
         registro = {
             "id_unico": str(uuid.uuid4()),
-            "id_numerico": max_id + 1,
             "texto": texto_limpio,
             "tipo": tipo,
             "origen": "MAESTRO",
             "estado": "REGISTRADO",
-            "fecha": datetime.now().astimezone().isoformat()
+            "fecha": datetime.now().astimezone()
         }
-        
-        self.conocimiento.append(registro)
+
+        conexion = self._conexion()
+
         try:
-            self._guardado_atomico(self.conocimiento)
+            with conexion.cursor() as cursor:
+                cursor.execute("""
+                    INSERT INTO conocimientos_maestro
+                    (id_unico, texto, tipo, origen, estado, fecha)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                    RETURNING id_numerico
+                """, (
+                    registro["id_unico"],
+                    registro["texto"],
+                    registro["tipo"],
+                    registro["origen"],
+                    registro["estado"],
+                    registro["fecha"]
+                ))
+
+                registro["id_numerico"] = cursor.fetchone()[0]
+
+            conexion.commit()
+
         except Exception as e:
-            self.conocimiento.pop()
+            conexion.rollback()
             return {"ok": False, "error": f"Error al guardar: {e}"}
+
+        finally:
+            conexion.close()
+
+        registro["fecha"] = registro["fecha"].isoformat()
+
         return {
-          "ok": True,
-          "mensaje": f"Aprendido [{tipo}] #{registro['id_numerico']}",
-          "registro": dict(registro)
+            "ok": True,
+            "mensaje": f"Aprendido [{tipo}] #{registro['id_numerico']}",
+            "registro": dict(registro)
         }
 
     def ver_todo(self):

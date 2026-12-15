@@ -58,10 +58,10 @@ class BIAAI:
           }
 
     def estado_componentes(self):
-      return {
-        nombre: componente is not None
-        for nombre, componente in self.componentes.items()
-      }
+        return {
+            nombre: componente is not None
+            for nombre, componente in self.componentes.items()
+        }
 
     def validar_componentes(self):
       faltantes = [

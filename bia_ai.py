@@ -64,11 +64,11 @@ class BIAAI:
         }
 
     def validar_componentes(self):
-      faltantes = [
-         nombre
-         for nombre, componente in self.componentes.items()
-         if componente is None
-      ]
+        faltantes = [
+            nombre
+            for nombre, componente in self.componentes.items()
+            if componente is None
+        ]
 
       return {
         "ok": len(faltantes) == 0,

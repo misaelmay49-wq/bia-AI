@@ -74,11 +74,11 @@ class BIAAI:
             "ok": len(faltantes) == 0,
             "componentes_faltantes": faltantes,
             "componentes_disponibles": [
-          nombre
-          for nombre, componente in self.componentes.items()
-          if componente is not None
-        ]
-       }
+                nombre
+                for nombre, componente in self.componentes.items()
+                if componente is not None
+            ]
+         }
 
     def _conectar_db(self):
         conexion = sqlite3.connect(self.archivo_db, timeout=15)

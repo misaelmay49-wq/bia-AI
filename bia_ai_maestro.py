@@ -166,7 +166,26 @@ class Maestro:
         }
 
     def ver_todo(self):
-        return [dict(c) for c in self.conocimiento if isinstance(c, dict)]
+    conexion = self._conexion()
+
+    try:
+        with conexion.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("""
+                SELECT *
+                FROM conocimientos_maestro
+                ORDER BY id_numerico ASC
+            """)
+
+            registros = cursor.fetchall()
+
+            for registro in registros:
+                registro["id_unico"] = str(registro["id_unico"])
+                registro["fecha"] = registro["fecha"].isoformat()
+
+            return [dict(r) for r in registros]
+
+    finally:
+        conexion.close()
 
     def buscar(self, termino):
      if not isinstance(termino, str):

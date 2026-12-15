@@ -80,6 +80,16 @@ class BIAAI:
             ]
          }
 
+    def inicializar_estructura(self):
+        estado = self.validar_componentes()
+
+        return {
+            "ok": True,
+            "estructura": "preparada",
+            "componentes": estado["componentes_disponibles"],
+            "pendientes": estado["componentes_faltantes"]
+        }
+
     def _conectar_db(self):
         conexion = sqlite3.connect(self.archivo_db, timeout=15)
         conexion.row_factory = sqlite3.Row

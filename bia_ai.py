@@ -130,3 +130,58 @@ class BIAAI:
     def consultar_conocimientos(self):
         return list(self.conocimientos_maestro)
 
+    def analizar_negocio(self, usuario_id, datos_actuales, limite=100):
+
+        if isinstance(usuario_id, bool) or not isinstance(usuario_id, int) or usuario_id <= 0:
+            return {
+                "ok": False,
+                "error": "Identificador de negocio inválido"
+            }
+
+        if not isinstance(datos_actuales, (dict, list)):
+            return {
+                "ok": False,
+                "error": "Los datos actuales son inválidos"
+            }
+
+        # 1. Sincronizar conocimientos de BIA Maestro.
+        sincronizacion = self.sincronizar_maestro()
+
+        if not sincronizacion["ok"]:
+            return {
+                "ok": False,
+                "error": "No se pudieron recuperar los conocimientos de Maestro",
+                "detalle": sincronizacion["error"]
+            }
+
+        # 2. Recuperar exclusivamente el historial de este negocio.
+        try:
+            historial = self.memoria.consultar_acontecimientos(
+                usuario_id=usuario_id,
+                limite=limite
+            )
+
+            # 3. Recuperar los conocimientos de Maestro.
+            conocimientos = self.consultar_conocimientos()
+
+            # 4. Preparar la investigación.
+            investigacion = self.razonador.analizar(
+                datos_actuales=datos_actuales,
+                historial=historial,
+                conocimientos_maestro=conocimientos
+            )
+
+            return {
+                "ok": True,
+                "usuario_id": usuario_id,
+                "historial_consultado": len(historial),
+                "conocimientos_consultados": len(conocimientos),
+                "investigacion": investigacion
+            }
+
+        except Exception as error:
+            return {
+                "ok": False,
+                "error": str(error)
+            }
+

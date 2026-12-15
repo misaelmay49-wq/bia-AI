@@ -19,6 +19,21 @@ def obtener_bia_ai():
 
     return bia_ai
 
+@app.route("/api/core/estructura", methods=["GET"])
+@autenticar_bia_link
+def consultar_estructura():
+
+    try:
+        resultado = obtener_bia_ai().inicializar_estructura()
+
+        return jsonify(resultado), 200
+
+    except Exception as error:
+        return jsonify({
+            "ok": False,
+            "error": str(error)
+        }), 500
+
 
 
 app = Flask(__name__)

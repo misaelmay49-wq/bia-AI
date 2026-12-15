@@ -39,11 +39,11 @@ class Maestro:
                   origen VARCHAR(30) NOT NULL,
                   estado VARCHAR(30) NOT NULL,
                   fecha TIMESTAMPTZ NOT NULL
-                )
-            """)
-        conexion.commit()
-     finally:
-        conexion.close()
+                 )
+             """)
+          conexion.commit()
+       finally:
+          conexion.close()
 
     def _nombre_backup(self, tipo):
         return f"{ARCHIVO}.{tipo}.{datetime.now().strftime('%Y%m%d%H%M%S')}.{uuid.uuid4().hex[:8]}.json"

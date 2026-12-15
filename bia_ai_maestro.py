@@ -3,6 +3,8 @@ import json
 import os
 import uuid
 import tempfile
+import psycopg2
+from psycopg2.extras import RealDictCursor
 
 ARCHIVO = "conocimiento_maestro.json"
 TIPOS_VALIDOS = ["temporada", "proveedor", "margen", "comportamiento"]

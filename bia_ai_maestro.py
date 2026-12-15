@@ -219,7 +219,19 @@ class Maestro:
         conexion.close()
 
     def contar(self):
-        return len(self.ver_todo())
+    conexion = self._conexion()
+
+    try:
+        with conexion.cursor() as cursor:
+            cursor.execute("""
+                SELECT COUNT(*)
+                FROM conocimientos_maestro
+            """)
+
+            return cursor.fetchone()[0]
+
+    finally:
+        conexion.close()
         
 if __name__ == "__main__":
     print("--- BIA AI V3.8 ---")

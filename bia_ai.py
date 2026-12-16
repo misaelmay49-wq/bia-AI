@@ -32,9 +32,37 @@ class BIAAI:
             "pesos_bia.json"
         )
 
-        self.componentes["red_neuronal"].cargar(
-            self.archivo_pesos
-        )
+                # Recuperar primero los pesos desde Neon.
+        try:
+            datos_neon = self.memoria.cargar_pesos()
+
+            if datos_neon:
+                datos_red = {
+                    "arquitectura": datos_neon["arquitectura"],
+                    **datos_neon["pesos"]
+                }
+
+                cargado = self.componentes[
+                    "red_neuronal"
+                ].cargar_desde_datos(datos_red)
+
+                if not cargado:
+                    print("Neon contiene pesos inválidos; se usará JSON.")
+                    self.componentes["red_neuronal"].cargar(
+                        self.archivo_pesos
+                    )
+
+            else:
+                print("Neon todavía no tiene pesos guardados.")
+                self.componentes["red_neuronal"].cargar(
+                    self.archivo_pesos
+                )
+
+        except Exception as error:
+            print(f"Error recuperando pesos de Neon: {error}")
+            self.componentes["red_neuronal"].cargar(
+                self.archivo_pesos
+            )
 
         self.archivo_db = os.environ.get(
             "BIA_AI_DB",

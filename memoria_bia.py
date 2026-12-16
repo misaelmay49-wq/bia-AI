@@ -202,6 +202,17 @@ class MemoriaBIA:
                     )
                 """)
 
+                                # 8. Pesos persistentes de la red neuronal
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS bia_ai_pesos (
+                        id SMALLINT PRIMARY KEY CHECK (id = 1),
+                        arquitectura JSONB NOT NULL,
+                        pesos JSONB NOT NULL,
+                        fecha_actualizacion TIMESTAMPTZ
+                            NOT NULL DEFAULT NOW()
+                    )
+                """)
+
                 # Índices para recuperar información por negocio
                 cur.execute("""
                     CREATE INDEX IF NOT EXISTS idx_acontecimientos_negocio_fecha

@@ -257,19 +257,40 @@ class BIAAI:
                 "total": len(self.conocimientos_maestro)
             }
 
-   def consultar_conocimientos(self):
+    def consultar_conocimientos(self):
 
     registros = list(self.conocimientos_maestro)
 
-    return {
+    resultado = {
         "registros": registros,
-
         "mecanismos_transformacion": [],
-
         "mecanismos": [],
-
         "mecanismos_intervencion": []
     }
+
+    claves = (
+        "mecanismos_transformacion",
+        "mecanismos",
+        "mecanismos_intervencion"
+    )
+
+    for registro in registros:
+
+        if not isinstance(registro, dict):
+            continue
+
+        for clave in claves:
+
+            encontrados = registro.get(clave, [])
+
+            if isinstance(encontrados, list):
+                resultado[clave].extend(
+                    mecanismo
+                    for mecanismo in encontrados
+                    if isinstance(mecanismo, dict)
+                )
+
+    return resultado
 
     def analizar_negocio(self, usuario_id, datos_actuales, limite=100):
 

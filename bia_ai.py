@@ -25,7 +25,7 @@ class BIAAI:
             "red_neuronal": RedNeuronal(),
             "generador_hipotesis": GeneradorHipotesis(),
             "generador_soluciones": GeneradorSoluciones(),
-            "evaluador_evidencias": None
+            "evaluador_evidencias": EvaluadorEvidencias()
         }
 
                 # Preparar la memoria de la red neuronal.

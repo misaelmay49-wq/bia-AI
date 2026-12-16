@@ -73,15 +73,37 @@ class BIAAI:
         self.conocimientos_maestro = self._cargar_memoria()
 
     def guardar_red_neuronal(self):
-      try:
-          return self.componentes["red_neuronal"].guardar(
-              self.archivo_pesos
-          )
-      except Exception as error:
-          return {
-              "ok": False,
-              "error": str(error)
-          }
+        try:
+            datos = self.componentes[
+                "red_neuronal"
+            ].obtener_datos()
+
+            resultado_neon = self.memoria.guardar_pesos(
+                arquitectura=datos["arquitectura"],
+                pesos={
+                    "oculta": datos["oculta"],
+                    "salida": datos["salida"]
+                }
+            )
+
+            if not resultado_neon["ok"]:
+                return resultado_neon
+
+            respaldo = self.componentes[
+                "red_neuronal"
+            ].guardar(self.archivo_pesos)
+
+            return {
+                "ok": True,
+                "neon": True,
+                "respaldo_local": respaldo
+            }
+
+        except Exception as error:
+            return {
+                "ok": False,
+                "error": str(error)
+            }
 
     def estado_componentes(self):
         return {

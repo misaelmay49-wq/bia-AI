@@ -15,6 +15,7 @@ class BIAAI:
         self.maestro = ConectorMaestro()
         self.razonador = RazonadorBIA()
         self.memoria = MemoriaBIA()
+        self.memoria.crear_estructura()
         
         self.componentes = {
             "maestro": self.maestro,

@@ -5,7 +5,7 @@ from conector_maestro import ConectorMaestro
 from razonador import RazonadorBIA
 from memoria_bia import MemoriaBIA
 from red_neuronal import RedNeuronal
-from generador_hipótesis import GeneradorHipotesis
+from generador_hipotesis import GeneradorHipotesis
 from generador_soluciones import GeneradorSoluciones
 
 

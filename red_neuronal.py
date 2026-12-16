@@ -214,3 +214,36 @@ class RedNeuronal:
 
         print(f"Pesos cargados desde {archivo} - Validados y correctos")
         return self
+
+    def cargar_desde_datos(self, datos):
+
+        valido, motivo = self._validar_datos(datos)
+
+        if not valido:
+            print(f"Pesos de Neon RECHAZADOS: {motivo}")
+            return False
+
+        oculta_nueva = [
+            (list(d["pesos"]), d["sesgo"])
+            for d in datos["oculta"]
+        ]
+
+        salida_nueva = [
+            (list(d["pesos"]), d["sesgo"])
+            for d in datos["salida"]
+        ]
+
+        for n, (pesos, sesgo) in zip(
+            self.capa_oculta.neuronas, oculta_nueva
+        ):
+            n.pesos = pesos
+            n.sesgo = sesgo
+
+        for n, (pesos, sesgo) in zip(
+            self.capa_salida.neuronas, salida_nueva
+        ):
+            n.pesos = pesos
+            n.sesgo = sesgo
+
+        print("Pesos recuperados de Neon - Validados y correctos")
+        return True

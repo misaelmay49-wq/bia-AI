@@ -202,7 +202,7 @@ class MemoriaBIA:
                     )
                 """)
 
-                                # 8. Pesos persistentes de la red neuronal
+                # 8. Pesos persistentes de la red neuronal
                 cur.execute("""
                     CREATE TABLE IF NOT EXISTS bia_ai_pesos (
                         id SMALLINT PRIMARY KEY CHECK (id = 1),
@@ -437,6 +437,36 @@ class MemoriaBIA:
 
                 fila = cursor.fetchone()
                 return dict(fila) if fila else None
+
+        finally:
+            conexion.close()
+
+    def guardar_pesos(self, arquitectura, pesos):
+        from psycopg2.extras import Json
+
+        conexion = self.conectar()
+
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute("""
+                    INSERT INTO bia_ai_pesos (
+                        id, arquitectura, pesos, fecha_actualizacion
+                    )
+                    VALUES (1, %s, %s, NOW())
+                    ON CONFLICT (id)
+                    DO UPDATE SET
+                        arquitectura = EXCLUDED.arquitectura,
+                        pesos = EXCLUDED.pesos,
+                        fecha_actualizacion = NOW()
+                """, (Json(arquitectura), Json(pesos)))
+
+            conexion.commit()
+
+            return {"ok": True, "mensaje": "Pesos guardados en Neon"}
+
+        except Exception as error:
+            conexion.rollback()
+            return {"ok": False, "error": str(error)}
 
         finally:
             conexion.close()

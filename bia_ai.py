@@ -7,6 +7,7 @@ from memoria_bia import MemoriaBIA
 from red_neuronal import RedNeuronal
 from generador_hipotesis import GeneradorHipotesis
 from generador_soluciones import GeneradorSoluciones
+from evaluador_evidencias import EvaluadorEvidencias
 
 
 class BIAAI:

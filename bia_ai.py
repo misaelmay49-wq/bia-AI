@@ -257,7 +257,7 @@ class BIAAI:
                 "total": len(self.conocimientos_maestro)
             }
 
-    def consultar_conocimientos(self):
+   def consultar_conocimientos(self):
 
     registros = list(self.conocimientos_maestro)
 

@@ -257,8 +257,19 @@ class BIAAI:
                 "total": len(self.conocimientos_maestro)
             }
 
-    def consultar_conocimientos(self):
-        return list(self.conocimientos_maestro)
+   def consultar_conocimientos(self):
+
+    registros = list(self.conocimientos_maestro)
+
+    return {
+        "registros": registros,
+
+        "mecanismos_transformacion": [],
+
+        "mecanismos": [],
+
+        "mecanismos_intervencion": []
+    }
 
     def analizar_negocio(self, usuario_id, datos_actuales, limite=100):
 

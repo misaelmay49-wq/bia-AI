@@ -471,6 +471,31 @@ class MemoriaBIA:
         finally:
             conexion.close()
 
+    def cargar_pesos(self):
+        from psycopg2.extras import RealDictCursor
+
+        conexion = self.conectar()
+
+        try:
+            with conexion.cursor(
+                cursor_factory=RealDictCursor
+            ) as cursor:
+                cursor.execute("""
+                    SELECT arquitectura, pesos
+                    FROM bia_ai_pesos
+                    WHERE id = 1
+                """)
+
+                fila = cursor.fetchone()
+
+                if not fila:
+                    return None
+
+                return dict(fila)
+
+        finally:
+            conexion.close()
+
 
 if __name__ == "__main__":
 

@@ -130,14 +130,27 @@ class BIAAI:
          }
 
     def inicializar_estructura(self):
-        estado = self.validar_componentes()
+        try:
+            resultado = self.memoria.crear_estructura()
 
-        return {
-            "ok": True,
-            "estructura": "preparada",
-            "componentes": estado["componentes_disponibles"],
-            "pendientes": estado["componentes_faltantes"]
-        }
+            if not resultado.get("ok"):
+                return resultado
+
+            estado = self.validar_componentes()
+
+            return {
+                "ok": estado["ok"],
+                "estructura": "preparada",
+                "memoria_neon": resultado,
+                "componentes": estado["componentes_disponibles"],
+                "pendientes": estado["componentes_faltantes"]
+            }
+
+        except Exception as error:
+            return {
+                "ok": False,
+                "error": str(error)
+            }
 
     def _conectar_db(self):
         conexion = sqlite3.connect(self.archivo_db, timeout=15)

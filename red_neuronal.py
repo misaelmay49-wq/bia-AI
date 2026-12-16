@@ -105,18 +105,18 @@ class RedNeuronal:
 
         return [esperados[i] - salida_final[i] for i in range(3)]
 
-     def obtener_datos(self):
-         return {
-             "arquitectura": self.ARQUITECTURA,
-             "oculta": [
-                 {"pesos": list(n.pesos), "sesgo": n.sesgo}
-                 for n in self.capa_oculta.neuronas
-             ],
-             "salida": [
-                 {"pesos": list(n.pesos), "sesgo": n.sesgo}
-                 for n in self.capa_salida.neuronas
-             ]
-         }
+    def obtener_datos(self):
+        return {
+            "arquitectura": self.ARQUITECTURA,
+            "oculta": [
+                {"pesos": list(n.pesos), "sesgo": n.sesgo}
+                for n in self.capa_oculta.neuronas
+            ],
+            "salida": [
+                {"pesos": list(n.pesos), "sesgo": n.sesgo}
+                for n in self.capa_salida.neuronas
+            ]
+        }
 
     def guardar(self, archivo="pesos_bia.json"):
         

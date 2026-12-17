@@ -228,6 +228,20 @@ class Maestro:
 
         finally:
             conexion.close()
+
+     def diagnostico_conexion(self):
+         conexion = self._conexion()
+         try:
+             with conexion.cursor() as cursor:
+                 cursor.execute("""
+                     SELECT current_database(),
+                            current_schema(),
+                            COUNT(*)
+                     FROM conocimientos_maestro
+                 """)
+                 return cursor.fetchone()
+         finally:
+             conexion.close()
         
 if __name__ == "__main__":
     print("--- BIA AI V3.8 ---")

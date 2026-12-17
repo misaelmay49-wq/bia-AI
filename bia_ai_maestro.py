@@ -241,6 +241,7 @@ class Maestro:
                             COUNT(*)
                      FROM conocimientos_maestro
                  """)
+                 return cursor.fetchone()
         
 if __name__ == "__main__":
     print("--- BIA AI V3.8 ---")

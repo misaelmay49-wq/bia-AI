@@ -190,50 +190,50 @@ class Maestro:
         conexion.close()
 
     def buscar(self, termino):
-    if not isinstance(termino, str):
-        return []
+        if not isinstance(termino, str):
+            return []
 
-    termino = termino.strip()
+        termino = termino.strip()
 
-    if not termino:
-        return []
+        if not termino:
+            return []
 
-    conexion = self._conexion()
+        conexion = self._conexion()
 
-    try:
-        with conexion.cursor(cursor_factory=RealDictCursor) as cursor:
-            cursor.execute("""
-                SELECT *
-                FROM conocimientos_maestro
-                WHERE texto ILIKE %s OR tipo ILIKE %s
-                ORDER BY id_numerico ASC
-            """, (f"%{termino}%", f"%{termino}%"))
+        try:
+            with conexion.cursor(cursor_factory=RealDictCursor) as cursor:
+                cursor.execute("""
+                    SELECT *
+                    FROM conocimientos_maestro
+                    WHERE texto ILIKE %s OR tipo ILIKE %s
+                    ORDER BY id_numerico ASC
+                """, (f"%{termino}%", f"%{termino}%"))
 
-            registros = cursor.fetchall()
+                registros = cursor.fetchall()
 
-            for registro in registros:
-                registro["id_unico"] = str(registro["id_unico"])
-                registro["fecha"] = registro["fecha"].isoformat()
+                for registro in registros:
+                    registro["id_unico"] = str(registro["id_unico"])
+                    registro["fecha"] = registro["fecha"].isoformat()
 
-            return [dict(r) for r in registros]
+                return [dict(r) for r in registros]
 
-    finally:
-        conexion.close()
+        finally:
+            conexion.close()
 
     def contar(self):
-    conexion = self._conexion()
+        conexion = self._conexion()
 
-    try:
-        with conexion.cursor() as cursor:
-            cursor.execute("""
-                SELECT COUNT(*)
-                FROM conocimientos_maestro
-            """)
+        try:
+            with conexion.cursor() as cursor:
+                cursor.execute("""
+                    SELECT COUNT(*)
+                    FROM conocimientos_maestro
+                """)
 
-            return cursor.fetchone()[0]
+                return cursor.fetchone()[0]
 
-    finally:
-        conexion.close()
+        finally:
+            conexion.close()
         
 if __name__ == "__main__":
     print("--- BIA AI V3.8 ---")

@@ -175,19 +175,13 @@ class Maestro:
                 cursor.execute("""
                     SELECT *
                     FROM conocimientos_maestro
-                    ORDER BY id_numerico ASC
-                """)
+                   ORDER BY id_numerico ASC
+             """)
 
-                registros = cursor.fetchall()
+            return [dict(registro) for registro in cursor.fetchall()]
 
-                for registro in registros:
-                    registro["id_unico"] = str(registro["id_unico"])
-                    registro["fecha"] = registro["fecha"].isoformat()
-
-                return [dict(r) for r in registros]
-
-        finally:
-            conexion.close()
+    finally:
+        conexion.close()
 
     def buscar(self, termino):
         if not isinstance(termino, str):

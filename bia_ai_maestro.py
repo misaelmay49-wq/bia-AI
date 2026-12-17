@@ -233,6 +233,7 @@ class Maestro:
 
      def diagnostico_conexion(self):
          conexion = self._conexion()
+
          try:
              with conexion.cursor() as cursor:
                  cursor.execute("""
@@ -242,6 +243,7 @@ class Maestro:
                      FROM conocimientos_maestro
                  """)
                  return cursor.fetchone()
+
          finally:
              conexion.close()
         

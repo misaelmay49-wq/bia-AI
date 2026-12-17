@@ -166,7 +166,7 @@ class Maestro:
         }
 
     def ver_todo(self):
-    conexion = self._conexion()
+        conexion = self._conexion()
 
     try:
         with conexion.cursor(cursor_factory=RealDictCursor) as cursor:

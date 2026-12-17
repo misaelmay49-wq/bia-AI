@@ -242,6 +242,8 @@ class Maestro:
                      FROM conocimientos_maestro
                  """)
                  return cursor.fetchone()
+         finally:
+             conexion.close()
         
 if __name__ == "__main__":
     print("--- BIA AI V3.8 ---")

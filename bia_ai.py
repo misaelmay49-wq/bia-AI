@@ -259,39 +259,39 @@ class BIAAI:
 
    def consultar_conocimientos(self):
 
-    registros = list(self.conocimientos_maestro)
+       registros = list(self.conocimientos_maestro)
 
-    resultado = {
-        "registros": registros,
-        "mecanismos_transformacion": [],
-        "mecanismos": [],
-        "mecanismos_intervencion": []
-    }
+       resultado = {
+           "registros": registros,
+           "mecanismos_transformacion": [],
+           "mecanismos": [],
+           "mecanismos_intervencion": []
+       }
 
-    claves = (
-        "mecanismos_transformacion",
-        "mecanismos",
-        "mecanismos_intervencion"
-    )
+       claves = (
+           "mecanismos_transformacion",
+           "mecanismos",
+           "mecanismos_intervencion"
+       )
+   
+       for registro in registros:
 
-    for registro in registros:
+           if not isinstance(registro, dict):
+               continue
 
-        if not isinstance(registro, dict):
-            continue
+       for clave in claves:
 
-        for clave in claves:
+           encontrados = registro.get(clave, [])
 
-            encontrados = registro.get(clave, [])
+           if isinstance(encontrados, list):
+               resultado[clave].extend(
+                   mecanismo
+                   for mecanismo in encontrados
+                   if isinstance(mecanismo, dict)
+               )
 
-            if isinstance(encontrados, list):
-                resultado[clave].extend(
-                    mecanismo
-                    for mecanismo in encontrados
-                    if isinstance(mecanismo, dict)
-                )
-
-    return resultado
-
+        return resultado
+   
     def analizar_negocio(self, usuario_id, datos_actuales, limite=100):
 
         if isinstance(usuario_id, bool) or not isinstance(usuario_id, int) or usuario_id <= 0:

@@ -76,6 +76,11 @@ def api_buscar(termino):
 def api_contar():
     return jsonify({"total": bia.contar()})
 
+@app.route("/api/diagnostico")
+@login_requerido
+def api_diagnostico():
+    return jsonify({"conexion": bia.diagnostico_conexion()})
+
 if __name__ == "__main__":
     host = os.environ.get("BIA_HOST", "127.0.0.1")
     debug_mode = os.environ.get("BIA_ENV") == "dev"

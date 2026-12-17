@@ -189,9 +189,6 @@ class Maestro:
         finally:
             conexion.close()
 
-    finally:
-        conexion.close()
-
     def buscar(self, termino):
         if not isinstance(termino, str):
             return []

@@ -180,8 +180,8 @@ class Maestro:
 
             return [dict(registro) for registro in cursor.fetchall()]
 
-    finally:
-        conexion.close()
+        finally:
+            conexion.close()
 
     def buscar(self, termino):
         if not isinstance(termino, str):

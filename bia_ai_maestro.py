@@ -178,7 +178,7 @@ class Maestro:
                    ORDER BY id_numerico ASC
              """)
 
-            return [dict(registro) for registro in cursor.fetchall()]
+             return [dict(registro) for registro in cursor.fetchall()]
 
         finally:
             conexion.close()

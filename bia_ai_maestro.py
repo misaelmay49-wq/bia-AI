@@ -170,21 +170,24 @@ class Maestro:
     def ver_todo(self):
         conexion = self._conexion()
 
-    try:
-        with conexion.cursor(cursor_factory=RealDictCursor) as cursor:
-            cursor.execute("""
-                SELECT *
-                FROM conocimientos_maestro
-                ORDER BY id_numerico ASC
-            """)
+        try:
+            with conexion.cursor(cursor_factory=RealDictCursor) as cursor:
+                cursor.execute("""
+                    SELECT *
+                    FROM conocimientos_maestro
+                    ORDER BY id_numerico ASC
+                """)
 
-            registros = cursor.fetchall()
+                registros = cursor.fetchall()
 
-            for registro in registros:
-                registro["id_unico"] = str(registro["id_unico"])
-                registro["fecha"] = registro["fecha"].isoformat()
+                for registro in registros:
+                    registro["id_unico"] = str(registro["id_unico"])
+                    registro["fecha"] = registro["fecha"].isoformat()
 
-            return [dict(r) for r in registros]
+                return [dict(r) for r in registros]
+
+        finally:
+            conexion.close()
 
     finally:
         conexion.close()

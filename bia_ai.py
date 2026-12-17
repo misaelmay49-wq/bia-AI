@@ -257,38 +257,38 @@ class BIAAI:
                 "total": len(self.conocimientos_maestro)
             }
 
-   def consultar_conocimientos(self):
+    def consultar_conocimientos(self):
 
-       registros = list(self.conocimientos_maestro)
+        registros = list(self.conocimientos_maestro)
 
-       resultado = {
-           "registros": registros,
-           "mecanismos_transformacion": [],
-           "mecanismos": [],
-           "mecanismos_intervencion": []
-       }
+        resultado = {
+            "registros": registros,
+            "mecanismos_transformacion": [],
+            "mecanismos": [],
+            "mecanismos_intervencion": []
+        }
 
-       claves = (
-           "mecanismos_transformacion",
-           "mecanismos",
-           "mecanismos_intervencion"
-       )
-   
-       for registro in registros:
+        claves = (
+            "mecanismos_transformacion",
+            "mecanismos",
+            "mecanismos_intervencion"
+        )
 
-           if not isinstance(registro, dict):
-               continue
+        for registro in registros:
 
-       for clave in claves:
+            if not isinstance(registro, dict):
+                continue
 
-           encontrados = registro.get(clave, [])
+            for clave in claves:
 
-           if isinstance(encontrados, list):
-               resultado[clave].extend(
-                   mecanismo
-                   for mecanismo in encontrados
-                   if isinstance(mecanismo, dict)
-               )
+                encontrados = registro.get(clave, [])
+
+                if isinstance(encontrados, list):
+                    resultado[clave].extend(
+                        mecanismo
+                        for mecanismo in encontrados
+                        if isinstance(mecanismo, dict)
+                    )
 
         return resultado
    

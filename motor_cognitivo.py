@@ -1,0 +1,229 @@
+import copy
+import math
+from statistics import median
+
+
+class MotorCognitivoBIA:
+
+    CAMPOS_IDENTIDAD = (
+        "id",
+        "usuario_id",
+        "negocio_id",
+        "producto_id",
+        "cliente_id",
+        "proveedor_id",
+        "entidad_id"
+    )
+
+    def __init__(self):
+        self.ultima_exploracion = None
+
+    def _validar(self, datos, nombre):
+        if datos is None:
+            return []
+
+        if not isinstance(datos, (dict, list)):
+            raise ValueError(
+                f"{nombre} debe ser un diccionario o una lista"
+            )
+
+        return copy.deepcopy(datos)
+
+    def _es_numero(self, valor):
+        return (
+            isinstance(valor, (int, float))
+            and not isinstance(valor, bool)
+            and math.isfinite(valor)
+        )
+
+    def _extraer_variables(
+        self, datos, origen, entidad_id=None, ruta=""
+    ):
+        variables = []
+
+        if isinstance(datos, dict):
+            identidad = entidad_id
+
+            for campo in self.CAMPOS_IDENTIDAD:
+                if datos.get(campo) is not None:
+                    identidad = str(datos[campo])
+                    break
+
+            for clave, valor in datos.items():
+                if clave in self.CAMPOS_IDENTIDAD:
+                    continue
+
+                nueva_ruta = (
+                    f"{ruta}.{clave}" if ruta else str(clave)
+                )
+
+                if self._es_numero(valor):
+                    variables.append({
+                        "entidad_id": identidad,
+                        "variable": nueva_ruta,
+                        "valor": float(valor),
+                        "origen": origen
+                    })
+
+                elif isinstance(valor, (dict, list)):
+                    variables.extend(
+                        self._extraer_variables(
+                            valor, origen, identidad, nueva_ruta
+                        )
+                    )
+
+        elif isinstance(datos, list):
+            for indice, elemento in enumerate(datos):
+                variables.extend(
+                    self._extraer_variables(
+                        elemento,
+                        origen,
+                        entidad_id,
+                        f"{ruta}[{indice}]"
+                    )
+                )
+
+        return variables
+
+    def _clave(self, variable):
+        return (
+            variable["entidad_id"],
+            variable["variable"]
+        )
+
+    def _agrupar_historial(self, historial):
+        grupos = {}
+
+        for acontecimiento in historial:
+            if not isinstance(acontecimiento, dict):
+                continue
+
+            datos = acontecimiento.get("datos")
+
+            if not isinstance(datos, (dict, list)):
+                continue
+
+            variables = self._extraer_variables(
+                datos,
+                "historial",
+                acontecimiento.get("entidad_id")
+            )
+
+            for variable in variables:
+                grupos.setdefault(
+                    self._clave(variable), []
+                ).append(variable["valor"])
+
+        return grupos
+
+    def _comparar(self, actuales, historial):
+        comparaciones = []
+        observaciones = []
+        incertidumbres = []
+
+        grupos = self._agrupar_historial(historial)
+
+        for actual in actuales:
+            valores = grupos.get(self._clave(actual), [])
+
+            if not valores:
+                comparaciones.append({
+                    "variable": actual["variable"],
+                    "entidad_id": actual["entidad_id"],
+                    "valor_actual": actual["valor"],
+                    "estado": "sin_historial_comparable"
+                })
+
+                incertidumbres.append({
+                    "tipo": "falta_de_historial",
+                    "variable": actual["variable"],
+                    "descripcion": (
+                        "No hay datos anteriores suficientes "
+                        "para establecer una comparación."
+                    )
+                })
+                continue
+
+            referencia = median(valores)
+            diferencia = actual["valor"] - referencia
+
+            comparaciones.append({
+                "variable": actual["variable"],
+                "entidad_id": actual["entidad_id"],
+                "valor_actual": actual["valor"],
+                "referencia_historica": referencia,
+                "diferencia": diferencia,
+                "cantidad_registros_historicos": len(valores),
+                "estado": "comparado"
+            })
+
+            if len(valores) < 3:
+                continue
+
+            dispersion = median([
+                abs(valor - referencia)
+                for valor in valores
+            ])
+
+            inusual = False
+            distancia = None
+
+            if dispersion > 0:
+                distancia = abs(diferencia) / (
+                    1.4826 * dispersion
+                )
+                inusual = distancia >= 3
+
+            elif diferencia != 0:
+                inusual = True
+
+            if inusual:
+                observaciones.append({
+                    "tipo": "variacion_inusual",
+                    "variable": actual["variable"],
+                    "entidad_id": actual["entidad_id"],
+                    "valor_actual": actual["valor"],
+                    "referencia": referencia,
+                    "distancia_estadistica": distancia,
+                    "estado": "pendiente_de_investigacion",
+                    "problema_confirmado": False
+                })
+
+        return comparaciones, observaciones, incertidumbres
+
+    def explorar(self, datos_actuales, historial):
+        actuales = self._validar(
+            datos_actuales, "datos_actuales"
+        )
+
+        historicos = self._validar(
+            historial, "historial"
+        )
+
+        variables = self._extraer_variables(
+            actuales, "datos_actuales"
+        )
+
+        comparaciones, observaciones, incertidumbres = (
+            self._comparar(variables, historicos)
+        )
+
+        resultado = {
+            "ok": True,
+            "estado": "exploracion_completada",
+            "variables_encontradas": len(variables),
+            "variables": variables,
+            "comparaciones": comparaciones,
+            "observaciones": observaciones,
+            "incertidumbres": incertidumbres,
+            "conclusiones": [],
+            "nota": (
+                "Las variaciones son señales para investigar. "
+                "Ninguna constituye por sí sola un problema "
+                "o una causa confirmada."
+            )
+        }
+
+        self.ultima_exploracion = copy.deepcopy(resultado)
+
+        return resultado

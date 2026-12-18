@@ -91,6 +91,7 @@ class MotorCognitivoBIA:
             variable["variable"]
         )
 
+    
     def _agrupar_historial(self, historial):
         grupos = {}
 
@@ -103,18 +104,38 @@ class MotorCognitivoBIA:
             if not isinstance(datos, (dict, list)):
                 continue
 
+            fecha = (
+                acontecimiento.get("fecha_evento")
+                or acontecimiento.get("fecha")
+                or acontecimiento.get("created_at")
+            )
+
+            entidad_id = acontecimiento.get("entidad_id")
+
             variables = self._extraer_variables(
                 datos,
                 "historial",
-                acontecimiento.get("entidad_id")
+                entidad_id
             )
 
             for variable in variables:
-                grupos.setdefault(
-                    self._clave(variable), []
-                ).append(variable["valor"])
+                clave = self._clave(variable)
+
+                grupos.setdefault(clave, []).append({
+                    "valor": variable["valor"],
+                    "fecha": str(fecha) if fecha else None
+                })
+
+        for clave, registros in grupos.items():
+            registros.sort(
+                key=lambda registro: (
+                    registro["fecha"] is None,
+                    registro["fecha"] or ""
+                )
+            )
 
         return grupos
+
 
     def _comparar(self, actuales, historial):
         comparaciones = []

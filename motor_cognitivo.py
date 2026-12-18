@@ -177,7 +177,16 @@ class MotorCognitivoBIA:
 
         for actual in actuales:
             registros = grupos.get(self._clave(actual), [])
-            valores = [r["valor"] for r in registros]
+            valores = [
+                r["valor"]
+                for r in registros
+                if r.get("tipo") in ("estado", "anterior")
+            ]
+
+            transiciones = [
+                r for r in registros
+                if r.get("tipo") == "actual"
+            ]
 
             if not valores:
                 comparaciones.append({

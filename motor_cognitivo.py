@@ -145,7 +145,8 @@ class MotorCognitivoBIA:
         grupos = self._agrupar_historial(historial)
 
         for actual in actuales:
-            valores = grupos.get(self._clave(actual), [])
+            registros = grupos.get(self._clave(actual), [])
+            valores = [r["valor"] for r in registros]
 
             if not valores:
                 comparaciones.append({

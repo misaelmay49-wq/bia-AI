@@ -92,6 +92,7 @@ class MotorCognitivoBIA:
         )
 
     
+    
     def _agrupar_historial(self, historial):
         grupos = {}
 
@@ -101,7 +102,7 @@ class MotorCognitivoBIA:
 
             datos = acontecimiento.get("datos")
 
-            if not isinstance(datos, (dict, list)):
+            if not isinstance(datos, dict):
                 continue
 
             fecha = (
@@ -110,32 +111,62 @@ class MotorCognitivoBIA:
                 or acontecimiento.get("created_at")
             )
 
-            entidad_id = acontecimiento.get("entidad_id")
+            fecha = fecha.isoformat() if hasattr(fecha, "isoformat") else str(fecha or "")
 
-            variables = self._extraer_variables(
-                datos,
-                "historial",
-                entidad_id
-            )
+            entidad_id = acontecimiento.get("entidad_id") or datos.get("producto_id")
 
-            for variable in variables:
-                clave = self._clave(variable)
+            cambios = datos.get("cambios", {})
 
-                grupos.setdefault(clave, []).append({
-                    "valor": variable["valor"],
-                    "fecha": str(fecha) if fecha else None
-                })
+            if isinstance(cambios, dict) and cambios:
+                for nombre, cambio in cambios.items():
+                    if not isinstance(cambio, dict):
+                        continue
 
-        for clave, registros in grupos.items():
-            registros.sort(
-                key=lambda registro: (
-                    registro["fecha"] is None,
-                    registro["fecha"] or ""
+                    anterior = cambio.get("anterior")
+                    actual = cambio.get("actual")
+
+                    for valor, tipo in (
+                        (anterior, "anterior"),
+                        (actual, "actual")
+                    ):
+                        try:
+                            numero = float(valor)
+                        except (TypeError, ValueError):
+                            continue
+
+                        if not math.isfinite(numero):
+                            continue
+
+                        clave = (str(entidad_id) if entidad_id is not None else None, nombre)
+
+                        grupos.setdefault(clave, []).append({
+                            "valor": numero,
+                            "fecha": fecha,
+                            "tipo": tipo
+                        })
+
+            else:
+                variables = self._extraer_variables(
+                    datos,
+                    "historial",
+                     entidad_id
                 )
+
+                for variable in variables:
+                    clave = self._clave(variable)
+
+                    grupos.setdefault(clave, []).append({
+                        "valor": variable["valor"],
+                        "fecha": fecha,
+                        "tipo": "estado"
+                    })
+
+        for registros in grupos.values():
+            registros.sort(
+                key=lambda registro: registro["fecha"]
             )
 
         return grupos
-
 
     def _comparar(self, actuales, historial):
         comparaciones = []

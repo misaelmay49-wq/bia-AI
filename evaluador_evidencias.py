@@ -527,7 +527,7 @@ class EvaluadorEvidencias:
         return {
 
             "nivel": nivel,
-
+            "fecha_valida": fecha is not None,
             "puntuacion_media": (
                 round(promedio, 4)
                 if promedio is not None

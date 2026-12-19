@@ -302,6 +302,43 @@ class EvaluadorEvidencias:
         if not isinstance(resultado.get("unidades"), dict):
             resultado["unidades"] = {}
 
+        datos = resultado["datos"]
+
+        variables = resultado.get("variables", [])
+
+        if not isinstance(variables, list):
+            variables = []
+
+        variables_identificadas = {
+            str(v).strip().lower()
+            for v in variables
+            if v is not None and str(v).strip()
+        }
+
+        variables_identificadas.update(
+            str(v).strip().lower()
+            for v in datos
+            if v is not None and str(v).strip()
+        )
+
+        resultado["variables_identificadas"] = sorted(
+            variables_identificadas
+        )
+
+        resultado["variables_con_valor"] = sorted(
+            str(v).strip().lower()
+            for v, valor in datos.items()
+            if self._valor_disponible(valor)
+        )
+
+        resultado["calidad"]["fecha_valida"] = bool(
+            self._periodo_evidencia(resultado)
+        )
+
+        resultado["calidad"]["fuente_identificada"] = bool(
+            self._valor_disponible(resultado.get("fuente"))
+        )
+
         resultado["observaciones_evaluacion"] = []
 
         return resultado

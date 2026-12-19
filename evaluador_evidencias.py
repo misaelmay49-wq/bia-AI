@@ -945,10 +945,10 @@ class EvaluadorEvidencias:
                     **calidad_registro
                 })
 
-                if not relacionadas:
+                if not variables_con_valor:
                     insuficientes.append(evidencia_id)
                     continue
-
+                                 
                 if variables_completas and valores_completos:
 
                     directas.append(evidencia_id)

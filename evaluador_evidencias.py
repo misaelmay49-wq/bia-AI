@@ -938,25 +938,25 @@ class EvaluadorEvidencias:
     # 11. INCERTIDUMBRE Y VACÍOS
     # =====================================================
 
+    
     def _analizar_vacios(
         self,
         hipotesis,
         evidencias,
         fuentes,
         temporalidad,
-        contradicciones
+        contradicciones,
+        comparacion=None
     ):
 
         vacios = []
 
         if not evidencias:
-
             vacios.append(
                 "No existen evidencias para evaluar la hipótesis."
             )
 
         if fuentes["total_fuentes_identificadas"] == 0:
-
             vacios.append(
                 "No se identificaron fuentes verificables."
             )
@@ -965,31 +965,132 @@ class EvaluadorEvidencias:
             fuentes["total_grupos_independientes"]
             < self.minimo_fuentes_independientes
         ):
-
             vacios.append(
                 "No se alcanza el número de grupos de fuentes "
                 "independientes requerido."
             )
 
         if temporalidad["fechas_invalidas"]:
-
             vacios.append(
                 "Existen evidencias sin fechas verificables."
             )
 
         if contradicciones:
-
             vacios.append(
                 "Existen contradicciones pendientes de investigación."
             )
 
         if not hipotesis.get("explicacion_posible"):
-
             vacios.append(
                 "La hipótesis carece de una explicación desarrollada."
             )
 
+        metadatos = {
+            "contexto", "unidad", "fuente", "fecha",
+            "id", "tipo", "direccion", "tipo_relacion",
+            "calidad", "observaciones"
+        }
+
+        variables_observadas = set()
+
+        for evidencia in evidencias:
+
+            if not isinstance(evidencia, dict):
+                continue
+
+            variable = evidencia.get("variable")
+
+            if variable:
+                variables_observadas.add(
+                    str(variable).strip().lower()
+                )
+
+            datos = evidencia.get("datos", {})
+
+            if isinstance(datos, dict):
+                variables_observadas.update(
+                    str(k).strip().lower()
+                    for k in datos
+                    if k is not None
+                    and str(k).strip()
+                    and str(k).strip().lower() not in metadatos
+                )
+
+            for campo in (
+                "variables",
+                "variables_relacionadas"
+            ):
+
+                valores = evidencia.get(campo, [])
+
+                if isinstance(valores, str):
+                    valores = [valores]
+
+                if isinstance(valores, (list, tuple, set)):
+                    variables_observadas.update(
+                        str(v).strip().lower()
+                        for v in valores
+                        if v is not None and str(v).strip()
+                    )
+
+        for candidata in (comparacion or []):
+
+            if not isinstance(candidata, dict):
+                continue
+
+            identificador = candidata.get(
+                "hipotesis_id",
+                "sin_identificador"
+            )
+
+            variables = set(
+                candidata.get("variables_declaradas", [])
+            )
+
+            if not variables:
+                continue
+
+            faltantes = variables - variables_observadas
+
+            directas = candidata.get(
+                "evidencias_directas", []
+            )
+
+            parciales = candidata.get(
+                "evidencias_parciales", []
+            )
+
+            if faltantes:
+
+                vacios.append(
+                    "Hipótesis "
+                    + str(identificador)
+                    + ": faltan datos sobre las variables "
+                    + ", ".join(sorted(faltantes))
+                    + "."
+                )
+
+            if not directas and parciales and not faltantes:
+
+                vacios.append(
+                    "Hipótesis "
+                    + str(identificador)
+                    + ": las variables aparecen en las evidencias, "
+                    "pero ninguna evidencia las relaciona "
+                    "conjuntamente."
+                )
+
+            if not directas and not parciales and not faltantes:
+
+                vacios.append(
+                    "Hipótesis "
+                    + str(identificador)
+                    + ": no existen evidencias relacionadas "
+                    "con sus variables."
+                )
+
         return list(dict.fromkeys(vacios))
+
 
     def _evaluar_incertidumbre(
         self,

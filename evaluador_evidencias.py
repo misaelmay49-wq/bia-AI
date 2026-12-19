@@ -822,3 +822,408 @@ class EvaluadorEvidencias:
                     })
 
         return contradicciones
+
+    def _clasificar_evidencias(self, evidencias):
+        directas = []
+        parciales = []
+        insuficientes = []
+
+        for evidencia in evidencias:
+            calidad = evidencia.get("calidad", {})
+            variables = evidencia.get("variables_identificadas", [])
+            valores = evidencia.get("variables_con_valor", [])
+
+            if not isinstance(variables, list):
+                variables = []
+
+            if not isinstance(valores, list):
+                valores = []
+
+            if (
+                len(variables) >= 2
+                and len(valores) >= 2
+                and calidad.get("fecha_valida")
+                and calidad.get("fuente_identificada")
+            ):
+                directas.append(evidencia)
+
+            elif len(variables) >= 1 and len(valores) >= 1:
+                parciales.append(evidencia)
+
+            else:
+                insuficientes.append(evidencia)
+
+        return {
+            "directas": directas,
+            "parciales": parciales,
+            "insuficientes": insuficientes
+        }
+
+    def _analizar_relaciones(self, hipotesis, evidencias):
+        variables_hipotesis = hipotesis.get("variables", [])
+
+        if not isinstance(variables_hipotesis, list):
+            variables_hipotesis = []
+
+        variables_hipotesis = [
+            str(variable).strip().lower()
+            for variable in variables_hipotesis
+            if variable is not None and str(variable).strip()
+        ]
+
+        directas = []
+        parciales = []
+        insuficientes = []
+
+        for evidencia in evidencias:
+            identificadas = evidencia.get(
+                "variables_identificadas",
+                []
+            )
+
+            con_valor = evidencia.get(
+                "variables_con_valor",
+                []
+            )
+
+            identificadas = {
+                str(variable).strip().lower()
+                for variable in identificadas
+                if variable is not None
+            }
+
+            con_valor = {
+                str(variable).strip().lower()
+                for variable in con_valor
+                if variable is not None
+            }
+
+            relacionadas = (
+                identificadas.intersection(variables_hipotesis)
+            )
+
+            relacionadas_con_valor = (
+                con_valor.intersection(variables_hipotesis)
+            )
+
+            resultado = {
+                "evidencia_id": evidencia.get("id"),
+                "variables_relacionadas": sorted(relacionadas),
+                "variables_relacionadas_con_valor": sorted(
+                    relacionadas_con_valor
+                ),
+                "limitacion": (
+                    "La coincidencia de variables no demuestra "
+                    "una relación causal."
+                )
+            }
+
+            if (
+                len(relacionadas_con_valor) >= 2
+                and len(variables_hipotesis) >= 2
+            ):
+                directas.append(resultado)
+
+            elif relacionadas:
+                parciales.append(resultado)
+
+            else:
+                insuficientes.append(resultado)
+
+        return {
+            "directas": directas,
+            "parciales": parciales,
+            "insuficientes": insuficientes,
+            "conclusion": (
+                "La presencia conjunta de variables permite "
+                "examinar una posible relación, pero no demuestra "
+                "causalidad por sí sola."
+            )
+        }
+
+    def _comparar_hipotesis(
+        self,
+        hipotesis,
+        hipotesis_alternativas,
+        evidencias
+    ):
+        todas = [hipotesis]
+
+        if isinstance(hipotesis_alternativas, list):
+            todas.extend(
+                alternativa
+                for alternativa in hipotesis_alternativas
+                if isinstance(alternativa, dict)
+            )
+
+        resultados = []
+
+        for actual in todas:
+            variables = actual.get("variables", [])
+
+            if not isinstance(variables, list):
+                variables = []
+
+            variables = {
+                str(variable).strip().lower()
+                for variable in variables
+                if variable is not None and str(variable).strip()
+            }
+
+            favorables = []
+            contrarias = []
+            relacionadas = []
+            sin_relacion = []
+
+            for evidencia in evidencias:
+                identificadas = evidencia.get(
+                    "variables_identificadas",
+                    []
+                )
+
+                if not isinstance(identificadas, list):
+                    identificadas = []
+
+                identificadas = {
+                    str(variable).strip().lower()
+                    for variable in identificadas
+                    if variable is not None
+                }
+
+                coincidencias = variables.intersection(
+                    identificadas
+                )
+
+                if coincidencias:
+                    relacionadas.append(evidencia.get("id"))
+
+                    direccion = str(
+                        evidencia.get("direccion", "")
+                    ).strip().lower()
+
+                    if direccion in {
+                        "favorable",
+                        "apoya",
+                        "positiva"
+                    }:
+                        favorables.append(evidencia.get("id"))
+
+                    elif direccion in {
+                        "contraria",
+                        "refuta",
+                        "negativa"
+                    }:
+                        contrarias.append(evidencia.get("id"))
+
+                else:
+                    sin_relacion.append(evidencia.get("id"))
+
+            resultados.append({
+                "hipotesis_id": actual.get("id"),
+                "descripcion": actual.get("descripcion"),
+                "evidencias_favorables": favorables,
+                "evidencias_contrarias": contrarias,
+                "evidencias_con_variables_relacionadas": relacionadas,
+                "evidencias_sin_variables_relacionadas": sin_relacion,
+                "variables": sorted(variables),
+                "limitacion": (
+                    "La coincidencia de variables y la dirección "
+                    "de una evidencia no bastan para confirmar "
+                    "una hipótesis."
+                )
+            })
+
+        indistinguibles = []
+
+        for i, primero in enumerate(resultados):
+            for segundo in resultados[i + 1:]:
+                if (
+                    primero["variables"]
+                    and primero["variables"] == segundo["variables"]
+                ):
+                    indistinguibles.append({
+                        "hipotesis_1": primero["hipotesis_id"],
+                        "hipotesis_2": segundo["hipotesis_id"],
+                        "motivo": (
+                            "Ambas hipótesis utilizan las mismas "
+                            "variables; se necesita evidencia "
+                            "que permita diferenciarlas."
+                        )
+                    })
+
+        return {
+            "comparaciones": resultados,
+            "hipotesis_indistinguibles": indistinguibles,
+            "criterio": (
+                "No se selecciona una hipótesis únicamente por "
+                "tener más coincidencias o evidencias relacionadas."
+            )
+        }
+
+    def _analizar_vacios(self, hipotesis, evidencias):
+        variables = hipotesis.get("variables", [])
+
+        if not isinstance(variables, list):
+            variables = []
+
+        variables = {
+            str(variable).strip().lower()
+            for variable in variables
+            if variable is not None and str(variable).strip()
+        }
+
+        identificadas = set()
+        con_valor = set()
+
+        for evidencia in evidencias:
+            identificadas.update(
+                str(variable).strip().lower()
+                for variable in evidencia.get(
+                    "variables_identificadas",
+                    []
+                )
+                if variable is not None
+            )
+
+            con_valor.update(
+                str(variable).strip().lower()
+                for variable in evidencia.get(
+                    "variables_con_valor",
+                    []
+                )
+                if variable is not None
+            )
+
+        faltantes = sorted(variables - identificadas)
+        sin_valor = sorted(
+            variables.intersection(identificadas) - con_valor
+        )
+
+        return {
+            "variables_esperadas": sorted(variables),
+            "variables_no_encontradas": faltantes,
+            "variables_identificadas_sin_valor": sin_valor,
+            "cobertura_variables": (
+                len(variables.intersection(con_valor))
+                / len(variables)
+                if variables else None
+            )
+        }
+
+    def _evaluar_incertidumbre(
+        self,
+        hipotesis,
+        evidencias,
+        contradicciones,
+        vacios
+    ):
+        factores = []
+
+        if not evidencias:
+            factores.append("No existen evidencias disponibles.")
+
+        if vacios.get("variables_no_encontradas"):
+            factores.append(
+                "Faltan variables necesarias para examinar "
+                "la hipótesis."
+            )
+
+        if vacios.get("variables_identificadas_sin_valor"):
+            factores.append(
+                "Hay variables identificadas que no tienen "
+                "valores utilizables."
+            )
+
+        if contradicciones:
+            factores.append(
+                "Existen contradicciones que requieren revisión."
+            )
+
+        fechas_invalidas = [
+            evidencia.get("id")
+            for evidencia in evidencias
+            if not evidencia.get(
+                "calidad",
+                {}
+            ).get("fecha_valida", False)
+        ]
+
+        if fechas_invalidas:
+            factores.append(
+                "Hay evidencias con fechas inválidas o ausentes."
+            )
+
+        fuentes_ausentes = [
+            evidencia.get("id")
+            for evidencia in evidencias
+            if not evidencia.get(
+                "calidad",
+                {}
+            ).get("fuente_identificada", False)
+        ]
+
+        if fuentes_ausentes:
+            factores.append(
+                "Hay evidencias sin una fuente identificada."
+            )
+
+        return {
+            "factores": factores,
+            "cantidad_factores": len(factores),
+            "nivel": (
+                "alto" if len(factores) >= 3
+                else "medio" if factores
+                else "por_evaluar"
+            ),
+            "fechas_invalidas": fechas_invalidas,
+            "fuentes_ausentes": fuentes_ausentes,
+            "advertencia": (
+                "La incertidumbre no se calcula únicamente "
+                "contando evidencias. También depende de su "
+                "calidad, comparabilidad y limitaciones."
+            )
+        }
+
+    def _determinar_respaldo(
+        self,
+        evidencias,
+        contradicciones,
+        incertidumbre,
+        relaciones
+    ):
+        total = len(evidencias)
+
+        directas = len(relaciones.get("directas", []))
+        parciales = len(relaciones.get("parciales", []))
+
+        if total == 0:
+            nivel = "insuficiente"
+
+        elif contradicciones:
+            nivel = "limitado"
+
+        elif incertidumbre.get("nivel") == "alto":
+            nivel = "limitado"
+
+        elif directas == 0 and parciales == 0:
+            nivel = "insuficiente"
+
+        elif incertidumbre.get("nivel") == "medio":
+            nivel = "limitado"
+
+        else:
+            nivel = "limitado"
+
+        return {
+            "nivel": nivel,
+            "total_evidencias": total,
+            "evidencias_directas": directas,
+            "evidencias_parciales": parciales,
+            "contradicciones_pendientes": len(contradicciones),
+            "interpretacion": (
+                "El respaldo indica qué tan examinable está "
+                "la hipótesis con los datos disponibles. "
+                "No representa una probabilidad de que sea cierta "
+                "ni demuestra causalidad."
+            )
+        }

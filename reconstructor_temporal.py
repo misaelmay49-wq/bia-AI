@@ -66,28 +66,27 @@ class ReconstructorTemporalBIA:
 
         return ("indice", indice)
 
+    def _firma_datos(self, acontecimiento):
+        contenido = {
+            "datos": acontecimiento.get("datos"),
+            "fecha_evento": str(
+                acontecimiento.get("fecha_evento")
+                or acontecimiento.get("fecha")
+                or acontecimiento.get("created_at")
+            ),
+            "entidad_tipo": acontecimiento.get("entidad_tipo"),
+            "entidad_id": acontecimiento.get("entidad_id"),
+            "tipo": acontecimiento.get("tipo")
+         }
 
-def _firma_datos(self, acontecimiento):
-    import json
+         import json
 
-    contenido = {
-        "datos": acontecimiento.get("datos"),
-        "fecha_evento": str(
-            acontecimiento.get("fecha_evento")
-            or acontecimiento.get("fecha")
-            or acontecimiento.get("created_at")
-        ),
-        "entidad_tipo": acontecimiento.get("entidad_tipo"),
-        "entidad_id": acontecimiento.get("entidad_id"),
-        "tipo": acontecimiento.get("tipo")
-    }
-
-    return json.dumps(
-        contenido,
-        sort_keys=True,
-        ensure_ascii=False,
-        default=str
-    )
+         return json.dumps(
+             contenido,
+             sort_keys=True,
+             ensure_ascii=False,
+             default=str
+         )
 
     def reconstruir(self, historial):
 

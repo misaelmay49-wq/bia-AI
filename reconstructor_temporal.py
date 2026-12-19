@@ -98,6 +98,8 @@ class ReconstructorTemporalBIA:
         grupos = {}
         incertidumbres = []
         descartados = 0
+        eventos_vistos = {}
+        duplicados_globales = 0
 
         for indice, acontecimiento in enumerate(historial):
 
@@ -111,11 +113,34 @@ class ReconstructorTemporalBIA:
                 descartados += 1
                 continue
 
-            fecha_original = (
+           identidad_evento = self._identidad_evento(
+               acontecimiento, indice
+           )
+
+           firma = self._firma_datos(acontecimiento)
+
+           if identidad_evento in eventos_vistos:
+
+               if eventos_vistos[identidad_evento] == firma:
+                   duplicados_globales += 1
+                   continue
+
+               incertidumbres.append({
+                  "tipo": "identificador_evento_con_datos_distintos", 
+                  "identificador": str(identidad_evento),
+                  "indice": indice
+               })
+
+               descartados += 1
+               continue
+
+           eventos_vistos[identidad_evento] = firma
+
+           fecha_original = (
                 acontecimiento.get("fecha_evento")
                 or acontecimiento.get("fecha")
                 or acontecimiento.get("created_at")
-            )
+           ) 
 
             fecha = self._fecha(fecha_original)
 

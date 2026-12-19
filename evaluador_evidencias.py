@@ -189,7 +189,7 @@ class EvaluadorEvidencias:
             return None
 
         if fecha.tzinfo is None:
-            return None
+            fecha = fecha.replace(tzinfo=timezone.utc)
 
         return fecha.astimezone(timezone.utc)
 

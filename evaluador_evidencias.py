@@ -1396,7 +1396,7 @@ class EvaluadorEvidencias:
             normalizadas,
             fuentes,
             temporalidad,
-            contradicciones
+            contradicciones,
             comparacion
         )
 

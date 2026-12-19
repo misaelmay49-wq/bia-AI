@@ -782,6 +782,7 @@ class EvaluadorEvidencias:
     # 10. COMPARACIÓN DE HIPÓTESIS ALTERNATIVAS
     # =====================================================
 
+    
     def _comparar_hipotesis(
         self,
         hipotesis,
@@ -798,34 +799,107 @@ class EvaluadorEvidencias:
             if not isinstance(candidata, dict):
                 continue
 
-            variables = set(
-                candidata.get("variables_relacionadas", [])
+            variables = candidata.get(
+                "variables_relacionadas",
+                []
             )
 
-            compatibles = []
-            incompatibles = []
+            if not isinstance(variables, (list, tuple, set)):
+                variables = []
+
+            variables = {
+                str(v).strip().lower()
+                for v in variables
+                if v is not None and str(v).strip()
+            }
+
+            directas = []
+            parciales = []
+            insuficientes = []
 
             for evidencia in evidencias:
 
-                datos = evidencia.get("datos", {})
-
-                variables_evidencia = set(datos)
-
-                if not variables:
-                    compatibles.append(evidencia["id"])
+                if not isinstance(evidencia, dict):
                     continue
 
-                if variables.intersection(variables_evidencia):
+                evidencia_id = evidencia.get("id")
 
-                    compatibles.append(
-                        evidencia["id"]
+                if evidencia_id is None:
+                    continue
+
+                datos = evidencia.get("datos", {})
+
+                if not isinstance(datos, dict):
+                    datos = {}
+
+                variables_evidencia = set()
+
+                # Variable principal de la evidencia.
+                variable_principal = evidencia.get("variable")
+
+                if variable_principal:
+                    variables_evidencia.add(
+                        str(variable_principal).strip().lower()
                     )
+
+                # Variables declaradas explícitamente.
+                for campo in (
+                    "variables",
+                    "variables_relacionadas"
+                ):
+
+                    valores = evidencia.get(campo, [])
+
+                    if isinstance(valores, str):
+                        valores = [valores]
+
+                    if isinstance(valores, (list, tuple, set)):
+                        variables_evidencia.update(
+                            str(v).strip().lower()
+                            for v in valores
+                            if v is not None and str(v).strip()
+                        )
+
+                # Variables presentes en los datos.
+                variables_evidencia.update(
+                    str(k).strip().lower()
+                    for k in datos
+                    if k is not None and str(k).strip()
+                )
+
+                # Evitar considerar metadatos como variables.
+                variables_evidencia -= {
+                    "contexto",
+                    "unidad",
+                    "fuente",
+                    "fecha",
+                    "id",
+                    "tipo",
+                    "direccion",
+                    "tipo_relacion",
+                    "calidad",
+                    "observaciones"
+                }
+
+                if not variables:
+                    insuficientes.append(evidencia_id)
+                    continue
+
+                relacionadas = variables.intersection(
+                    variables_evidencia
+                )
+
+                if relacionadas == variables:
+
+                    directas.append(evidencia_id)
+
+                elif relacionadas:
+
+                    parciales.append(evidencia_id)
 
                 else:
 
-                    incompatibles.append(
-                        evidencia["id"]
-                    )
+                    insuficientes.append(evidencia_id)
 
             comparaciones.append({
 
@@ -836,18 +910,29 @@ class EvaluadorEvidencias:
                     candidata.get("explicacion_posible")
                 ),
 
-                "evidencias_con_variables_relacionadas": compatibles,
+                "evidencias_directas": directas,
 
-                "evidencias_sin_variables_relacionadas": incompatibles,
+                "evidencias_parciales": parciales,
+
+                "evidencias_sin_variables_relacionadas": insuficientes,
+
+                "evidencias_con_variables_relacionadas": (
+                    directas + parciales
+                ),
+
+                "variables_declaradas": sorted(variables),
 
                 "limitacion": (
                     "La coincidencia de variables no demuestra "
-                    "que una hipótesis sea correcta."
+                    "respaldo causal. Las evidencias parciales "
+                    "no permiten evaluar todas las variables "
+                    "de la hipótesis."
                 )
 
             })
 
         return comparaciones
+
 
     # =====================================================
     # 11. INCERTIDUMBRE Y VACÍOS

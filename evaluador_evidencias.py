@@ -783,6 +783,7 @@ class EvaluadorEvidencias:
     # =====================================================
 
     
+    
     def _comparar_hipotesis(
         self,
         hipotesis,
@@ -792,7 +793,16 @@ class EvaluadorEvidencias:
 
         comparaciones = []
 
-        todas = [hipotesis] + alternativas
+        todas = [hipotesis] + (
+            alternativas if isinstance(alternativas, list) else []
+        )
+
+        metadatos = {
+            "contexto", "unidad", "fuente", "fuente_id",
+            "fecha", "id", "tipo", "direccion",
+            "tipo_relacion", "calidad", "observaciones",
+            "grupo_dependencia"
+        }
 
         for candidata in todas:
 
@@ -800,8 +810,7 @@ class EvaluadorEvidencias:
                 continue
 
             variables = candidata.get(
-                "variables_relacionadas",
-                []
+                "variables_relacionadas", []
             )
 
             if not isinstance(variables, (list, tuple, set)):
@@ -816,6 +825,8 @@ class EvaluadorEvidencias:
             directas = []
             parciales = []
             insuficientes = []
+
+            detalles_calidad = []
 
             for evidencia in evidencias:
 
@@ -833,16 +844,15 @@ class EvaluadorEvidencias:
                     datos = {}
 
                 variables_evidencia = set()
+                valores_validos = set()
 
-                # Variable principal de la evidencia.
                 variable_principal = evidencia.get("variable")
 
-                if variable_principal:
+                if self._es_texto(variable_principal):
                     variables_evidencia.add(
-                        str(variable_principal).strip().lower()
+                        variable_principal.strip().lower()
                     )
 
-                # Variables declaradas explícitamente.
                 for campo in (
                     "variables",
                     "variables_relacionadas"
@@ -854,52 +864,98 @@ class EvaluadorEvidencias:
                         valores = [valores]
 
                     if isinstance(valores, (list, tuple, set)):
+
                         variables_evidencia.update(
                             str(v).strip().lower()
                             for v in valores
                             if v is not None and str(v).strip()
                         )
 
-                # Variables presentes en los datos.
-                variables_evidencia.update(
-                    str(k).strip().lower()
-                    for k in datos
-                    if k is not None and str(k).strip()
-                )
+                for clave, valor in datos.items():
 
-                # Evitar considerar metadatos como variables.
-                variables_evidencia -= {
-                    "contexto",
-                    "unidad",
-                    "fuente",
-                    "fecha",
-                    "id",
-                    "tipo",
-                    "direccion",
-                    "tipo_relacion",
-                    "calidad",
-                    "observaciones"
-                }
+                    nombre = str(clave).strip().lower()
 
-                if not variables:
-                    insuficientes.append(evidencia_id)
-                    continue
+                    if not nombre or nombre in metadatos:
+                        continue
+
+                    variables_evidencia.add(nombre)
+
+                    if self._numero(valor) is not None:
+                        valores_validos.add(nombre)
+
+                    elif self._es_texto(valor):
+                        valores_validos.add(nombre)
+
+                variables_evidencia -= metadatos
 
                 relacionadas = variables.intersection(
                     variables_evidencia
                 )
 
-                if relacionadas == variables:
+                variables_con_valor = (
+                    variables.intersection(valores_validos)
+                )
+
+                fecha_valida = (
+                    self._fecha(evidencia.get("fecha")) is not None
+                )
+
+                fuente_valida = (
+                    self._identidad_fuente(evidencia) is not None
+                )
+
+                contexto = evidencia.get("contexto", {})
+
+                contexto_valido = (
+                    isinstance(contexto, dict)
+                    and bool(contexto)
+                    and any(
+                        valor is not None
+                        and str(valor).strip()
+                        for valor in contexto.values()
+                    )
+                )
+
+                variables_completas = (
+                    bool(variables)
+                    and relacionadas == variables
+                )
+
+                valores_completos = (
+                    bool(variables)
+                    and variables_con_valor == variables
+                )
+
+                calidad_registro = {
+                    "variables_identificadas": sorted(relacionadas),
+                    "variables_con_valor": sorted(
+                        variables_con_valor
+                    ),
+                    "variables_sin_valor": sorted(
+                        relacionadas - variables_con_valor
+                    ),
+                    "fecha_valida": fecha_valida,
+                    "fuente_identificada": fuente_valida,
+                    "contexto_disponible": contexto_valido,
+                    "valores_completos": valores_completos
+                }
+
+                detalles_calidad.append({
+                    "evidencia_id": evidencia_id,
+                    **calidad_registro
+                })
+
+                if not relacionadas:
+                    insuficientes.append(evidencia_id)
+                    continue
+
+                if variables_completas and valores_completos:
 
                     directas.append(evidencia_id)
 
-                elif relacionadas:
-
-                    parciales.append(evidencia_id)
-
                 else:
 
-                    insuficientes.append(evidencia_id)
+                    parciales.append(evidencia_id)
 
             comparaciones.append({
 
@@ -922,17 +978,20 @@ class EvaluadorEvidencias:
 
                 "variables_declaradas": sorted(variables),
 
+                "calidad_registros": detalles_calidad,
+
                 "limitacion": (
-                    "La coincidencia de variables no demuestra "
-                    "respaldo causal. Las evidencias parciales "
-                    "no permiten evaluar todas las variables "
-                    "de la hipótesis."
+                    "La clasificación directa indica que las variables "
+                    "declaradas aparecen conjuntamente y tienen valores "
+                    "válidos en el registro. No demuestra una relación "
+                    "estadística ni causal. Las fechas, fuentes y contexto "
+                    "se evalúan por separado y requieren revisión."
                 )
 
             })
 
         return comparaciones
-
+                           
 
     # =====================================================
     # 11. INCERTIDUMBRE Y VACÍOS

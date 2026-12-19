@@ -1397,6 +1397,7 @@ class EvaluadorEvidencias:
             fuentes,
             temporalidad,
             contradicciones
+            comparacion
         )
 
         incertidumbre = self._evaluar_incertidumbre(

@@ -1227,3 +1227,366 @@ class EvaluadorEvidencias:
                 "ni demuestra causalidad."
             )
         }
+
+    def registrar_resultado_real(
+        self,
+        evaluacion,
+        resultado_real,
+        observaciones=None
+    ):
+        if not isinstance(evaluacion, dict):
+            raise ValueError("La evaluación debe ser un diccionario.")
+
+        registro = {
+            "evaluacion_id": evaluacion.get("evaluacion_id"),
+            "hipotesis_id": evaluacion.get("hipotesis_id"),
+            "resultado_real": resultado_real,
+            "observaciones": observaciones or [],
+            "fecha_registro": datetime.now(
+                timezone.utc
+            ).isoformat(),
+            "version_evaluador": self.VERSION
+        }
+
+        if not isinstance(registro["observaciones"], list):
+            registro["observaciones"] = [
+                registro["observaciones"]
+            ]
+
+        registro["comparacion"] = {
+            "respaldo_anterior": evaluacion.get("respaldo", {}),
+            "incertidumbre_anterior": evaluacion.get(
+                "incertidumbre",
+                {}
+            )
+        }
+
+        return {
+            "ok": True,
+            "estado": "resultado_real_registrado",
+            "registro": registro,
+            "limitacion": (
+                "Este método prepara el registro del resultado. "
+                "La persistencia requiere que el módulo que lo "
+                "llame almacene el registro."
+            )
+        }
+
+    def evaluar(
+        self,
+        hipotesis,
+        evidencias=None,
+        hipotesis_alternativas=None,
+        preguntas_investigacion=None
+    ):
+        if not isinstance(hipotesis, dict):
+            raise ValueError(
+                "La hipótesis debe ser un diccionario."
+            )
+
+        evidencias = evidencias or []
+
+        if not isinstance(evidencias, list):
+            raise ValueError(
+                "Las evidencias deben proporcionarse en una lista."
+            )
+
+        evidencias_normalizadas = []
+
+        for evidencia in evidencias:
+            if not isinstance(evidencia, dict):
+                continue
+
+            normalizada = self._normalizar_evidencia(
+                evidencia
+            )
+
+            calidad = self._evaluar_calidad(normalizada)
+
+            normalizada["calidad"] = calidad
+
+            evidencias_normalizadas.append(normalizada)
+
+        clasificacion = self._clasificar_evidencias(
+            evidencias_normalizadas
+        )
+
+        contradicciones = self._detectar_contradicciones(
+            evidencias_normalizadas
+        )
+
+        relaciones = self._analizar_relaciones(
+            hipotesis,
+            evidencias_normalizadas
+        )
+
+        comparacion_hipotesis = self._comparar_hipotesis(
+            hipotesis,
+            hipotesis_alternativas,
+            evidencias_normalizadas
+        )
+
+        vacios = self._analizar_vacios(
+            hipotesis,
+            evidencias_normalizadas
+        )
+
+        incertidumbre = self._evaluar_incertidumbre(
+            hipotesis,
+            evidencias_normalizadas,
+            contradicciones,
+            vacios
+        )
+
+        respaldo = self._determinar_respaldo(
+            evidencias_normalizadas,
+            contradicciones,
+            incertidumbre,
+            relaciones
+        )
+
+        preguntas = []
+
+        if vacios["variables_no_encontradas"]:
+            preguntas.append({
+                "prioridad": "alta",
+                "tipo": "dato_faltante",
+                "pregunta": (
+                    "¿Dónde pueden obtenerse datos de estas "
+                    "variables: "
+                    + ", ".join(
+                        vacios["variables_no_encontradas"]
+                    )
+                    + "?"
+                )
+            })
+
+        if vacios["variables_identificadas_sin_valor"]:
+            preguntas.append({
+                "prioridad": "alta",
+                "tipo": "valor_ausente",
+                "pregunta": (
+                    "¿Se pueden recuperar valores verificables "
+                    "para estas variables: "
+                    + ", ".join(
+                        vacios["variables_identificadas_sin_valor"]
+                    )
+                    + "?"
+                )
+            })
+
+        if contradicciones:
+            preguntas.append({
+                "prioridad": "alta",
+                "tipo": "contradiccion",
+                "pregunta": (
+                    "¿Qué fuente o registro permite resolver "
+                    "las contradicciones detectadas?"
+                )
+            })
+
+        if not preguntas:
+            preguntas.append({
+                "prioridad": "media",
+                "tipo": "validacion",
+                "pregunta": (
+                    "¿Qué nueva observación independiente "
+                    "permitiría comprobar o cuestionar "
+                    "esta hipótesis?"
+                )
+            })
+
+        if isinstance(preguntas_investigacion, list):
+            preguntas.extend(
+                pregunta
+                for pregunta in preguntas_investigacion
+                if isinstance(pregunta, dict)
+            )
+
+        evaluacion = {
+            "ok": True,
+            "estado": "evaluacion_completada",
+            "version": self.VERSION,
+            "evaluacion_id": str(uuid.uuid4()),
+            "hipotesis_id": hipotesis.get("id"),
+            "hipotesis": hipotesis,
+            "total_evidencias": len(
+                evidencias_normalizadas
+            ),
+            "evidencias": evidencias_normalizadas,
+            "clasificacion": {
+                "directas": [
+                    evidencia.get("id")
+                    for evidencia in clasificacion["directas"]
+                ],
+                "parciales": [
+                    evidencia.get("id")
+                    for evidencia in clasificacion["parciales"]
+                ],
+                "insuficientes": [
+                    evidencia.get("id")
+                    for evidencia in clasificacion["insuficientes"]
+                ]
+            },
+            "contradicciones": contradicciones,
+            "relaciones": relaciones,
+            "comparacion_hipotesis": comparacion_hipotesis,
+            "vacios": vacios,
+            "incertidumbre": incertidumbre,
+            "respaldo": respaldo,
+            "preguntas_investigacion": preguntas,
+            "conclusion": (
+                "La evaluación organiza la evidencia disponible, "
+                "sus limitaciones y las posibles relaciones. "
+                "No confirma causalidad ni determina que una "
+                "hipótesis sea verdadera."
+            ),
+            "fecha_evaluacion": datetime.now(
+                timezone.utc
+            ).isoformat()
+        }
+
+        return evaluacion
+
+    def reevaluar(
+        self,
+        evaluacion_anterior,
+        nuevas_evidencias=None,
+        nuevas_hipotesis_alternativas=None
+    ):
+        if not isinstance(evaluacion_anterior, dict):
+            raise ValueError(
+                "La evaluación anterior debe ser un diccionario."
+            )
+
+        hipotesis = evaluacion_anterior.get("hipotesis")
+
+        if not isinstance(hipotesis, dict):
+            raise ValueError(
+                "La evaluación anterior no contiene una hipótesis válida."
+            )
+
+        evidencias_anteriores = evaluacion_anterior.get(
+            "evidencias",
+            []
+        )
+
+        if not isinstance(evidencias_anteriores, list):
+            evidencias_anteriores = []
+
+        nuevas_evidencias = nuevas_evidencias or []
+
+        if not isinstance(nuevas_evidencias, list):
+            raise ValueError(
+                "Las nuevas evidencias deben proporcionarse en una lista."
+            )
+
+        evidencias_combinadas = (
+            evidencias_anteriores + nuevas_evidencias
+        )
+
+        alternativas = nuevas_hipotesis_alternativas
+
+        if alternativas is None:
+            alternativas = []
+
+        nueva_evaluacion = self.evaluar(
+            hipotesis=hipotesis,
+            evidencias=evidencias_combinadas,
+            hipotesis_alternativas=alternativas
+        )
+
+        respaldo_anterior = evaluacion_anterior.get(
+            "respaldo",
+            {}
+        )
+
+        respaldo_nuevo = nueva_evaluacion.get(
+            "respaldo",
+            {}
+        )
+
+        incertidumbre_anterior = evaluacion_anterior.get(
+            "incertidumbre",
+            {}
+        )
+
+        incertidumbre_nueva = nueva_evaluacion.get(
+            "incertidumbre",
+            {}
+        )
+
+        nueva_evaluacion["reevaluacion"] = {
+            "evaluacion_anterior_id": evaluacion_anterior.get(
+                "evaluacion_id"
+            ),
+            "cantidad_evidencias_nuevas": len(
+                nuevas_evidencias
+            ),
+            "respaldo_anterior": respaldo_anterior.get(
+                "nivel"
+            ),
+            "respaldo_actual": respaldo_nuevo.get(
+                "nivel"
+            ),
+            "incertidumbre_anterior": incertidumbre_anterior.get(
+                "nivel"
+            ),
+            "incertidumbre_actual": incertidumbre_nueva.get(
+                "nivel"
+            ),
+            "contradicciones_anteriores": len(
+                evaluacion_anterior.get(
+                    "contradicciones",
+                    []
+                )
+            ),
+            "contradicciones_actuales": len(
+                nueva_evaluacion.get(
+                    "contradicciones",
+                    []
+                )
+            ),
+            "fecha_reevaluacion": datetime.now(
+                timezone.utc
+            ).isoformat()
+        }
+
+        nueva_evaluacion["estado"] = (
+            "reevaluacion_completada"
+        )
+
+        return nueva_evaluacion
+
+    def consultar_estado(self, evaluacion):
+        if not isinstance(evaluacion, dict):
+            raise ValueError(
+                "La evaluación debe ser un diccionario."
+            )
+
+        return {
+            "ok": True,
+            "evaluacion_id": evaluacion.get(
+                "evaluacion_id"
+            ),
+            "estado": evaluacion.get("estado"),
+            "version": evaluacion.get("version"),
+            "hipotesis_id": evaluacion.get("hipotesis_id"),
+            "total_evidencias": evaluacion.get(
+                "total_evidencias",
+                0
+            ),
+            "respaldo": evaluacion.get("respaldo", {}),
+            "incertidumbre": evaluacion.get(
+                "incertidumbre",
+                {}
+            ),
+            "contradicciones": evaluacion.get(
+                "contradicciones",
+                []
+            ),
+            "preguntas_investigacion": evaluacion.get(
+                "preguntas_investigacion",
+                []
+            )
+        }

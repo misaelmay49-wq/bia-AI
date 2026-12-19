@@ -53,6 +53,42 @@ class ReconstructorTemporalBIA:
             abs_tol=1e-9
         )
 
+    def _identidad_evento(self, acontecimiento, indice):
+        fuente_id = acontecimiento.get("fuente_evento_id")
+
+        if fuente_id is not None:
+            return ("fuente", str(fuente_id))
+
+        evento_id = acontecimiento.get("id")
+
+        if evento_id is not None:
+            return ("id", str(evento_id))
+
+        return ("indice", indice)
+
+
+def _firma_datos(self, acontecimiento):
+    import json
+
+    contenido = {
+        "datos": acontecimiento.get("datos"),
+        "fecha_evento": str(
+            acontecimiento.get("fecha_evento")
+            or acontecimiento.get("fecha")
+            or acontecimiento.get("created_at")
+        ),
+        "entidad_tipo": acontecimiento.get("entidad_tipo"),
+        "entidad_id": acontecimiento.get("entidad_id"),
+        "tipo": acontecimiento.get("tipo")
+    }
+
+    return json.dumps(
+        contenido,
+        sort_keys=True,
+        ensure_ascii=False,
+        default=str
+    )
+
     def reconstruir(self, historial):
 
         if not isinstance(historial, list):

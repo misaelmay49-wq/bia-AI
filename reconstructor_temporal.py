@@ -396,6 +396,13 @@ class ReconstructorTemporalBIA:
                         if estado_conocido is None:
                             historial_inicial_incompleto = True
 
+                            estados.append({
+                                "fecha": fecha,
+                                "valor": anterior,
+                                "origen": "transicion_anterior",
+                                "evento_id": registro["evento_id"]
+                            })
+                        
                         elif not self._iguales(
                             estado_conocido, anterior
                         ):

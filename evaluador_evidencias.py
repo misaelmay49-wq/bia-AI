@@ -939,6 +939,7 @@ class EvaluadorEvidencias:
     # =====================================================
 
     
+    
     def _analizar_vacios(
         self,
         hipotesis,
@@ -1007,14 +1008,19 @@ class EvaluadorEvidencias:
 
             datos = evidencia.get("datos", {})
 
-            if isinstance(datos, dict):
-                variables_observadas.update(
-                    str(k).strip().lower()
-                    for k in datos
-                    if k is not None
-                    and str(k).strip()
-                    and str(k).strip().lower() not in metadatos
-                )
+            if not isinstance(datos, dict):
+                datos = {}
+
+            for clave, valor in datos.items():
+
+                nombre = str(clave).strip().lower()
+
+                if (
+                    nombre not in metadatos
+                    and valor is not None
+                    and str(valor).strip()
+                ):
+                    variables_observadas.add(nombre)
 
             for campo in (
                 "variables",
@@ -1065,32 +1071,46 @@ class EvaluadorEvidencias:
                 vacios.append(
                     "Hipótesis "
                     + str(identificador)
-                    + ": faltan datos sobre las variables "
+                    + ": no existen datos verificables "
+                    "sobre las variables "
                     + ", ".join(sorted(faltantes))
                     + "."
                 )
 
-            if not directas and parciales and not faltantes:
+            variables_presentes = variables.intersection(
+                variables_observadas
+            )
+
+            if (
+                variables_presentes
+                and not directas
+                and (parciales or faltantes)
+            ):
 
                 vacios.append(
                     "Hipótesis "
                     + str(identificador)
-                    + ": las variables aparecen en las evidencias, "
-                    "pero ninguna evidencia las relaciona "
-                    "conjuntamente."
+                    + ": existen datos sobre algunas variables, "
+                    "pero no hay evidencias que relacionen "
+                    "conjuntamente todas las variables necesarias."
                 )
 
-            if not directas and not parciales and not faltantes:
+            if (
+                not directas
+                and not parciales
+                and not faltantes
+            ):
 
                 vacios.append(
                     "Hipótesis "
                     + str(identificador)
-                    + ": no existen evidencias relacionadas "
-                    "con sus variables."
+                    + ": existen variables registradas, "
+                    "pero no hay evidencias relacionadas "
+                    "con ellas."
                 )
 
         return list(dict.fromkeys(vacios))
-
+               
 
     def _evaluar_incertidumbre(
         self,

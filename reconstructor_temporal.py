@@ -401,6 +401,7 @@ class ReconstructorTemporalBIA:
             "series_temporales": series,
             "incertidumbres": incertidumbres,
             "registros_descartados": descartados
+            "duplicados_detectados": duplicados_globales
         }
 
         self.ultima_reconstruccion = copy.deepcopy(

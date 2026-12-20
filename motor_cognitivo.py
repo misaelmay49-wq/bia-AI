@@ -289,3 +289,156 @@ class MotorCognitivoBIA:
         self.ultima_exploracion = copy.deepcopy(resultado)
 
         return resultado
+
+    def _analizar_transiciones(self, historial):
+        grupos = self._agrupar_historial(historial)
+        resultados = []
+
+        for clave, registros in grupos.items():
+            transiciones = [
+                r for r in registros
+                if r.get("tipo") == "actual"
+            ]
+
+            anteriores = [
+                r for r in registros
+                if r.get("tipo") == "anterior"
+            ]
+
+            if not transiciones:
+                continue
+
+            valores = [
+                r["valor"] for r in transiciones
+                if self._es_numero(r.get("valor"))
+            ]
+
+            if not valores:
+                continue
+
+            resultados.append({
+                "entidad_id": clave[0],
+                "variable": clave[1],
+                "total_transiciones": len(valores),
+                "primer_valor": valores[0],
+                "ultimo_valor": valores[-1],
+                "cambio_acumulado": valores[-1] - valores[0],
+                "valores_anteriores_disponibles": len(anteriores),
+                "estado": "transiciones_detectadas"
+            })
+
+        return resultados
+
+    def _detectar_tendencias(self, historial):
+        grupos = self._agrupar_historial(historial)
+        resultados = []
+
+        for clave, registros in grupos.items():
+            ordenados = [
+                r for r in registros
+                if r.get("tipo") in ("estado", "actual")
+                and self._es_numero(r.get("valor"))
+            ]
+
+            valores = [r["valor"] for r in ordenados]
+
+            if len(valores) < 3:
+                continue
+
+            diferencias = [
+                valores[i] - valores[i - 1]
+                for i in range(1, len(valores))
+            ]
+
+            positivas = sum(x > 0 for x in diferencias)
+            negativas = sum(x < 0 for x in diferencias)
+
+            if positivas == len(diferencias):
+                tendencia = "creciente"
+            elif negativas == len(diferencias):
+                tendencia = "decreciente"
+            elif positivas == 0 and negativas == 0:
+                tendencia = "estable"
+            else:
+                tendencia = "variable"
+
+            resultados.append({
+                "entidad_id": clave[0],
+                "variable": clave[1],
+                "tendencia": tendencia,
+                "cantidad_registros": len(valores),
+                "variacion_total": valores[-1] - valores[0],
+                "estado": "patron_observado"
+            })
+
+        return resultados
+
+    def _detectar_relaciones(self, variables):
+        grupos = {}
+
+        for variable in variables:
+            entidad = variable.get("entidad_id")
+            nombre = variable.get("variable")
+            valor = variable.get("valor")
+
+            if not self._es_numero(valor):
+                continue
+
+            grupos.setdefault(entidad, {})[nombre] = valor
+
+        relaciones = []
+
+        for entidad, datos in grupos.items():
+            nombres = list(datos)
+
+            for i in range(len(nombres)):
+                for j in range(i + 1, len(nombres)):
+                    primero = nombres[i]
+                    segundo = nombres[j]
+
+                    relaciones.append({
+                        "entidad_id": entidad,
+                        "variable_1": primero,
+                        "variable_2": segundo,
+                        "valor_1": datos[primero],
+                        "valor_2": datos[segundo],
+                        "estado": "coexistencia_observada",
+                        "causalidad_confirmada": False
+                    })
+
+        return relaciones
+
+    def _detectar_anomalias_relacionadas(
+        self,
+        observaciones,
+        relaciones
+    ):
+        anomalas = {
+            (
+                o.get("entidad_id"),
+                o.get("variable")
+            )
+            for o in observaciones
+            if o.get("problema_confirmado") is False
+        }
+
+        resultados = []
+
+        for relacion in relaciones:
+            clave_1 = (
+                relacion.get("entidad_id"),
+                relacion.get("variable_1")
+            )
+            clave_2 = (
+                relacion.get("entidad_id"),
+                relacion.get("variable_2")
+            )
+
+            if clave_1 in anomalas or clave_2 in anomalas:
+                resultados.append({
+                    **relacion,
+                    "anomalia_relacionada": True,
+                    "requiere_investigacion": True
+                })
+
+        return resultados

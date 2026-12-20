@@ -2121,7 +2121,13 @@ class EvaluadorEvidencias:
 
                 completas.append(evidencia)
 
-            elif len(variables) >= 1 and len(valores) >= 1:
+            elif (
+                len(variables) >= 1
+                and len(valores) >= 1
+                and tiene_fecha
+                and tiene_fuente
+                and calidad.get("nivel") in {"alta", "media", "baja"}
+            ):
 
                 parciales.append(evidencia)
 

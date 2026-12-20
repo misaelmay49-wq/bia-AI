@@ -3143,7 +3143,7 @@ class EvaluadorEvidencias:
 
         elif (
             len(grupos_relacionados)
-            >= self.minimo_evidencias_evaluables           
+            >= self.minimo_fuentes_independientes           
         ):
 
             nivel = "respaldo_documental"

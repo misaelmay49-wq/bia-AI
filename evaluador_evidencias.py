@@ -1839,11 +1839,11 @@ class EvaluadorEvidencias:
                         "advertencia": "La evidencia supera la antigüedad de referencia."
                     })
 
-             registros.append({
-                 "id": evidencia["id"],
-                 "fecha": fecha,
-                 "direccion": evidencia["direccion"]
-             })
+            registros.append({
+                "id": evidencia["id"],
+                "fecha": fecha,
+                "direccion": evidencia["direccion"]
+            })
 
         registros.sort(
             key=lambda registro: registro["fecha"]

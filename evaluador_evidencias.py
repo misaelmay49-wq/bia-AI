@@ -1128,7 +1128,7 @@ class EvaluadorEvidencias:
 
         unidad = self._normalizar_unidad(unidad_original)
 
-        if unidad is None:
+        if unidad is None or self._informacion_unidad(unidad) is None:
             return {
                 "estado": "invalida",
                 "unidad": None,

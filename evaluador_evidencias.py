@@ -2117,6 +2117,7 @@ class EvaluadorEvidencias:
                 and len(valores) >= 2
                 and tiene_fecha
                 and tiene_fuente
+                and calidad.get("nivel") in {"alta", "media", "baja"}
             ):
 
                 completas.append(evidencia)

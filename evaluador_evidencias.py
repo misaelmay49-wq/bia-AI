@@ -2781,3 +2781,644 @@ class EvaluadorEvidencias:
         }
 
 
+    # =====================================================
+    # 13. INCERTIDUMBRE
+    # =====================================================
+
+    def _evaluar_incertidumbre(
+        self,
+        evidencias,
+        contradicciones,
+        vacios,
+        fuentes
+    ):
+
+        problemas = []
+
+        fechas_invalidas = []
+        fuentes_sin_identidad = []
+        calidad_desconocida = []
+        evidencias_antiguas = []
+
+        for evidencia in evidencias:
+
+            calidad = evidencia.get(
+                "calidad", {}
+            )
+
+            if not calidad.get("fecha_valida", False):
+
+                fechas_invalidas.append(
+                    evidencia["id"]
+                )
+
+            if not calidad.get("fuente_identificada", False):
+
+                fuentes_sin_identidad.append(
+                    evidencia["id"]
+                )
+
+            if calidad.get("nivel") == "desconocida":
+
+                calidad_desconocida.append(
+                    evidencia["id"]
+                )
+
+            antiguedad = calidad.get(
+                "antiguedad_dias"
+            )
+
+            if (
+                antiguedad is not None
+                and antiguedad > self.antiguedad_referencia_dias
+            ):
+
+                evidencias_antiguas.append(
+                    evidencia["id"]
+                )
+
+        if fechas_invalidas:
+
+            problemas.append(
+                "Existen evidencias sin fecha válida."
+            )
+
+        if fuentes_sin_identidad:
+
+            problemas.append(
+                "Existen evidencias sin procedencia identificada."
+            )
+
+        if calidad_desconocida:
+
+            problemas.append(
+                "Existen evidencias cuya calidad no pudo evaluarse."
+            )
+
+        if evidencias_antiguas:
+
+            problemas.append(
+                "Existen evidencias que superan la antigüedad de referencia."
+            )
+
+        if contradicciones.get("contradicciones"):
+
+            problemas.append(
+                "Se detectaron posibles contradicciones."
+            )
+
+        comparaciones_no_validas = contradicciones.get(
+            "comparaciones_no_validas", []
+        )
+
+        if comparaciones_no_validas:
+
+            problemas.append(
+                "Existen comparaciones que no pudieron validarse."
+            )
+
+        if vacios.get("variables_faltantes"):
+
+            problemas.append(
+                "Faltan variables necesarias para evaluar la hipótesis."
+            )
+
+        if vacios.get("variables_sin_valor"):
+
+            problemas.append(
+                "Hay variables identificadas sin valores disponibles."
+            )
+
+        if not fuentes.get("independencia_suficiente"):
+
+            problemas.append(
+                "No se alcanza el mínimo configurado de grupos de fuentes."
+            )
+
+        if not evidencias:
+
+            nivel = "muy_alta"
+
+        elif len(problemas) >= 5:
+
+            nivel = "muy_alta"
+
+        elif len(problemas) >= 3:
+
+            nivel = "alta"
+
+        elif len(problemas) >= 1:
+
+            nivel = "moderada"
+
+        else:
+
+            nivel = "no_detectada"
+
+        return {
+            "nivel": nivel,
+            "problemas": problemas,
+            "fechas_invalidas": fechas_invalidas,
+            "fuentes_sin_identidad": fuentes_sin_identidad,
+            "calidad_desconocida": calidad_desconocida,
+            "evidencias_antiguas": evidencias_antiguas,
+            "comparaciones_no_validas": len(
+                comparaciones_no_validas
+            ),
+            "total_problemas": len(problemas),
+            "advertencia": (
+                "El nivel es una clasificación cualitativa de "
+                "limitaciones detectadas, no una probabilidad "
+                "estadística de que la hipótesis sea falsa."
+            )
+        }
+
+    # =====================================================
+    # 14. RESPALDO DE LA HIPÓTESIS
+    # =====================================================
+
+    def _determinar_respaldo(
+        self,
+        clasificacion,
+        relaciones,
+        contradicciones,
+        fuentes
+    ):
+
+        completas = len(
+            clasificacion["completas"]
+        )
+
+        parciales = len(
+            clasificacion["parciales"]
+        )
+
+        insuficientes = len(
+            clasificacion["insuficientes"]
+        )
+
+        relacionadas_ids = {
+            registro["evidencia_id"]
+            for registro in relaciones["relacionadas"]
+        }
+
+        parciales_ids = {
+            registro["evidencia_id"]
+            for registro in relaciones["parciales"]
+        }
+
+        evidencias_por_id = {}
+
+        for evidencia in (
+            clasificacion["completas"]
+            + clasificacion["parciales"]
+            + clasificacion["insuficientes"]
+        ):
+            evidencias_por_id[evidencia["id"]] = evidencia
+
+        grupos_relacionados = set()
+
+        for identificador in relacionadas_ids:
+
+            evidencia = evidencias_por_id.get(
+                identificador
+            )
+
+            if evidencia is None:
+                continue
+
+            grupo = self._grupo_dependencia(
+                evidencia
+            )
+
+            if grupo is not None:
+                grupos_relacionados.add(grupo)
+
+        grupos_parciales = set()
+
+        for identificador in parciales_ids:
+
+            evidencia = evidencias_por_id.get(
+                identificador
+            )
+
+            if evidencia is None:
+                continue
+
+            grupo = self._grupo_dependencia(
+                evidencia
+            )
+
+            if grupo is not None:
+                grupos_parciales.add(grupo)
+
+        relacionadas = len(relacionadas_ids)
+        relacionadas_parciales = len(parciales_ids)
+
+        total_evaluables = completas + parciales
+
+        cantidad_contradicciones = len(
+            contradicciones["contradicciones"]
+        )
+
+        fuentes_suficientes = fuentes[
+            "independencia_suficiente"
+        ]
+
+        if (
+            total_evaluables
+            < self.minimo_evidencias_evaluables
+        ):
+
+            nivel = "insuficiente"
+
+        elif cantidad_contradicciones > 0:
+
+            nivel = "conflictivo"
+
+        elif (
+            relacionadas == 0
+            and relacionadas_parciales == 0
+        ):
+
+            nivel = "sin_respaldo_identificado"
+
+        elif not fuentes_suficientes:
+
+            nivel = "limitado"
+
+        elif (
+            len(grupos_relacionados)
+            >= self.minimo_evidencias_evaluables
+            and fuentes_suficientes
+        ):
+
+            nivel = "respaldo_documental"
+
+        else:
+
+            nivel = "parcial"
+
+        return {
+            "nivel": nivel,
+            "evidencias_completas": completas,
+            "evidencias_parciales": parciales,
+            "evidencias_insuficientes": insuficientes,
+            "evidencias_relacionadas": relacionadas,
+            "relaciones_parciales": relacionadas_parciales,
+            "grupos_relacionados": len(grupos_relacionados),
+            "grupos_parciales": len(grupos_parciales),
+            "contradicciones": cantidad_contradicciones,
+            "grupos_de_fuentes": (
+                fuentes["total_grupos_independientes"]
+            ),
+            "independencia_suficiente": fuentes_suficientes,
+            "conclusion": (
+                "El respaldo documental describe la información "
+                "disponible. No confirma causalidad ni demuestra "
+                "que la hipótesis sea verdadera."
+            )
+        }
+
+    # =====================================================
+    # 15. CONFIGURACIÓN Y ESTADO DE LA EVALUACIÓN
+    # =====================================================
+
+    def _asegurar_configuracion(self):
+
+        valores = {
+            "antiguedad_referencia_dias": 365,
+            "minimo_fuentes_independientes": 2,
+            "minimo_evidencias_evaluables": 1,
+            "max_historial_evaluaciones": 1000
+        }
+
+        for nombre, valor in valores.items():
+
+            actual = getattr(
+                self,
+                nombre,
+                None
+            )
+
+            if (
+                not isinstance(actual, int)
+                or isinstance(actual, bool)
+                or actual < 1
+            ):
+
+                setattr(
+                    self,
+                    nombre,
+                    valor
+                )
+
+        if not isinstance(
+            getattr(self, "estado", None),
+            str
+        ):
+            self.estado = "preparado"
+
+        if not hasattr(
+            self,
+            "ultima_evaluacion"
+        ):
+            self.ultima_evaluacion = None
+
+        if not isinstance(
+            getattr(self, "historial_evaluaciones", None),
+            list
+        ):
+            self.historial_evaluaciones = []
+
+        if not isinstance(
+            getattr(self, "aprendizajes", None),
+            list
+        ):
+            self.aprendizajes = []
+
+        if not isinstance(
+            getattr(self, "resultados_reales", None),
+            list
+        ):
+            self.resultados_reales = []
+
+    # =====================================================
+    # 16. EVALUACIÓN PRINCIPAL
+    # =====================================================
+
+    def evaluar(
+        self,
+        hipotesis,
+        evidencias=None,
+        hipotesis_alternativas=None,
+        preguntas_investigacion=None
+    ):
+
+        self._asegurar_configuracion()
+
+        if not isinstance(hipotesis, dict):
+
+            raise ValueError(
+                "La hipótesis debe ser un diccionario."
+            )
+
+        if evidencias is None:
+            evidencias = []
+
+        if not isinstance(evidencias, list):
+
+            raise ValueError(
+                "Las evidencias deben proporcionarse como una lista."
+            )
+
+        if hipotesis_alternativas is None:
+            hipotesis_alternativas = []
+
+        if not isinstance(hipotesis_alternativas, list):
+
+            raise ValueError(
+                "Las hipótesis alternativas deben ser una lista."
+            )
+
+        if preguntas_investigacion is None:
+            preguntas_investigacion = []
+
+        if not isinstance(preguntas_investigacion, list):
+
+            raise ValueError(
+                "Las preguntas de investigación deben ser una lista."
+            )
+
+        try:
+            hipotesis, correcta = self._copiar_seguro(
+                hipotesis,
+                {}
+            )
+        except Exception as error:
+
+            raise ValueError(
+                "No fue posible copiar la hipótesis de forma segura."
+            ) from error
+
+        if not correcta or not isinstance(hipotesis, dict):
+
+            raise ValueError(
+                "La hipótesis no pudo normalizarse correctamente."
+            )
+
+        normalizadas = []
+        rechazadas = []
+
+        for indice, evidencia in enumerate(evidencias):
+
+            if not isinstance(evidencia, dict):
+
+                rechazadas.append({
+                    "indice": indice,
+                    "motivo": "La evidencia no es un diccionario."
+                })
+
+                continue
+
+            normalizada = self._normalizar_evidencia(
+                evidencia
+            )
+
+            if normalizada is None:
+
+                rechazadas.append({
+                    "indice": indice,
+                    "motivo": (
+                        "No fue posible normalizar la evidencia."
+                    )
+                })
+
+                continue
+
+            calidad = self._evaluar_calidad(
+                normalizada
+            )
+
+            normalizada["calidad"] = calidad
+
+            normalizadas.append(
+                normalizada
+            )
+
+        evidencias_unicas, duplicados = (
+            self._detectar_duplicados(
+                normalizadas
+            )
+        )
+
+        clasificacion = self._clasificar_evidencias(
+            evidencias_unicas
+        )
+
+        relaciones = self._analizar_relaciones(
+            hipotesis,
+            evidencias_unicas
+        )
+
+        contradicciones = self._detectar_contradicciones(
+            evidencias_unicas
+        )
+
+        fuentes = self._analizar_fuentes(
+            evidencias_unicas
+        )
+
+        temporalidad = self._analizar_temporalidad(
+            evidencias_unicas
+        )
+
+        vacios = self._analizar_vacios(
+            hipotesis,
+            evidencias_unicas
+        )
+
+        incertidumbre = self._evaluar_incertidumbre(
+            evidencias_unicas,
+            contradicciones,
+            vacios,
+            fuentes
+        )
+
+        respaldo = self._determinar_respaldo(
+            clasificacion,
+            relaciones,
+            contradicciones,
+            fuentes
+        )
+
+        alternativas = self._comparar_hipotesis(
+            hipotesis,
+            hipotesis_alternativas,
+            evidencias_unicas
+        )
+
+        preguntas = [
+            pregunta.strip()
+            for pregunta in preguntas_investigacion
+            if self._es_texto(pregunta)
+        ]
+
+        resultado = {
+            "evaluacion_id": str(uuid.uuid4()),
+            "version": self.VERSION,
+            "fecha_evaluacion": datetime.now(
+                self.ZONA_HORARIA
+            ).isoformat(),
+
+            "hipotesis": hipotesis,
+
+            "respaldo": respaldo,
+
+            "clasificacion": {
+                "completas": [
+                    evidencia["id"]
+                    for evidencia in clasificacion["completas"]
+                ],
+                "parciales": [
+                    evidencia["id"]
+                    for evidencia in clasificacion["parciales"]
+                ],
+                "insuficientes": [
+                    evidencia["id"]
+                    for evidencia in clasificacion["insuficientes"]
+                ],
+                "advertencia": clasificacion["advertencia"]
+            },
+
+            "relaciones": relaciones,
+
+            "contradicciones": contradicciones,
+
+            "fuentes": fuentes,
+
+            "temporalidad": temporalidad,
+
+            "vacios": vacios,
+
+            "incertidumbre": incertidumbre,
+
+            "hipotesis_alternativas": alternativas,
+
+            "preguntas_investigacion": preguntas,
+
+            "duplicados": duplicados,
+
+            "evidencias": evidencias_unicas,
+
+            "estadisticas": {
+                "recibidas": len(evidencias),
+                "normalizadas": len(normalizadas),
+                "unicas": len(evidencias_unicas),
+                "duplicadas": len(duplicados),
+                "rechazadas": len(rechazadas),
+                "evaluables": (
+                    len(clasificacion["completas"])
+                    + len(clasificacion["parciales"])
+                )
+            },
+
+            "evidencias_rechazadas": rechazadas,
+
+            "limitaciones": [
+                "La coincidencia de variables no demuestra causalidad.",
+                "La dirección declarada no demuestra que una evidencia sea correcta.",
+                "La identificación de fuentes no demuestra independencia.",
+                "El respaldo documental no equivale a confirmación de la hipótesis.",
+                "Los datos ausentes limitan la capacidad de evaluación."
+            ]
+        }
+
+        try:
+            copia_resultado, correcta = self._copiar_seguro(
+                resultado,
+                {}
+            )
+        except Exception as error:
+
+            raise ValueError(
+                "No fue posible guardar la evaluación de forma segura."
+            ) from error
+
+        if not correcta or not isinstance(copia_resultado, dict):
+
+            raise ValueError(
+                "La evaluación no pudo copiarse correctamente."
+            )
+
+        self.ultima_evaluacion = copia_resultado
+
+        copia_historial, correcta = self._copiar_seguro(
+            resultado,
+            {}
+        )
+
+        if not correcta or not isinstance(copia_historial, dict):
+
+            raise ValueError(
+                "No fue posible guardar la evaluación en el historial."
+            )
+
+        self.historial_evaluaciones.append(
+            copia_historial
+        )
+
+        if (
+            len(self.historial_evaluaciones)
+            > self.max_historial_evaluaciones
+        ):
+
+            self.historial_evaluaciones = (
+                self.historial_evaluaciones[
+                    -self.max_historial_evaluaciones:
+                ]
+            )
+
+        self.estado = "evaluado"
+
+        return resultado

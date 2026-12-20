@@ -289,6 +289,10 @@ class MotorCognitivoBIA:
             "comparaciones": comparaciones,
             "observaciones": observaciones,
             "incertidumbres": incertidumbres,
+            "transiciones": transiciones,
+            "tendencias": tendencias,
+            "relaciones": relaciones,
+            "anomalias_relacionadas": anomalias_relacionadas,
             "conclusiones": [],
             "nota": (
                 "Las variaciones son señales para investigar. "

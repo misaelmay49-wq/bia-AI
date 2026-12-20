@@ -1829,11 +1829,21 @@ class EvaluadorEvidencias:
 
                 continue
 
-            registros.append({
-                "id": evidencia["id"],
-                "fecha": fecha,
-                "direccion": evidencia["direccion"]
-            })
+            calidad = evidencia.get("calidad", {})
+
+            if calidad.get("antiguedad_dias") is not None:
+                if calidad["antiguedad_dias"] > self.antiguedad_referencia_dias:
+                    evidencias_antiguas.append({
+                        "id": evidencia["id"],
+                        "antiguedad_dias": calidad["antiguedad_dias"],
+                        "advertencia": "La evidencia supera la antigüedad de referencia."
+                    })
+
+             registros.append({
+                 "id": evidencia["id"],
+                 "fecha": fecha,
+                 "direccion": evidencia["direccion"]
+             })
 
         registros.sort(
             key=lambda registro: registro["fecha"]

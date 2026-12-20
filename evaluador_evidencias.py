@@ -2246,11 +2246,14 @@ class EvaluadorEvidencias:
                 )
             }
 
-            if len(con_valor) >= 2:
+            if (
+                esperadas
+                and esperadas.issubset(con_valor)
+            ):
                 relacionadas.append(registro)
 
             else:
-                parciales.append(registro)
+                parciales.append(registro)               
 
         return {
             "relacionadas": relacionadas,

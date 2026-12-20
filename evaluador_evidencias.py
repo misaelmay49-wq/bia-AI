@@ -150,6 +150,13 @@ class EvaluadorEvidencias:
         self.historial = []
         self.resultados_reales = []
         self.aprendizajes = []
+        self.antiguedad_referencia_dias = 365
+        self.minimo_fuentes_independientes = 2
+        self.minimo_evidencias_evaluables = 1
+        self.max_historial_evaluaciones = 1000
+        self.estado = {}
+        self.ultima_evaluacion = None
+        self.historial_evaluaciones = []
 
     # ---------------------------------------------------------
     # COPIAS SEGURAS

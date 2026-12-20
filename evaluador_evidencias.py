@@ -1860,6 +1860,7 @@ class EvaluadorEvidencias:
             ],
             "fechas_invalidas": fechas_invalidas,
             "total_fechas_validas": len(registros),
+            "evidencias_antiguas": evidencias_antiguas,
             "fecha_analisis": ahora.isoformat(),
             "limitacion": (
                 "La secuencia temporal no demuestra causalidad."

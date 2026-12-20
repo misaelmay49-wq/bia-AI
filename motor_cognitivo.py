@@ -270,6 +270,17 @@ class MotorCognitivoBIA:
             self._comparar(variables, historicos)
         )
 
+        transiciones = self._analizar_transiciones(historial)
+
+        tendencias = self._detectar_tendencias(historial)
+
+        relaciones = self._detectar_relaciones(variables)
+
+        anomalias_relacionadas = self._detectar_anomalias_relacionadas(
+            observaciones,
+            relaciones
+        )
+
         resultado = {
             "ok": True,
             "estado": "exploracion_completada",

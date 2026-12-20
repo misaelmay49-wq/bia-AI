@@ -808,12 +808,25 @@ class EvaluadorEvidencias:
         claves_originales = {}
 
         for clave, valor in valores.items():
+            if not isinstance(clave, str):
+                if errores_copia is not None:
+                    errores_copia.append({
+                        "campo": repr(clave),
+                        "problema": (
+                            "La clave de la variable debe ser texto."
+                        ),
+                        "estado": "clave_no_textual",
+                        "valor_original_disponible": True
+                    })
+
+                continue
+                
             nombre = self._normalizar_nombre_variable(
                 clave
             )
 
             if nombre is None:
-                continue
+                continue         
 
             if nombre in resultado:
                 if colisiones is not None:

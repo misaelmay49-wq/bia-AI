@@ -2379,14 +2379,36 @@ class EvaluadorEvidencias:
 
                     if not compatibilidad["compatible"]:
 
-                        comparaciones_no_validas.append({
-                            "evidencia_1": primero["id"],
-                            "evidencia_2": segundo["id"],
-                            "variable": nombre_variable,
-                            "problemas": compatibilidad["problemas"]
-                        })
+                        problemas = compatibilidad["problemas"]
 
-                        continue
+                        if (
+                            compatibilidad.get("misma_entidad")
+                            and compatibilidad.get("mismo_tipo_entidad")
+                            and compatibilidad.get("misma_unidad")
+                            and not compatibilidad.get("mismo_periodo")
+                            and compatibilidad.get("periodo_1") is not None
+                            and compatibilidad.get("periodo_2") is not None
+                        ):
+
+                            diferencias_temporales.append({
+                                "evidencia_1": primero["id"],
+                                "evidencia_2": segundo["id"],
+                                "variable": nombre_variable,
+                                "periodo_1": compatibilidad["periodo_1"],
+                                "periodo_2": compatibilidad["periodo_2"],
+                                "problemas": problemas
+                            })
+
+                        else:
+
+                            comparaciones_no_validas.append({
+                                "evidencia_1": primero["id"],
+                                "evidencia_2": segundo["id"],
+                                "variable": nombre_variable,
+                                "problemas": problemas
+                            })
+                            
+                        continue                        
 
                     numero_1 = self._numero(valor_1)
                     numero_2 = self._numero(valor_2)

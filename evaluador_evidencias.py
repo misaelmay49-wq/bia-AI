@@ -1693,6 +1693,42 @@ class EvaluadorEvidencias:
             "observaciones": observaciones
         }
 
+    def _evaluar_integridad(self, evidencia):
+
+    if not isinstance(evidencia, dict):
+        return None
+
+    datos = evidencia.get("datos", {})
+
+    if not isinstance(datos, dict) or not datos:
+        return None
+
+    identificadas = evidencia.get(
+        "variables_identificadas", []
+    )
+
+    con_valor = evidencia.get(
+        "variables_con_valor", []
+    )
+
+    if not isinstance(identificadas, list):
+        return None
+
+    if not isinstance(con_valor, list):
+        return None
+
+    if not identificadas:
+        return None
+
+    if not con_valor:
+        return 0.0
+
+    cobertura = len(
+        set(con_valor) & set(identificadas)
+    ) / len(set(identificadas))
+
+    return round(cobertura, 4)
+
     # =====================================================
     # 5. DUPLICADOS
     # =====================================================

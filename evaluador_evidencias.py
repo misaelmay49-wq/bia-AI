@@ -2209,6 +2209,7 @@ class EvaluadorEvidencias:
         contradicciones = []
         diferencias_temporales = []
         comparaciones_no_validas = []
+        diferencias_valores = []
 
         for i, primero in enumerate(evidencias):
 
@@ -2461,7 +2462,7 @@ class EvaluadorEvidencias:
 
                     if valores_diferentes:
 
-                        comparaciones_no_validas.append({
+                        diferencias_valores.append({
                             "evidencia_1": primero["id"],
                             "evidencia_2": segundo["id"],
                             "variable": nombre_variable,
@@ -2478,6 +2479,7 @@ class EvaluadorEvidencias:
         return {
             "contradicciones": contradicciones,
             "diferencias_temporales": diferencias_temporales,
+            "diferencias_valores": diferencias_valores,
             "comparaciones_no_validas": comparaciones_no_validas,
             "advertencia": (
                 "Las diferencias entre registros no son necesariamente "

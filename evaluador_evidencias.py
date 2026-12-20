@@ -1225,3 +1225,400 @@ class EvaluadorEvidencias:
                 "que la hipótesis sea verdadera."
             )
         }
+
+    # =====================================================
+    # 15. EVALUACIÓN PRINCIPAL
+    # =====================================================
+
+    def evaluar(
+        self,
+        hipotesis,
+        evidencias=None,
+        hipotesis_alternativas=None,
+        preguntas_investigacion=None
+    ):
+
+        if not isinstance(hipotesis, dict):
+            raise ValueError(
+                "La hipótesis debe ser un diccionario."
+            )
+
+        if evidencias is None:
+            evidencias = []
+
+        if not isinstance(evidencias, list):
+            raise ValueError(
+                "Las evidencias deben proporcionarse como una lista."
+            )
+
+        if hipotesis_alternativas is None:
+            hipotesis_alternativas = []
+
+        if not isinstance(hipotesis_alternativas, list):
+            raise ValueError(
+                "Las hipótesis alternativas deben ser una lista."
+            )
+
+        if preguntas_investigacion is None:
+            preguntas_investigacion = []
+
+        if not isinstance(preguntas_investigacion, list):
+            raise ValueError(
+                "Las preguntas de investigación deben ser una lista."
+            )
+
+        hipotesis = copy.deepcopy(hipotesis)
+
+        normalizadas = []
+        rechazadas = []
+
+        for indice, evidencia in enumerate(evidencias):
+
+            if not isinstance(evidencia, dict):
+
+                rechazadas.append({
+                    "indice": indice,
+                    "motivo": "La evidencia no es un diccionario."
+                })
+
+                continue
+
+            normalizada = self._normalizar_evidencia(evidencia)
+
+            if normalizada is None:
+
+                rechazadas.append({
+                    "indice": indice,
+                    "motivo": "No fue posible normalizar la evidencia."
+                })
+
+                continue
+
+            calidad = self._evaluar_calidad(normalizada)
+
+            normalizada["calidad"] = calidad
+
+            normalizadas.append(normalizada)
+
+        evidencias_unicas, duplicados = (
+            self._detectar_duplicados(normalizadas)
+        )
+
+        clasificacion = self._clasificar_evidencias(
+            evidencias_unicas
+        )
+
+        relaciones = self._analizar_relaciones(
+            hipotesis,
+            evidencias_unicas
+        )
+
+        contradicciones = self._detectar_contradicciones(
+            evidencias_unicas
+        )
+
+        fuentes = self._analizar_fuentes(
+            evidencias_unicas
+        )
+
+        temporalidad = self._analizar_temporalidad(
+            evidencias_unicas
+        )
+
+        vacios = self._analizar_vacios(
+            hipotesis,
+            evidencias_unicas
+        )
+
+        incertidumbre = self._evaluar_incertidumbre(
+            evidencias_unicas,
+            contradicciones,
+            vacios,
+            fuentes
+        )
+
+        respaldo = self._determinar_respaldo(
+            clasificacion,
+            relaciones,
+            contradicciones,
+            fuentes
+        )
+
+        alternativas = self._comparar_hipotesis(
+            hipotesis,
+            hipotesis_alternativas,
+            evidencias_unicas
+        )
+
+        preguntas = [
+            pregunta.strip()
+            for pregunta in preguntas_investigacion
+            if self._es_texto(pregunta)
+        ]
+
+        resultado = {
+            "evaluacion_id": str(uuid.uuid4()),
+            "version": self.VERSION,
+            "fecha_evaluacion": datetime.now(
+                timezone.utc
+            ).isoformat(),
+
+            "hipotesis": hipotesis,
+
+            "respaldo": respaldo,
+
+            "clasificacion": {
+                "completas": [
+                    evidencia["id"]
+                    for evidencia in clasificacion["completas"]
+                ],
+                "parciales": [
+                    evidencia["id"]
+                    for evidencia in clasificacion["parciales"]
+                ],
+                "insuficientes": [
+                    evidencia["id"]
+                    for evidencia in clasificacion["insuficientes"]
+                ],
+                "advertencia": clasificacion["advertencia"]
+            },
+
+            "relaciones": relaciones,
+
+            "contradicciones": contradicciones,
+
+            "fuentes": fuentes,
+
+            "temporalidad": temporalidad,
+
+            "vacios": vacios,
+
+            "incertidumbre": incertidumbre,
+
+            "hipotesis_alternativas": alternativas,
+
+            "preguntas_investigacion": preguntas,
+
+            "duplicados": duplicados,
+
+            "evidencias": evidencias_unicas,
+
+            "estadisticas": {
+                "recibidas": len(evidencias),
+                "normalizadas": len(normalizadas),
+                "unicas": len(evidencias_unicas),
+                "duplicadas": len(duplicados),
+                "rechazadas": len(rechazadas),
+                "evaluables": (
+                    len(clasificacion["completas"])
+                    + len(clasificacion["parciales"])
+                )
+            },
+
+            "evidencias_rechazadas": rechazadas,
+
+            "limitaciones": [
+                "La coincidencia de variables no demuestra causalidad.",
+                "La dirección declarada no demuestra que una evidencia sea correcta.",
+                "La identificación de fuentes no demuestra independencia.",
+                "El respaldo documental no equivale a confirmación de la hipótesis.",
+                "Los datos ausentes limitan la capacidad de evaluación."
+            ]
+        }
+
+        self.ultima_evaluacion = copy.deepcopy(resultado)
+
+        self.historial_evaluaciones.append(
+            copy.deepcopy(resultado)
+        )
+
+        if len(self.historial_evaluaciones) > self.max_historial_evaluaciones:
+
+            self.historial_evaluaciones = (
+                self.historial_evaluaciones[
+                    -self.max_historial_evaluaciones:
+                ]
+            )
+
+        self.estado = "evaluado"
+
+        return resultado
+
+    # =====================================================
+    # 16. REEVALUACIÓN
+    # =====================================================
+
+    def reevaluar(
+        self,
+        evaluacion_anterior,
+        nuevas_evidencias=None,
+        hipotesis_alternativas=None,
+        preguntas_investigacion=None
+    ):
+
+        if not isinstance(evaluacion_anterior, dict):
+            raise ValueError(
+                "La evaluación anterior debe ser un diccionario."
+            )
+
+        hipotesis = evaluacion_anterior.get("hipotesis")
+
+        if not isinstance(hipotesis, dict):
+            raise ValueError(
+                "La evaluación anterior no contiene una hipótesis válida."
+            )
+
+        anteriores = evaluacion_anterior.get("evidencias", [])
+
+        if not isinstance(anteriores, list):
+            raise ValueError(
+                "Las evidencias anteriores no son válidas."
+            )
+
+        if nuevas_evidencias is None:
+            nuevas_evidencias = []
+
+        if not isinstance(nuevas_evidencias, list):
+            raise ValueError(
+                "Las nuevas evidencias deben ser una lista."
+            )
+
+        if hipotesis_alternativas is None:
+            hipotesis_alternativas = []
+
+        if preguntas_investigacion is None:
+            preguntas_investigacion = []
+
+        if not isinstance(hipotesis_alternativas, list):
+            raise ValueError(
+                "Las hipótesis alternativas deben ser una lista."
+            )
+
+        if not isinstance(preguntas_investigacion, list):
+            raise ValueError(
+                "Las preguntas de investigación deben ser una lista."
+            )
+
+        combinadas = (
+            copy.deepcopy(anteriores)
+            + copy.deepcopy(nuevas_evidencias)
+        )
+
+        resultado = self.evaluar(
+            hipotesis=hipotesis,
+            evidencias=combinadas,
+            hipotesis_alternativas=hipotesis_alternativas,
+            preguntas_investigacion=preguntas_investigacion
+        )
+
+        resultado["reevaluacion"] = {
+            "evaluacion_anterior_id": (
+                evaluacion_anterior.get("evaluacion_id")
+            ),
+            "evidencias_anteriores": len(anteriores),
+            "evidencias_nuevas": len(nuevas_evidencias),
+            "evidencias_consolidadas": len(
+                resultado["evidencias"]
+            ),
+            "duplicados_detectados": len(
+                resultado["duplicados"]
+            )
+        }
+
+        if self.historial_evaluaciones:
+
+            self.historial_evaluaciones[-1] = (
+                copy.deepcopy(resultado)
+            )
+
+        self.ultima_evaluacion = copy.deepcopy(resultado)
+
+        return resultado
+
+    # =====================================================
+    # 17. REGISTRO DE RESULTADOS REALES
+    # =====================================================
+
+    def registrar_resultado_real(
+        self,
+        evaluacion_id,
+        resultado_real,
+        observaciones=None
+    ):
+
+        if not self._es_texto(evaluacion_id):
+            raise ValueError(
+                "El identificador de evaluación no es válido."
+            )
+
+        if resultado_real is None:
+            raise ValueError(
+                "Debe proporcionarse un resultado real."
+            )
+
+        if observaciones is None:
+            observaciones = []
+
+        if not isinstance(observaciones, list):
+            raise ValueError(
+                "Las observaciones deben ser una lista."
+            )
+
+        if not self._es_texto(evaluacion_id):
+            raise ValueError(
+                "El identificador de evaluación no es válido."
+            )
+
+        registro = {
+            "resultado_id": str(uuid.uuid4()),
+            "evaluacion_id": evaluacion_id.strip(),
+            "resultado_real": copy.deepcopy(resultado_real),
+            "observaciones": [
+                observacion.strip()
+                for observacion in observaciones
+                if self._es_texto(observacion)
+            ],
+            "fecha_registro": datetime.now(
+                timezone.utc
+            ).isoformat()
+        }
+
+        self.aprendizajes.append(registro)
+
+        return copy.deepcopy(registro)
+
+    # =====================================================
+    # 18. CONSULTA DEL HISTORIAL
+    # =====================================================
+
+    def consultar_historial(self, limite=None):
+
+        if limite is not None:
+
+            if (
+                not isinstance(limite, int)
+                or isinstance(limite, bool)
+                or limite < 1
+            ):
+                raise ValueError(
+                    "El límite debe ser un entero positivo."
+                )
+
+            historial = self.historial_evaluaciones[-limite:]
+
+        else:
+            historial = self.historial_evaluaciones
+
+        return copy.deepcopy(historial)
+
+    def consultar_ultima_evaluacion(self):
+
+        return copy.deepcopy(
+            self.ultima_evaluacion
+        )
+
+    def consultar_aprendizajes(self):
+
+        return copy.deepcopy(
+            self.aprendizajes
+        )

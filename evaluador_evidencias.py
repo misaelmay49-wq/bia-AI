@@ -1797,6 +1797,7 @@ class EvaluadorEvidencias:
 
         registros = []
         fechas_invalidas = []
+        evidencias_antiguas = []
 
         ahora = datetime.now(
             self.ZONA_HORARIA

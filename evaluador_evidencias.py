@@ -1304,3 +1304,735 @@ class EvaluadorEvidencias:
                 "y existe un factor de conversión conocido."
             )
         }
+
+
+    # =====================================================
+    # 2. NORMALIZACIÓN DE EVIDENCIAS
+    # =====================================================
+
+    def _normalizar_evidencia(self, evidencia):
+
+        if not isinstance(evidencia, dict):
+            return None
+
+        try:
+            resultado, correcta = self._copiar_seguro(
+                evidencia,
+                {}
+            )
+        except Exception:
+            return None
+
+        if not correcta or not isinstance(resultado, dict):
+            return None
+
+        identificador = resultado.get("id")
+
+        identificador_normalizado = (
+            self._normalizar_identificador(identificador)
+            if identificador is not None
+            else None
+        )
+
+        if identificador_normalizado is not None:
+            resultado["id"] = identificador_normalizado
+        else:
+            try:
+                resultado["id"] = self._firma(resultado)
+            except (TypeError, ValueError, OverflowError):
+                return None
+
+        direccion = self._normalizar_direccion(
+            resultado.get("direccion", "desconocida")
+        )
+
+        resultado["direccion"] = direccion
+
+        tipo_relacion = self._normalizar_tipo_relacion(
+            resultado.get("tipo_relacion", "desconocida")
+        )
+
+        resultado["tipo_relacion"] = tipo_relacion
+
+        if not isinstance(resultado.get("datos"), dict):
+            resultado["datos"] = {}
+
+        if not isinstance(resultado.get("calidad"), dict):
+            resultado["calidad"] = {}
+
+        if not isinstance(resultado.get("contexto"), dict):
+            resultado["contexto"] = {}
+
+        if not isinstance(resultado.get("unidades"), dict):
+            resultado["unidades"] = {}
+
+        datos = resultado["datos"]
+        variables = resultado.get("variables", [])
+
+        if not isinstance(variables, list):
+            variables = []
+
+        identificadas = set()
+
+        for variable in variables:
+            nombre = self._normalizar_nombre_variable(
+                variable
+            )
+
+            if nombre is not None:
+                identificadas.add(nombre)
+
+        for variable in datos:
+            nombre = self._normalizar_nombre_variable(
+                variable
+            )
+
+            if nombre is not None:
+                identificadas.add(nombre)
+
+        resultado["variables_identificadas"] = sorted(
+            identificadas
+        )
+
+        variables_con_valor = set()
+
+        for variable, valor in datos.items():
+
+            nombre = self._normalizar_nombre_variable(
+                variable
+            )
+
+            if (
+                nombre is not None
+                and self._valor_disponible(valor)
+            ):
+                variables_con_valor.add(nombre)
+
+        resultado["variables_con_valor"] = sorted(
+            variables_con_valor
+        )
+
+        fecha = self._fecha(
+            resultado.get("fecha")
+        )
+
+        resultado["calidad"]["fecha_valida"] = (
+            fecha is not None
+        )
+
+        resultado["calidad"]["fuente_identificada"] = (
+            self._identidad_fuente(resultado) is not None
+        )
+
+        resultado["observaciones_evaluacion"] = []
+
+        return resultado
+
+    # =====================================================
+    # 3. IDENTIDAD Y DEPENDENCIA DE FUENTES
+    # =====================================================
+
+    def _identidad_fuente(self, evidencia):
+
+        if not isinstance(evidencia, dict):
+            return None
+
+        fuente_id = evidencia.get("fuente_id")
+
+        if fuente_id is not None:
+            identidad = self._normalizar_identificador(
+                fuente_id
+            )
+
+            if identidad is not None:
+                return identidad
+
+        fuente = evidencia.get("fuente")
+
+        if fuente is not None:
+            identidad = self._normalizar_identificador(
+                fuente
+            )
+
+            if identidad is not None:
+                return identidad
+
+        return None
+
+    def _grupo_dependencia(self, evidencia):
+
+        if not isinstance(evidencia, dict):
+            return None
+
+        grupo = evidencia.get("grupo_dependencia")
+
+        if grupo is not None:
+            identidad = self._normalizar_identificador(
+                grupo
+            )
+
+            if identidad is not None:
+                return identidad
+
+        return self._identidad_fuente(evidencia)
+
+    def _analizar_fuentes(self, evidencias):
+
+        fuentes = defaultdict(list)
+        grupos = defaultdict(list)
+        sin_identidad = []
+
+        for evidencia in evidencias:
+
+            identidad = self._identidad_fuente(
+                evidencia
+            )
+
+            grupo = self._grupo_dependencia(
+                evidencia
+            )
+
+            if identidad is None:
+                sin_identidad.append(
+                    evidencia["id"]
+                )
+            else:
+                fuentes[identidad].append(
+                    evidencia["id"]
+                )
+
+            if grupo is not None:
+                grupos[grupo].append(
+                    evidencia["id"]
+                )
+
+        return {
+            "fuentes_identificadas": dict(fuentes),
+            "grupos_dependencia": dict(grupos),
+            "total_fuentes_identificadas": len(fuentes),
+            "total_grupos_independientes": len(grupos),
+            "evidencias_sin_fuente": sin_identidad,
+            "independencia_suficiente": (
+                len(grupos) >= self.minimo_fuentes_independientes
+            ),
+            "advertencia": (
+                "La independencia se estima mediante los metadatos "
+                "de procedencia. No puede demostrarse únicamente "
+                "a partir de identificadores."
+            )
+        }
+
+    # =====================================================
+    # 4. CALIDAD Y FIABILIDAD
+    # =====================================================
+
+    def _evaluar_calidad(self, evidencia):
+
+        calidad_original = evidencia.get(
+            "calidad", {}
+        )
+
+        if not isinstance(calidad_original, dict):
+            calidad_original = {}
+
+        dimensiones = {}
+        observaciones = []
+        valores = []
+        faltantes = []
+        invalidos = []
+
+        for dimension in self.DIMENSIONES_CALIDAD:
+
+            original = calidad_original.get(
+                dimension
+            )
+
+            if original is None:
+
+                dimensiones[dimension] = None
+                faltantes.append(dimension)
+
+                observaciones.append(
+                    f"No hay información para evaluar {dimension}."
+                )
+
+                continue
+
+            valor = self._numero(original)
+
+            if valor is None or not 0 <= valor <= 1:
+
+                dimensiones[dimension] = None
+                invalidos.append(dimension)
+
+                observaciones.append(
+                    f"{dimension} contiene un valor inválido."
+                )
+
+                continue
+
+            dimensiones[dimension] = valor
+            valores.append(valor)
+
+        cobertura = (
+            len(valores) / len(self.DIMENSIONES_CALIDAD)
+            if self.DIMENSIONES_CALIDAD
+            else 0
+        )
+
+        if valores:
+
+            promedio = sum(valores) / len(valores)
+
+            puntuacion_ajustada = promedio * cobertura
+
+            if (
+                promedio >= 0.80
+                and cobertura >= 0.80
+            ):
+                nivel = "alta"
+
+            elif (
+                promedio >= 0.60
+                and cobertura >= 0.60
+            ):
+                nivel = "media"
+
+            elif puntuacion_ajustada >= 0.40:
+                nivel = "baja"
+
+            else:
+                nivel = "muy_baja"
+
+        else:
+            promedio = None
+            nivel = "desconocida"
+
+        fecha = self._fecha(
+            evidencia.get("fecha")
+        )
+
+        fecha_valida = fecha is not None
+        antiguedad = None
+
+        if not fecha_valida:
+
+            observaciones.append(
+                "No existe una fecha válida o verificable."
+            )
+
+        else:
+
+            ahora = datetime.now(
+                self.ZONA_HORARIA
+            )
+
+            fecha_local = fecha.astimezone(
+                self.ZONA_HORARIA
+            )
+
+            if fecha_local > ahora:
+
+                fecha_valida = False
+
+                observaciones.append(
+                    "La fecha de la evidencia está en el futuro."
+                )
+
+            else:
+
+                antiguedad = (
+                    ahora - fecha_local
+                ).total_seconds() / 86400
+
+                if antiguedad > self.antiguedad_referencia_dias:
+
+                    observaciones.append(
+                        "La evidencia supera la antigüedad de referencia."
+                    )
+
+        fuente = self._identidad_fuente(
+            evidencia
+        )
+
+        if fuente is None:
+
+            observaciones.append(
+                "No se identificó la procedencia de la evidencia."
+            )
+
+        return {
+            "nivel": nivel,
+            "fecha_valida": fecha_valida,
+            "fuente_identificada": fuente is not None,
+            "puntuacion_media": (
+                round(float(promedio), 4)
+                if promedio is not None
+                else None
+            ),
+            "dimensiones": dimensiones,
+            "dimensiones_evaluadas": len(valores),
+            "dimensiones_faltantes": faltantes,
+            "dimensiones_invalidas": invalidos,
+            "cobertura": round(
+                cobertura,
+                4
+            ),
+            "antiguedad_dias": (
+                round(antiguedad, 2)
+                if antiguedad is not None
+                else None
+            ),
+            "observaciones": observaciones
+        }
+
+    # =====================================================
+    # 5. DUPLICADOS
+    # =====================================================
+
+    def _firma_evidencia(self, evidencia):
+
+        contenido = {
+            "fuente_id": evidencia.get("fuente_id"),
+            "fuente": evidencia.get("fuente"),
+            "tipo": evidencia.get("tipo"),
+            "descripcion": evidencia.get("descripcion"),
+            "datos": evidencia.get("datos"),
+            "direccion": evidencia.get("direccion"),
+            "fecha": evidencia.get("fecha"),
+            "contexto": evidencia.get("contexto"),
+            "unidad": evidencia.get("unidad"),
+            "unidades": evidencia.get("unidades"),
+            "entidad_id": evidencia.get("entidad_id"),
+            "entidad_tipo": evidencia.get("entidad_tipo")
+        }
+
+        return self._firma(contenido)
+
+    def _detectar_duplicados(self, evidencias):
+
+        vistos = {}
+        validas = []
+        duplicados = []
+
+        for evidencia in evidencias:
+
+            try:
+                firma = self._firma_evidencia(
+                    evidencia
+                )
+            except (TypeError, ValueError, OverflowError):
+
+                evidencia.setdefault(
+                    "observaciones_evaluacion", []
+                ).append(
+                    "No fue posible calcular la firma de duplicidad."
+                )
+
+                validas.append(evidencia)
+                continue
+
+            if firma in vistos:
+
+                duplicados.append({
+                    "evidencia_id": evidencia["id"],
+                    "duplicado_de": vistos[firma]
+                })
+
+                continue
+
+            vistos[firma] = evidencia["id"]
+            validas.append(evidencia)
+
+        return validas, duplicados
+
+    # =====================================================
+    # 6. ANÁLISIS TEMPORAL
+    # =====================================================
+
+    def _analizar_temporalidad(self, evidencias):
+
+        registros = []
+        fechas_invalidas = []
+
+        ahora = datetime.now(
+            self.ZONA_HORARIA
+        )
+
+        for evidencia in evidencias:
+
+            fecha = self._fecha(
+                evidencia.get("fecha")
+            )
+
+            if fecha is None:
+
+                fechas_invalidas.append(
+                    evidencia["id"]
+                )
+
+                continue
+
+            fecha_local = fecha.astimezone(
+                self.ZONA_HORARIA
+            )
+
+            if fecha_local > ahora:
+
+                fechas_invalidas.append(
+                    evidencia["id"]
+                )
+
+                continue
+
+            registros.append({
+                "id": evidencia["id"],
+                "fecha": fecha,
+                "direccion": evidencia["direccion"]
+            })
+
+        registros.sort(
+            key=lambda registro: registro["fecha"]
+        )
+
+        return {
+            "orden_cronologico": [
+                {
+                    "id": registro["id"],
+                    "fecha": registro["fecha"].isoformat(),
+                    "direccion": registro["direccion"]
+                }
+                for registro in registros
+            ],
+            "fechas_invalidas": fechas_invalidas,
+            "total_fechas_validas": len(registros),
+            "fecha_analisis": ahora.isoformat(),
+            "limitacion": (
+                "La secuencia temporal no demuestra causalidad."
+            )
+        }
+
+    # =====================================================
+    # 7. COMPATIBILIDAD DE CONTEXTO
+    # =====================================================
+
+    def _mismo_contexto(self, primero, segundo):
+
+        contexto_1 = primero.get(
+            "contexto", {}
+        )
+
+        contexto_2 = segundo.get(
+            "contexto", {}
+        )
+
+        if not isinstance(contexto_1, dict):
+            contexto_1 = {}
+
+        if not isinstance(contexto_2, dict):
+            contexto_2 = {}
+
+        if not contexto_1 or not contexto_2:
+            return False
+
+        claves_compartidas = (
+            set(contexto_1).intersection(contexto_2)
+        )
+
+        if not claves_compartidas:
+            return False
+
+        for clave in claves_compartidas:
+
+            try:
+                iguales = (
+                    self._serializar(contexto_1[clave])
+                    == self._serializar(contexto_2[clave])
+                )
+            except (TypeError, ValueError, OverflowError):
+                return False
+
+            if not iguales:
+                return False
+
+        return True
+
+    def _comparar_compatibilidad(
+        self,
+        primero,
+        segundo,
+        variable=None
+    ):
+
+        problemas = []
+
+        entidad_1 = self._identidad_entidad(
+            primero
+        )
+
+        entidad_2 = self._identidad_entidad(
+            segundo
+        )
+
+        tipo_1 = primero.get("entidad_tipo")
+        tipo_2 = segundo.get("entidad_tipo")
+
+        mismo_tipo = (
+            self._normalizar_texto(tipo_1)
+            == self._normalizar_texto(tipo_2)
+            if self._es_texto(tipo_1)
+            and self._es_texto(tipo_2)
+            else None
+        )
+
+        if entidad_1 is None or entidad_2 is None:
+
+            problemas.append(
+                "No se puede verificar la identidad de ambas entidades."
+            )
+
+        elif entidad_1 != entidad_2:
+
+            problemas.append(
+                "Las evidencias corresponden a entidades diferentes."
+            )
+
+        if mismo_tipo is None:
+
+            problemas.append(
+                "No se puede verificar el tipo de ambas entidades."
+            )
+
+        elif mismo_tipo is False:
+
+            problemas.append(
+                "Las evidencias corresponden a tipos de entidad diferentes."
+            )
+
+        unidad_1 = self._unidad_evidencia(
+            primero,
+            variable
+        )
+
+        unidad_2 = self._unidad_evidencia(
+            segundo,
+            variable
+        )
+
+        comparacion_unidades = None
+        estado_unidades = "desconocida"
+
+        if unidad_1 is not None and unidad_2 is not None:
+
+            comparacion_unidades = self._comparar_unidades(
+                unidad_1,
+                unidad_2
+            )
+
+            estado_unidades = comparacion_unidades.get(
+                "estado",
+                "desconocida"
+            )
+
+            if estado_unidades == "incompatible":
+
+                problemas.append(
+                    "Las unidades de medición son incompatibles."
+                )
+
+            elif estado_unidades == "desconocida":
+
+                problemas.append(
+                    "No se pudo determinar la compatibilidad de las unidades."
+                )
+
+        elif unidad_1 is None and unidad_2 is not None:
+
+            problemas.append(
+                "La primera evidencia no tiene una unidad verificable."
+            )
+
+        elif unidad_2 is None and unidad_1 is not None:
+
+            problemas.append(
+                "La segunda evidencia no tiene una unidad verificable."
+            )
+
+        else:
+
+            datos_1 = primero.get("datos", {})
+            datos_2 = segundo.get("datos", {})
+
+            if (
+                isinstance(datos_1, dict)
+                and isinstance(datos_2, dict)
+                and variable in datos_1
+                and variable in datos_2
+                and self._numero(datos_1[variable]) is not None
+                and self._numero(datos_2[variable]) is not None
+            ):
+
+                problemas.append(
+                    "No se pueden comparar valores cuantitativos "
+                    "sin unidades verificables."
+                )
+
+        if not self._mismo_contexto(
+            primero,
+            segundo
+        ):
+
+            problemas.append(
+                "No se puede verificar que los contextos sean comparables."
+            )
+
+        periodo_1 = self._periodo_evidencia(
+            primero
+        )
+
+        periodo_2 = self._periodo_evidencia(
+            segundo
+        )
+
+        mismo_periodo = (
+            periodo_1 == periodo_2
+            if periodo_1 is not None
+            and periodo_2 is not None
+            else False
+        )
+
+        if periodo_1 is None or periodo_2 is None:
+
+            problemas.append(
+                "No se puede verificar la comparabilidad temporal."
+            )
+
+        elif not mismo_periodo:
+
+            problemas.append(
+                "Las evidencias pertenecen a periodos diferentes."
+            )
+
+        return {
+            "compatible": not problemas,
+            "problemas": problemas,
+            "misma_entidad": (
+                entidad_1 == entidad_2
+                if entidad_1 is not None
+                and entidad_2 is not None
+                else None
+            ),
+            "mismo_tipo_entidad": mismo_tipo,
+            "misma_unidad": (
+                estado_unidades == "identica"
+                if unidad_1 is not None
+                and unidad_2 is not None
+                else None
+            ),
+            "estado_unidades": estado_unidades,
+            "comparacion_unidades": comparacion_unidades,
+            "mismo_periodo": mismo_periodo,
+            "periodo_1": periodo_1,
+            "periodo_2": periodo_2
+        }
+

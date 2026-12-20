@@ -748,7 +748,7 @@ class EvaluadorEvidencias:
 
             try:
                 fecha = datetime.fromisoformat(
-                    texto.replace("Z", "+00:00")
+                    texto[:-1] + "+00:00" if texto.endswith("Z") else texto
                 )
 
             except (

@@ -493,11 +493,11 @@ class BIAAI:
                 "exploracion": exploracion,
                 "relaciones": relaciones_hipotesis,
                 "generacion_hipotesis": generacion_hipotesis,
-                "hipotesis": hipotesis,
-                print("RESULTADO EVALUADOR:", evaluacion_evidencias)
+                "hipotesis": hipotesis,       
                 "evaluacion_evidencias": evaluacion_evidencias,
                 "generacion_soluciones": generacion_soluciones
             }
+            print("RESULTADO EVALUADOR:", evaluacion_evidencias)
 
         except Exception as error:
             return {

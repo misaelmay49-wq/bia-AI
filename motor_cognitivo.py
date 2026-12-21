@@ -369,6 +369,23 @@ class MotorCognitivoBIA:
         resultados = []
 
         for serie in series:
+
+            if not isinstance(serie, dict):
+                continue
+
+            clave = (
+                serie.get("entidad_id"),
+                serie.get("variable")
+            )
+
+            if (
+                serie.get("integridad") != "consistente"
+                or serie.get("evidencia_temporal_confiable") is not True
+            ):
+                continue
+
+            ordenados = serie.get("estados", [])
+            
             ordenados = [
                 r for r in registros
                 if r.get("tipo") in ("estado", "actual")

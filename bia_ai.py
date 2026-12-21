@@ -386,14 +386,15 @@ class BIAAI:
                         continue
 
                     if (
-                        mecanismo.get("relacion_id") == adaptada["id"]
-                        and variable_1 in objetivos
+                        variable_1 in objetivos
                         and variable_2 in objetivos
                         and isinstance(mecanismo.get("descripcion"), str)
+                        and mecanismo.get("descripcion").strip()
                     ):
-                        adaptada["mecanismos_candidatos"].append(
-                            dict(mecanismo)
-                        )
+                        candidato = dict(mecanismo)
+                        candidato["relacion_id"] = adaptada["id"]
+
+                        adaptada["mecanismos_candidatos"].append(candidato)                        
                         
                 relaciones_hipotesis.append(adaptada)
 

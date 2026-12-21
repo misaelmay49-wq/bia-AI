@@ -154,13 +154,18 @@ class Maestro:
             v.strip() for v in variables_objetivo
         ))
 
+        datos = {
+            "variables_objetivo": variables_objetivo
+        }
+
         registro = {
             "id_unico": str(uuid.uuid4()),
             "texto": texto_limpio,
             "tipo": tipo,
             "origen": "MAESTRO",
             "estado": "REGISTRADO",
-            "fecha": datetime.now().astimezone()
+            "fecha": datetime.now().astimezone(),
+            "datos":             
         }
 
         conexion = self._conexion()

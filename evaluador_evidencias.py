@@ -3172,6 +3172,7 @@ class EvaluadorEvidencias:
                 fuentes["total_grupos_independientes"]
             ),
             "independencia_suficiente": fuentes_suficientes,
+            "independencia_estimada": independencia_estimada,
             "conclusion": (
                 "El respaldo documental describe la información "
                 "disponible. No confirma causalidad ni demuestra "

@@ -76,6 +76,11 @@ class BIAAI:
         self._inicializar_memoria()
         self.conocimientos_maestro = self._cargar_memoria()
 
+        sincronizacion = self.sincronizar_maestro()
+
+        if not sincronizacion["ok"]:
+            print("Error sincronizando Maestro:", sincronizacion["error"])     
+
     def guardar_red_neuronal(self):
         try:
             datos = self.componentes[

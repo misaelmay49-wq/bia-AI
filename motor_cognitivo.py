@@ -431,9 +431,17 @@ class MotorCognitivoBIA:
                 "tendencia": tendencia,
                 "cantidad_registros": len(valores),
                 "variacion_total": valores[-1] - valores[0],
-                "estado": "senal_preliminar",
-                "integridad_temporal": serie.get("integridad"),
-                "requiere_revision": False
+                "estado": (
+                    "tendencia_observada"
+                    if serie.get("integridad") == "consistente"
+                    else "tendencia_preliminar"
+                ),
+                "integridad_temporal": integridad,
+                "evidencia_temporal_confiable": (
+                    serie.get("evidencia_temporal_confiable") is True
+                ),
+                "requiere_revision": integridad != "consistente",                
+                "problemas_temporales": serie.get("problemas", [])
             })
 
         return resultados

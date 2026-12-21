@@ -443,6 +443,7 @@ class BIAAI:
                     }
                 })
 
+            print("TIPO HIPOTESIS:", type(hipotesis), "CONTENIDO:", hipotesis)
             evaluacion_evidencias = [
                 self.componentes["evaluador_evidencias"].evaluar(
                     hipotesis=h,

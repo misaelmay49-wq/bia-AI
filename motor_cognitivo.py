@@ -298,6 +298,7 @@ class MotorCognitivoBIA:
             "observaciones": observaciones,
             "incertidumbres": incertidumbres,
             "transiciones": transiciones,
+            "reconstruccion_temporal": reconstruccion_temporal,
             "tendencias": tendencias,
             "relaciones": relaciones,
             "anomalias_relacionadas": anomalias_relacionadas,

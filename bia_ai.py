@@ -397,58 +397,58 @@ class BIAAI:
                         
                 relaciones_hipotesis.append(adaptada)
 
-           generacion_hipotesis = self.componentes[
-               "generador_hipotesis"
-           ].generar(
-               relaciones=relaciones_hipotesis,
-               contexto={
-                   "usuario_id": usuario_id,
-                   "datos_actuales": datos_actuales,
-                   "exploracion": exploracion,
-                   "investigacion": investigacion
-               }
-            )
+            generacion_hipotesis = self.componentes[
+                "generador_hipotesis"
+            ].generar(
+                relaciones=relaciones_hipotesis,
+                contexto={
+                    "usuario_id": usuario_id,
+                    "datos_actuales": datos_actuales,
+                    "exploracion": exploracion,
+                    "investigacion": investigacion
+                }
+             )
 
-            hipotesis = generacion_hipotesis.get("hipotesis", [])
+             hipotesis = generacion_hipotesis.get("hipotesis", [])
 
-           evidencias = []
+             evidencias = []
 
-           for evento in historial:
+             for evento in historial:
 
-           if not isinstance(evento, dict):
-               continue
+             if not isinstance(evento, dict):
+                 continue
 
-           datos_evento = evento.get("datos", {})
+             datos_evento = evento.get("datos", {})
+ 
+             if not isinstance(datos_evento, dict):
+                 continue
 
-           if not isinstance(datos_evento, dict):
-               continue
+             evidencias.append({
+                 "id": str(evento.get("id", "")),
+                 "fuente": evento.get("fuente"),
+                 "entidad": {
+                     "tipo": evento.get("entidad_tipo"),
+                     "id": evento.get("entidad_id")
+                 },
+                 "datos": datos_evento,
+                 "variables": list(datos_evento.keys()),
+                 "fecha": (
+                     evento.get("fecha_evento")
+                     or evento.get("fecha_registro")
+                 ),
+                 "contexto": {
+                     "usuario_id": usuario_id,
+                     "tipo_evento": evento.get("tipo"),
+                     "fuente_evento_id": evento.get("fuente_evento_id")
+                 }
+             })
 
-           evidencias.append({
-               "id": str(evento.get("id", "")),
-               "fuente": evento.get("fuente"),
-               "entidad": {
-                   "tipo": evento.get("entidad_tipo"),
-                   "id": evento.get("entidad_id")
-               },
-               "datos": datos_evento,
-               "variables": list(datos_evento.keys()),
-               "fecha": (
-                   evento.get("fecha_evento")
-                   or evento.get("fecha_registro")
-               ),
-               "contexto": {
-                   "usuario_id": usuario_id,
-                   "tipo_evento": evento.get("tipo"),
-                   "fuente_evento_id": evento.get("fuente_evento_id")
-               }
-           })
-
-       evaluacion_evidencias = self.componentes[
-           "evaluador_evidencias"
-       ].evaluar(             
-           hipotesis=hipotesis,
-           evidencias=evidencias        
-       )
+         evaluacion_evidencias = self.componentes[
+             "evaluador_evidencias"
+         ].evaluar(             
+             hipotesis=hipotesis,
+             evidencias=evidencias        
+         )
             return {
                 "ok": True,
                 "usuario_id": usuario_id,

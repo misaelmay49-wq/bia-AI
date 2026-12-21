@@ -1,6 +1,7 @@
 import copy
 import math
 from statistics import median
+from reconstructor_temporal import ReconstructorTemporalBIA
 
 
 class MotorCognitivoBIA:

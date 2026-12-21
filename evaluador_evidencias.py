@@ -1519,7 +1519,8 @@ class EvaluadorEvidencias:
             "total_fuentes_identificadas": len(fuentes),
             "total_grupos_independientes": len(grupos),
             "evidencias_sin_fuente": sin_identidad,
-            "independencia_suficiente": (
+            "independencia_suficiente": False,
+            "independencia_estimada": (
                 len(grupos) >= self.minimo_fuentes_independientes
             ),
             "advertencia": (

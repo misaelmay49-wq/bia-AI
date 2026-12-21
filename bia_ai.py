@@ -450,7 +450,8 @@ class BIAAI:
                 )
                 for h in hipotesis
                 if isinstance(h, dict)
-            ]                
+            ] 
+            print("RESULTADO EVALUADOR:", evaluacion_evidencias)
 
             generacion_soluciones = {
                 "ok": True,
@@ -494,8 +495,7 @@ class BIAAI:
                 "hipotesis": hipotesis,       
                 "evaluacion_evidencias": evaluacion_evidencias,
                 "generacion_soluciones": generacion_soluciones
-            }
-            print("RESULTADO EVALUADOR:", evaluacion_evidencias)
+            }      
 
         except Exception as error:
             return {

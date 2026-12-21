@@ -429,26 +429,26 @@ class BIAAI:
                "entidad": {
                    "tipo": evento.get("entidad_tipo"),
                    "id": evento.get("entidad_id")
-        },
-        "datos": datos_evento,
-        "variables": list(datos_evento.keys()),
-        "fecha": (
-            evento.get("fecha_evento")
-            or evento.get("fecha_registro")
-        ),
-        "contexto": {
-            "usuario_id": usuario_id,
-            "tipo_evento": evento.get("tipo"),
-            "fuente_evento_id": evento.get("fuente_evento_id")
-        }
-    })
+               },
+               "datos": datos_evento,
+               "variables": list(datos_evento.keys()),
+               "fecha": (
+                   evento.get("fecha_evento")
+                   or evento.get("fecha_registro")
+               ),
+               "contexto": {
+                   "usuario_id": usuario_id,
+                   "tipo_evento": evento.get("tipo"),
+                   "fuente_evento_id": evento.get("fuente_evento_id")
+               }
+           })
 
-evaluacion_evidencias = self.componentes[
-    "evaluador_evidencias"
-].evaluar(
-    hipotesis=hipotesis,
-    evidencias=evidencias
-)
+       evaluacion_evidencias = self.componentes[
+           "evaluador_evidencias"
+       ].evaluar(             
+           hipotesis=hipotesis,
+           evidencias=evidencias        
+       )
             return {
                 "ok": True,
                 "usuario_id": usuario_id,

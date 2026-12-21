@@ -135,6 +135,25 @@ class Maestro:
         if tipo not in TIPOS_VALIDOS: 
             return {"ok": False, "error": f"Usa: {', '.join(TIPOS_VALIDOS)}"}
 
+        if variables_objetivo is None:
+            variables_objetivo = []
+
+        if not isinstance(variables_objetivo, list):
+            return {
+                "ok": False,
+                "error": "variables_objetivo debe ser una lista"
+            }
+
+        if any(not isinstance(v, str) or not v.strip() for v in variables_objetivo):
+            return {
+                "ok": False,
+                "error": "Cada variable objetivo debe ser texto válido"         
+            }
+
+        variables_objetivo = list(dict.fromkeys(
+            v.strip() for v in variables_objetivo
+        ))
+
         registro = {
             "id_unico": str(uuid.uuid4()),
             "texto": texto_limpio,

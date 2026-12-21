@@ -8,6 +8,7 @@ from red_neuronal import RedNeuronal
 from generador_hipotesis import GeneradorHipotesis
 from generador_soluciones import GeneradorSoluciones
 from evaluador_evidencias import EvaluadorEvidencias
+from motor_cognitivo import MotorCognitivoBIA
 
 
 class BIAAI:
@@ -22,6 +23,7 @@ class BIAAI:
             "maestro": self.maestro,
             "memoria": self.memoria,
             "razonador": self.razonador,
+            "motor_cognitivo": MotorCognitivoBIA(),
             "red_neuronal": RedNeuronal(),
             "generador_hipotesis": GeneradorHipotesis(),
             "generador_soluciones": GeneradorSoluciones(),

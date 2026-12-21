@@ -174,7 +174,7 @@ class Maestro:
             with conexion.cursor() as cursor:
                 cursor.execute("""
                     INSERT INTO conocimientos_maestro
-                    (id_unico, texto, tipo, origen, estado, fecha)
+                    (id_unico, texto, tipo, origen, estado, fecha, datos)
                     VALUES (%s, %s, %s, %s, %s, %s)
                     RETURNING id_numerico
                 """, (

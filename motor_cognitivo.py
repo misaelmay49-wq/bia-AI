@@ -419,7 +419,9 @@ class MotorCognitivoBIA:
                 "tendencia": tendencia,
                 "cantidad_registros": len(valores),
                 "variacion_total": valores[-1] - valores[0],
-                "estado": "patron_observado"
+                "estado": "senal_preliminar",
+                "integridad_temporal": serie.get("integridad"),
+                "requiere_revision": False
             })
 
         return resultados

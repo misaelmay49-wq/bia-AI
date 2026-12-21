@@ -361,7 +361,11 @@ class MotorCognitivoBIA:
         historial,
         reconstruccion_temporal=None
     ):
-        grupos = self._agrupar_historial(historial)
+        series = (
+            reconstruccion_temporal.get("series", [])
+            if isinstance(reconstruccion_temporal, dict)
+            else []
+        )
         resultados = []
 
         for clave, registros in grupos.items():

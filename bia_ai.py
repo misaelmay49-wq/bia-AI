@@ -494,6 +494,7 @@ class BIAAI:
                 "relaciones": relaciones_hipotesis,
                 "generacion_hipotesis": generacion_hipotesis,
                 "hipotesis": hipotesis,
+                print("RESULTADO EVALUADOR:", evaluacion_evidencias)
                 "evaluacion_evidencias": evaluacion_evidencias,
                 "generacion_soluciones": generacion_soluciones
             }

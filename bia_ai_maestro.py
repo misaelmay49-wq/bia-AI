@@ -47,7 +47,13 @@ class Maestro:
                         origen VARCHAR(30) NOT NULL,
                         estado VARCHAR(30) NOT NULL,
                         fecha TIMESTAMPTZ NOT NULL
+                        datos JSONB NOT NULL DEFAULT '{}'::jsonb
                     )
+                """)
+
+                cursor.execute("""
+                    ALTER TABLE conocimientos_maestro
+                    ADD COLUMN IF NOT EXISTS datos JSONB NOT NULL DEFAULT '{}'::jsonb
                 """)
 
             conexion.commit()

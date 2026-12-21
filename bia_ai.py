@@ -443,12 +443,14 @@ class BIAAI:
                     }
                 })
 
-            evaluacion_evidencias = self.componentes[
-                "evaluador_evidencias"
-            ].evaluar(             
-                hipotesis=hipotesis,
-                evidencias=evidencias        
-            )
+            evaluacion_evidencias = [
+                self.componentes["evaluador_evidencias"].evaluar(
+                    hipotesis=h,
+                    evidencias=evidencias
+                )
+                for h in hipotesis
+                if isinstance(h, dict)
+            ]                
 
             generacion_soluciones = {
                 "ok": True,

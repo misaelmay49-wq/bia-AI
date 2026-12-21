@@ -386,13 +386,12 @@ class MotorCognitivoBIA:
 
             ordenados = serie.get("estados", [])
             
-            ordenados = [
-                r for r in registros
-                if r.get("tipo") in ("estado", "actual")
-                and self._es_numero(r.get("valor"))
-            ]
-
-            valores = [r["valor"] for r in ordenados]
+            valores = [
+                estado.get("valor")
+                for estado in ordenados
+                if isinstance(estado, dict)
+                and self._es_numero(estado.get("valor"))
+            ]               
 
             if len(valores) < 3:
                 continue

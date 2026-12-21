@@ -286,6 +286,30 @@ class BIAAI:
             if not isinstance(registro, dict):
                 continue
 
+            tipo = registro.get("tipo")
+
+            claves_tipo = {
+                "mecanismo_transformacion": "mecanismos_transformacion",
+                "mecanismo": "mecanismos",
+                "mecanismo_intervencion": "mecanismos_intervencion"
+            }
+
+            clave_tipo = claves_tipo.get(tipo)
+
+            if clave_tipo:
+                datos = registro.get("datos", {})
+
+                if isinstance(datos, dict):
+                    objetivos = datos.get("variables_objetivo", [])
+
+                    if isinstance(objetivos, list) and len(objetivos) >= 2:
+                        resultado[clave_tipo].append({
+                            "id": registro.get("id_unico"),
+                            "tipo": tipo,
+                            "descripcion": registro.get("texto"),
+                            "variables_objetivo": objetivos
+                    })
+
             for clave in claves:
 
                 encontrados = registro.get(clave, [])

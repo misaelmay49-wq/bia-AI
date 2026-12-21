@@ -457,7 +457,13 @@ class BIAAI:
                 "estado": "sin_mecanismos_validos"             
             }
 
-            if hipotesis and mecanismos_maestro:
+            hipotesis_evaluadas = (
+                evaluacion_evidencias.get("hipotesis_evaluadas", [])
+                if isinstance(evaluacion_evidencias, dict)
+                else []
+            )
+
+            if hipotesis_evaluadas and mecanismos_maestro:
 
                 generacion_soluciones = self.componentes[
                     "generador_soluciones"
@@ -483,7 +489,7 @@ class BIAAI:
                 "usuario_id": usuario_id,
                 "historial_consultado": len(historial),
                 "conocimientos_consultados": len(conocimientos["registros"]),
-                "investigacion": investigacion
+                "investigacion": investigacion,
                 "exploracion": exploracion,
                 "relaciones": relaciones_hipotesis,
                 "generacion_hipotesis": generacion_hipotesis,

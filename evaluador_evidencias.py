@@ -3120,6 +3120,11 @@ class EvaluadorEvidencias:
             "independencia_suficiente"
         ]
 
+        independencia_estimada = fuentes.get(         
+            "independencia_estimada",
+        False
+        )
+
         if (
             total_evaluables
             < self.minimo_evidencias_evaluables

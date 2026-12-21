@@ -340,6 +340,19 @@ class BIAAI:
                 conocimientos_maestro=conocimientos
             )
 
+            exploracion = self.componentes["motor_cognitivo"].explorar(
+                datos_actuales=datos_actuales,
+                historial=historial
+            )
+
+            relaciones = exploracion.get("relaciones", [])
+
+            mecanismos_maestro = (
+                conocimientos.get("mecanismos_transformacion", [])
+                + conocimientos.get("mecanismos", [])
+                + conocimientos.get("mecanismos_intervencion", [])
+            )
+
             return {
                 "ok": True,
                 "usuario_id": usuario_id,

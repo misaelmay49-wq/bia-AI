@@ -356,7 +356,11 @@ class MotorCognitivoBIA:
 
         return resultados
 
-    def _detectar_tendencias(self, historial):
+    def _detectar_tendencias(
+        self,
+        historial,
+        reconstruccion_temporal=None
+    ):
         grupos = self._agrupar_historial(historial)
         resultados = []
 

@@ -46,7 +46,7 @@ class Maestro:
                         tipo VARCHAR(30) NOT NULL,
                         origen VARCHAR(30) NOT NULL,
                         estado VARCHAR(30) NOT NULL,
-                        fecha TIMESTAMPTZ NOT NULL
+                        fecha TIMESTAMPTZ NOT NULL,
                         datos JSONB NOT NULL DEFAULT '{}'::jsonb
                     )
                 """)
@@ -165,7 +165,7 @@ class Maestro:
             "origen": "MAESTRO",
             "estado": "REGISTRADO",
             "fecha": datetime.now().astimezone(),
-            "datos":             
+            "datos": datos              
         }
 
         conexion = self._conexion()
@@ -175,7 +175,7 @@ class Maestro:
                 cursor.execute("""
                     INSERT INTO conocimientos_maestro
                     (id_unico, texto, tipo, origen, estado, fecha, datos)
-                    VALUES (%s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s)
                     RETURNING id_numerico
                 """, (
                     registro["id_unico"],
@@ -183,7 +183,7 @@ class Maestro:
                     registro["tipo"],
                     registro["origen"],
                     registro["estado"],
-                    registro["fecha"]
+                    registro["fecha"],
                     json.dumps(registro["datos"])
                 ))
 

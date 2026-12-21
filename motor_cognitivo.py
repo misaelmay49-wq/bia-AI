@@ -368,7 +368,7 @@ class MotorCognitivoBIA:
         )
         resultados = []
 
-        for clave, registros in grupos.items():
+        for serie in series:
             ordenados = [
                 r for r in registros
                 if r.get("tipo") in ("estado", "actual")

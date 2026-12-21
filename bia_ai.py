@@ -484,6 +484,12 @@ class BIAAI:
                 "historial_consultado": len(historial),
                 "conocimientos_consultados": len(conocimientos["registros"]),
                 "investigacion": investigacion
+                "exploracion": exploracion,
+                "relaciones": relaciones_hipotesis,
+                "generacion_hipotesis": generacion_hipotesis,
+                "hipotesis": hipotesis,
+                "evaluacion_evidencias": evaluacion_evidencias,
+                "generacion_soluciones": generacion_soluciones
             }
 
         except Exception as error:

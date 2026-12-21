@@ -7,7 +7,15 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 
 ARCHIVO = "conocimiento_maestro.json"
-TIPOS_VALIDOS = ["temporada", "proveedor", "margen", "comportamiento"]
+TIPOS_VALIDOS = [
+    "temporada",
+    "proveedor",
+    "margen",
+    "comportamiento",
+    "mecanismo_transformacion",
+    "mecanismo",
+    "mecanismo_intervencion"
+]
 
 class Maestro:
     def __init__(self):

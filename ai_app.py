@@ -47,7 +47,13 @@ def api_ensenar():
     if not isinstance(texto, str) or not isinstance(tipo, str):
         return jsonify({"error": "texto y tipo deben ser texto"}), 400
 
-    resultado = bia.ensenar(texto, tipo)
+    variables_objetivo = datos.get("variables_objetivo", [])
+
+    resultado = bia.ensenar(
+        texto,
+        tipo,
+        variables_objetivo
+    )
 
     if not isinstance(resultado, dict):
         return jsonify({"error": "Respuesta interna inesperada"}), 500

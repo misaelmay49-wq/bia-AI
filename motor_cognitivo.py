@@ -264,6 +264,12 @@ class MotorCognitivoBIA:
             historial, "historial"
         )
 
+        reconstruccion_temporal = (
+            self.reconstructor_temporal.reconstruir(
+                historial
+            )
+        )
+
         variables = self._extraer_variables(
             actuales, "datos_actuales"
         )

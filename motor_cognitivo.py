@@ -280,7 +280,10 @@ class MotorCognitivoBIA:
 
         transiciones = self._analizar_transiciones(historial)
 
-        tendencias = self._detectar_tendencias(historial)
+        tendencias = self._detectar_tendencias(
+            historial,
+            reconstruccion_temporal
+        )
 
         relaciones = self._detectar_relaciones(variables)
 

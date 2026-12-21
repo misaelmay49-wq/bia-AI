@@ -378,11 +378,23 @@ class MotorCognitivoBIA:
                 serie.get("variable")
             )
 
-            if (
-                serie.get("integridad") != "consistente"
-                or serie.get("evidencia_temporal_confiable") is not True
+            integridad = serie.get("integridad")
+
+            if integridad not in (
+                "consistente",
+                "requiere_revision"
             ):
                 continue
+
+            if integridad == "requiere_revision":
+                problemas = serie.get("problemas", [])
+
+                problemas_permitidos = {
+                    "cambio_entre_estados_sin_transicion"
+                }
+
+                if not set(problemas).issubset(problemas_permitidos):
+                    continue                
 
             ordenados = serie.get("estados", [])
             

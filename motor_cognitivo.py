@@ -362,7 +362,7 @@ class MotorCognitivoBIA:
         reconstruccion_temporal=None
     ):
         series = (
-            reconstruccion_temporal.get("series", [])
+            reconstruccion_temporal.get("series_temporales", [])
             if isinstance(reconstruccion_temporal, dict)
             else []
         )

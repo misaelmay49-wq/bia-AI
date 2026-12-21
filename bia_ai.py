@@ -397,6 +397,20 @@ class BIAAI:
                         
                 relaciones_hipotesis.append(adaptada)
 
+            generacion_hipotesis = self.componentes[
+                "generador_hipotesis"
+            ].generar(
+                relaciones=relaciones_hipotesis,
+                contexto={
+                    "usuario_id": usuario_id,
+                    "datos_actuales": datos_actuales,
+                    "exploracion": exploracion,
+                    "investigacion": investigacion
+                }
+             )
+
+             hipotesis = generacion_hipotesis.get("hipotesis", [])
+
             return {
                 "ok": True,
                 "usuario_id": usuario_id,

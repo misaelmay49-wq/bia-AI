@@ -344,7 +344,7 @@ class BIAAI:
                 "ok": True,
                 "usuario_id": usuario_id,
                 "historial_consultado": len(historial),
-                "conocimientos_consultados": len(conocimientos),
+                "conocimientos_consultados": len(conocimientos["registros"]),
                 "investigacion": investigacion
             }
 

@@ -449,6 +449,35 @@ class BIAAI:
                 hipotesis=hipotesis,
                 evidencias=evidencias        
             )
+
+            generacion_soluciones = {
+                "ok": True,
+                "total": 0,
+                "soluciones": [],
+                "estado": "sin_mecanismos_validos"             
+            }
+
+            if hipotesis and mecanismos_maestro:
+
+                generacion_soluciones = self.componentes[
+                    "generador_soluciones"
+                ].generar(
+                    problema={                                                                           
+                       "exploracion": exploracion,
+                       "investigacion": investigacion
+                    },
+                    hipotesis=hipotesis,
+                    mecanismos_transformacion=conocimientos.get(
+                        "mecanismos_transformacion", []
+                    ),
+                    datos_negocio=(
+                        datos_actuales
+                        if isinstance(datos_actuales, dict)
+                        else {"registros": datos_actuales}
+                    ),
+                    conocimientos_maestro=conocimientos,
+                    relaciones=relaciones_hipotesis
+                 )
             return {
                 "ok": True,
                 "usuario_id": usuario_id,

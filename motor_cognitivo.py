@@ -18,6 +18,7 @@ class MotorCognitivoBIA:
 
     def __init__(self):
         self.ultima_exploracion = None
+        self.reconstructor_temporal = ReconstructorTemporalBIA()
 
     def _validar(self, datos, nombre):
         if datos is None:

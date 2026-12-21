@@ -459,11 +459,7 @@ class BIAAI:
                 "estado": "sin_mecanismos_validos"             
             }
 
-            hipotesis_evaluadas = (
-                evaluacion_evidencias.get("hipotesis_evaluadas", [])
-                if isinstance(evaluacion_evidencias, dict)
-                else []
-            )
+            hipotesis_evaluadas = evaluacion_evidencias                
 
             if hipotesis_evaluadas and mecanismos_maestro:
 

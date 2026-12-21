@@ -353,6 +353,50 @@ class BIAAI:
                 + conocimientos.get("mecanismos_intervencion", [])
             )
 
+            relaciones_hipotesis = []
+
+            for indice, relacion in enumerate(relaciones):
+
+                if not isinstance(relacion, dict):
+                    continue
+
+                variable_1 = relacion.get("variable_1")
+                variable_2 = relacion.get("variable_2")
+
+                if not variable_1 or not variable_2:
+                    continue
+
+                adaptada = dict(relacion)
+
+                adaptada["id"] = f"relacion-{usuario_id}-{indice}"
+                adaptada["variables"] = [variable_1, variable_2]
+                adaptada["mecanismos_candidatos"] = []
+  
+                for mecanismo in mecanismos_maestro:
+
+                    if not isinstance(mecanismo, dict):
+                        continue
+
+                    objetivos = mecanismo.get(
+                        "variables_objetivo",
+                        mecanismo.get("variables", [])
+                    )
+
+                    if not isinstance(objetivos, list):
+                        continue
+
+                    if (
+                        mecanismo.get("relacion_id") == adaptada["id"]
+                        and variable_1 in objetivos
+                        and variable_2 in objetivos
+                        and isinstance(mecanismo.get("descripcion"), str)
+                    ):
+                        adaptada["mecanismos_candidatos"].append(
+                            dict(mecanismo)
+                        )
+                        
+                relaciones_hipotesis.append(adaptada)
+
             return {
                 "ok": True,
                 "usuario_id": usuario_id,

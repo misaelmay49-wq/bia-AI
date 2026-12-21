@@ -486,7 +486,12 @@ class BIAAI:
                 "estado": "sin_mecanismos_validos"             
             }
 
-            hipotesis_evaluadas = evaluacion_evidencias                
+            hipotesis_evaluadas = [
+                resultado["hipotesis"]
+                for resultado in evaluacion_evidencias
+                if resultado.get("respaldo", {}).get("nivel")
+                in ("respaldo_documental", "parcial")
+            ]              
 
             if hipotesis_evaluadas and mecanismos_maestro:
 

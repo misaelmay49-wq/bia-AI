@@ -184,6 +184,7 @@ class Maestro:
                     registro["origen"],
                     registro["estado"],
                     registro["fecha"]
+                    json.dumps(registro["datos"])
                 ))
 
                 registro["id_numerico"] = cursor.fetchone()[0]

@@ -421,8 +421,7 @@ class BIAAI:
                     }
 
                     if (
-                        variable_1 in objetivos
-                        and variable_2 in objetivos
+                        variables_relacion.issubset(set(objetivos))
                         and isinstance(mecanismo.get("descripcion"), str)
                         and mecanismo.get("descripcion").strip()
                     ):

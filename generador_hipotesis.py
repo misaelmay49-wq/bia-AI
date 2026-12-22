@@ -102,6 +102,22 @@ class GeneradorHipotesis:
             if candidatos_validos == 0:
 
                 sin_explicaciones.append({
+                hipotesis.append({
+                    "id": str(uuid.uuid4()),
+                    "relacion_id": id_relacion,
+                    "relacion": copy.deepcopy(relacion),
+                    "explicacion_posible": (
+                        "La relación observada podría tener un "
+                        "mecanismo explicativo aún no identificado."
+                    ),
+                    "mecanismo": None,
+                    "contexto": copy.deepcopy(contexto),
+                    "estado": "pendiente_de_investigacion",
+                    "certeza": "indeterminada",
+                    "evidencias_favorables": [],
+                    "evidencias_contrarias": [],
+                    "preguntas_pendientes": []
+                })
                     "relacion_id": id_relacion,
                     "estado": "sin_mecanismos_candidatos",
                     "motivo": (

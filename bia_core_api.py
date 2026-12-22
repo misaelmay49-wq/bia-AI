@@ -281,7 +281,7 @@ def recibir_negocio():
         "productos_guardados": productos_guardados,
         "productos_sin_cambios": productos_sin_cambios,
         "errores_inventario": errores_inventario
-    }
+    },
     "analisis": analisis
 })
 

@@ -14,6 +14,43 @@ class RazonadorBIA:
         self.historial_razonamiento = []
         self.max_historial = 100
 
+    def conectar_componentes(
+        self,
+        motor_cognitivo=None,
+        generador_hipotesis=None,
+        evaluador_evidencias=None,
+        memoria=None
+    ):
+        componentes = {
+            "motor_cognitivo": motor_cognitivo,
+            "generador_hipotesis": generador_hipotesis,
+            "evaluador_evidencias": evaluador_evidencias,
+            "memoria": memoria
+    }
+
+    for nombre, componente in componentes.items():
+
+        if componente is not None and not callable(
+            getattr(componente, "__class__", None)
+        ):
+            raise TypeError(
+                f"Componente inválido: {nombre}"
+            )
+
+    for nombre, componente in componentes.items():
+
+        if componente is not None:
+            setattr(self, nombre, componente)
+
+    return {
+        "ok": True,
+        "componentes_conectados": [
+            nombre
+            for nombre, componente in componentes.items()
+            if componente is not None
+        ]
+    }
+
     def _validar_fuente(self, datos, nombre):
 
         if datos is None:

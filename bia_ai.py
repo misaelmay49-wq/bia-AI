@@ -409,6 +409,17 @@ class BIAAI:
                     if not isinstance(objetivos, list):
                         continue
 
+                    objetivos = [
+                        str(objetivo).strip().lower()
+                        for objetivo in objetivos
+                        if isinstance(objetivo, str) and objetivo.strip()
+                    ]
+
+                    variables_relacion = {
+                        str(variable_1).strip().lower().split(".")[-1],
+                        str(variable_2).strip().lower().split(".")[-1]
+                    }
+
                     if (
                         variable_1 in objetivos
                         and variable_2 in objetivos

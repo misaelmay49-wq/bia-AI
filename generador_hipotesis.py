@@ -101,7 +101,6 @@ class GeneradorHipotesis:
 
             if candidatos_validos == 0:
 
-                sin_explicaciones.append({
                 hipotesis.append({
                     "id": str(uuid.uuid4()),
                     "relacion_id": id_relacion,
@@ -118,6 +117,8 @@ class GeneradorHipotesis:
                     "evidencias_contrarias": [],
                     "preguntas_pendientes": []
                 })
+
+                sin_explicaciones.append({
                     "relacion_id": id_relacion,
                     "estado": "sin_mecanismos_candidatos",
                     "motivo": (

@@ -237,6 +237,39 @@ def recibir_negocio():
             productos_sin_cambios += 1
 
 
+    
+    # Preparar los datos actuales para el motor cognitivo.
+    datos_actuales = {
+        "productos": [
+            {
+                "producto_id": str(p.get("producto_id")),
+                "nombre": p.get("nombre"),
+                "precio": p.get("precio"),
+                "costo": p.get("costo"),
+                "cantidad": p.get("cantidad")
+            }
+            for p in resultado.get("productos", [])
+        ],
+        "ventas": [
+            {
+                "venta_id": str(v.get("venta_id")),
+                "producto_id": str(v.get("producto_id")),
+                "cantidad": v.get("cantidad"),
+                "precio_unitario": v.get("precio_unitario"),
+                "costo_unitario": v.get("costo_unitario"),
+                "total": v.get("total"),
+                "ganancia": v.get("ganancia")
+            }
+            for v in resultado.get("ventas", [])
+        ]
+    }
+
+    # Ejecutar el análisis cognitivo.
+    analisis = obtener_bia_ai().analizar_negocio(
+        usuario_id=usuario_id,
+        datos_actuales=datos_actuales
+    )
+
 
     return jsonify({
     "ok": True,
@@ -249,6 +282,7 @@ def recibir_negocio():
         "productos_sin_cambios": productos_sin_cambios,
         "errores_inventario": errores_inventario
     }
+    "analisis": analisis
 })
 
 if __name__ == "__main__":

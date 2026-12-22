@@ -116,7 +116,7 @@ class GeneradorHipotesis:
                     "certeza": "indeterminada",
                     "evidencias_favorables": [],
                     "evidencias_contrarias": [],
-                    "preguntas_pendientes": [],
+                    "preguntas_pendientes": []
                 })
                     "relacion_id": id_relacion,
                     "estado": "sin_mecanismos_candidatos",

@@ -502,7 +502,7 @@ class BIAAI:
                        "exploracion": exploracion,
                        "investigacion": investigacion
                     },
-                    hipotesis_evaluadas = evaluacion_evidencias
+                    hipotesis=hipotesis_evaluadas,
                     mecanismos_transformacion=conocimientos.get(
                         "mecanismos_transformacion", []
                     ),

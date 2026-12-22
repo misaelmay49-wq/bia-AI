@@ -6,13 +6,13 @@ class RazonadorBIA:
     def __init__(self):
         self.ultima_investigacion = None
 
-    self.motor_cognitivo = None
-    self.generador_hipotesis = None
-    self.evaluador_evidencias = None
-    self.memoria = None
+        self.motor_cognitivo = None
+        self.generador_hipotesis = None
+        self.evaluador_evidencias = None
+        self.memoria = None
 
-    self.historial_razonamiento = []
-    self.max_historial = 100
+        self.historial_razonamiento = []
+        self.max_historial = 100
 
     def _validar_fuente(self, datos, nombre):
 

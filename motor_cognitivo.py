@@ -71,6 +71,14 @@ class MotorCognitivoBIA:
                     except (TypeError, ValueError):
                         pass
 
+                tipo_dato = (
+                    "historico"
+                    if "estado_anterior" in nueva_ruta
+                    else "cambio"
+                    if "cambios" in nueva_ruta
+                    else "actual"
+                )
+
                 if numero is not None and math.isfinite(numero):
                     variables.append({
                      "entidad_id": identidad,

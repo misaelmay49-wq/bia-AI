@@ -61,29 +61,29 @@ class RazonadorBIA:
 
     def _validar_componentes(self):
 
-    requeridos = {
-        "motor_cognitivo": "explorar",
-        "generador_hipotesis": "generar",
-        "evaluador_evidencias": "evaluar"
-    }
+        requeridos = {
+            "motor_cognitivo": "explorar",
+            "generador_hipotesis": "generar",
+            "evaluador_evidencias": "evaluar"
+        }
 
-    faltantes = []
+        faltantes = []
 
-    for nombre, metodo in requeridos.items():
+        for nombre, metodo in requeridos.items():
 
-        componente = getattr(self, nombre, None)
+            componente = getattr(self, nombre, None)
 
-        if componente is None:
-            faltantes.append(nombre)
-            continue
+            if componente is None:
+                faltantes.append(nombre)
+                continue
 
-        if not callable(getattr(componente, metodo, None)):
-            faltantes.append(nombre)
+            if not callable(getattr(componente, metodo, None)):
+                faltantes.append(nombre)
 
-    return {
-        "ok": len(faltantes) == 0,
-        "faltantes": faltantes
-    }
+        return {
+            "ok": len(faltantes) == 0,
+            "faltantes": faltantes
+        }
 
     def _validar_fuente(self, datos, nombre):
 

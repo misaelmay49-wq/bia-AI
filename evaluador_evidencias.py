@@ -927,7 +927,7 @@ class EvaluadorEvidencias:
                 entidad_id = entidad.get("id")
 
         if entidad_id is None:
-            relacion = evidencia.get("relacion", {})
+            relacion = evidencia.get("relacion") or {}
             if isinstance(relacion, dict):
                 entidad_id = relacion.get("entidad_id")
 

@@ -30,13 +30,19 @@ class BIAAI:
             "evaluador_evidencias": EvaluadorEvidencias()
         }
 
-                # Preparar la memoria de la red neuronal.
+        self.razonador.conectar_componentes(
+            motor_cognitivo=self.componentes["motor_cognitivo"],
+            generador_hipotesis=self.componentes["generador_hipotesis"],
+            evaluador_evidencias=self.componentes["evaluador_evidencias"]
+        )
+
+        # Preparar la memoria de la red neuronal.
         self.archivo_pesos = os.environ.get(
             "BIA_AI_PESOS",
             "pesos_bia.json"
         )
 
-                # Recuperar primero los pesos desde Neon.
+        # Recuperar primero los pesos desde Neon.
         try:
             datos_neon = self.memoria.cargar_pesos()
 

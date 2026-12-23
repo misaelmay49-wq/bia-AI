@@ -208,6 +208,29 @@ class RazonadorBIA:
             generacion.get("relaciones_sin_explicaciones", [])
         )
 
+        evaluaciones = []
+
+        for hipotesis in contexto["hipotesis"]:
+
+            evaluacion = self.evaluador_evidencias.evaluar(
+                hipotesis=hipotesis,
+                evidencias=[]
+            )
+
+            if not isinstance(evaluacion, dict):
+                return {
+                    "ok": False,
+                    "estado": "error_en_evaluacion",
+                    "detalle": "El evaluador devolvió un formato inválido."
+                }
+
+            evaluaciones.append({
+                "hipotesis_id": hipotesis.get("id"),
+                "evaluacion": evaluacion
+            })
+
+        contexto["evaluaciones"] = evaluaciones
+
         resultado = {
             "ok": True,
             "estado": "contexto_preparado",

@@ -471,6 +471,8 @@ class MotorCognitivoBIA:
         grupos = {}
 
         for variable in variables:
+        if variable.get("tipo_dato") != "actual":
+            continue
             entidad = variable.get("entidad_id")
             nombre = variable.get("variable")
             valor = variable.get("valor")

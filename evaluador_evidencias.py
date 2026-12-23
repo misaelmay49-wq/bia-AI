@@ -926,6 +926,11 @@ class EvaluadorEvidencias:
             if isinstance(entidad, dict):
                 entidad_id = entidad.get("id")
 
+        if entidad_id is None:
+            relacion = evidencia.get("relacion", {})
+            if isinstance(relacion, dict):
+                entidad_id = relacion.get("entidad_id")
+
         return self._normalizar_identificador(
             entidad_id
         )

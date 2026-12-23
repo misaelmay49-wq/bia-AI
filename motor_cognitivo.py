@@ -1,5 +1,6 @@
 import copy
 import math
+import uuid
 from statistics import median
 from reconstructor_temporal import ReconstructorTemporalBIA
 
@@ -472,6 +473,9 @@ class MotorCognitivoBIA:
                     relaciones.append({
                         "entidad_id": entidad,
                         "variable_1": primero,
+                        "id": str(uuid.uuid4()),
+                        "variables": [primero, segundo],
+                        "mecanismos_candidatos": [],
                         "variable_2": segundo,
                         "valor_1": datos[primero],
                         "valor_2": datos[segundo],

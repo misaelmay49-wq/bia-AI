@@ -2211,6 +2211,20 @@ class EvaluadorEvidencias:
 
         for evidencia in evidencias:
 
+            identidad_hipotesis = self._identidad_entidad(hipotesis)
+            identidad_evidencia = self._identidad_entidad(evidencia)
+
+            if (
+                identidad_hipotesis is not None
+                and identidad_evidencia is not None
+                and identidad_hipotesis != identidad_evidencia
+            ):
+                sin_relacion.append({
+                    "evidencia_id": evidencia.get("id"),
+                    "motivo": "La evidencia pertenece a otra entidad."
+                })
+                continue
+
             identificadas = set(
                 evidencia.get(
                     "variables_identificadas", []

@@ -308,7 +308,12 @@ class BIAAI:
                 if isinstance(datos, dict):
                     objetivos = datos.get("variables_objetivo", [])
 
-                    if isinstance(objetivos, list) and len(objetivos) >= 2:
+                    if (
+                        isinstance(objetivos, list)
+                        and len(objetivos) >= 2
+                        and isinstance(datos.get("operacion"), str)
+                        and datos.get("operacion").strip()
+                    ):
                         resultado[clave_tipo].append({
                             "id": registro.get("id_unico"),
                             "tipo": tipo,

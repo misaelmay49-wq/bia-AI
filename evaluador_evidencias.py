@@ -2218,6 +2218,13 @@ class EvaluadorEvidencias:
                 )
             )
 
+            if evidencia.get("entidad", {}).get("id") is not None:
+                identificadas.update(
+                    variable
+                    for variable in esperadas
+                    if variable.rsplit(".", 1)[-1] in identificadas
+            )
+        
             coincidentes = identificadas.intersection(
                 esperadas
             )

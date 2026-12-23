@@ -36,6 +36,13 @@ class RazonadorBIA:
             "evaluador_evidencias": ["evaluar"],
             "memoria": ["consultar_acontecimientos"]
         }
+
+        metodos_requeridos = {
+            "motor_cognitivo": ["explorar"],
+            "generador_hipotesis": ["generar"],
+            "evaluador_evidencias": ["evaluar"],
+            "memoria": ["consultar_acontecimientos"]
+        }
  
         if componente is not None:
             for metodo in metodos_requeridos[nombre]:

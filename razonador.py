@@ -38,12 +38,12 @@ class RazonadorBIA:
         
         for nombre, componente in componentes.items():
  
-        if componente is not None:
-            for metodo in metodos_requeridos[nombre]:
-                if not callable(getattr(componente, metodo, None)):
-                    raise TypeError(
-                        f"{nombre} no implementa {metodo}"
-                    )            
+            if componente is not None:
+                for metodo in metodos_requeridos[nombre]:
+                    if not callable(getattr(componente, metodo, None)):
+                        raise TypeError(
+                           f"{nombre} no implementa {metodo}"
+                        )            
 
         for nombre, componente in componentes.items():
 

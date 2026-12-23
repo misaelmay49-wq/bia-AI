@@ -84,8 +84,8 @@ class MotorCognitivoBIA:
                      "entidad_id": identidad,
                      "variable": nueva_ruta,
                      "valor": numero,
+                     "tipo_dato": tipo_dato,
                      "origen": origen
-                     "tipo_dato": tipo_dato, 
                 })
                     
                 elif isinstance(valor, (dict, list)):

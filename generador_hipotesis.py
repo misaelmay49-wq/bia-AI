@@ -80,6 +80,10 @@ class GeneradorHipotesis:
 
                     "relacion_id": id_relacion,
 
+                    "variables": copy.deepcopy(
+                        relacion.get("variables", [])
+                    ),
+
                     "relacion": copy.deepcopy(relacion),
 
                     "explicacion_posible": descripcion,

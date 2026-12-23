@@ -167,6 +167,22 @@ class RazonadorBIA:
             conocimientos_maestro
         )
 
+        exploracion = self.motor_cognitivo.explorar(
+            datos_actuales,
+            historial
+        )
+
+        contexto["interpretacion"]["observaciones"] = (
+            exploracion.get("observaciones", [])
+        )
+
+        contexto["interpretacion"]["incertidumbres"] = (
+            exploracion.get("incertidumbres", [])
+        )
+
+        contexto["relaciones"] = exploracion.get("relaciones", [])
+        contexto["exploracion"] = exploracion
+
         resultado = {
             "ok": True,
             "estado": "contexto_preparado",

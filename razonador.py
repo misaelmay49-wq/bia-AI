@@ -152,6 +152,15 @@ class RazonadorBIA:
         conocimientos_maestro
     ):
 
+        validacion = self._validar_componentes()
+
+        if not validacion["ok"]:
+            return {
+                "ok": False,
+                "estado": "componentes_incompletos",
+                "componentes_faltantes": validacion["faltantes"]
+        }
+
         contexto = self.preparar_contexto(
             datos_actuales,
             historial,

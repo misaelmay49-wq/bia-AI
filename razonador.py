@@ -30,12 +30,19 @@ class RazonadorBIA:
 
     for nombre, componente in componentes.items():
 
-        if componente is not None and not callable(
-            getattr(componente, "__class__", None)
-        ):
-            raise TypeError(
-                f"Componente inválido: {nombre}"
-            )
+        metodos_requeridos = {
+            "motor_cognitivo": ["explorar"],
+            "generador_hipotesis": ["generar"],
+            "evaluador_evidencias": ["evaluar"],
+            "memoria": ["consultar_acontecimientos"]
+        }
+ 
+        if componente is not None:
+            for metodo in metodos_requeridos[nombre]:
+                if not callable(getattr(componente, metodo, None)):
+                    raise TypeError(
+                        f"{nombre} no implementa {metodo}"
+                    )            
 
     for nombre, componente in componentes.items():
 

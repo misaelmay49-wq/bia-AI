@@ -28,7 +28,7 @@ class RazonadorBIA:
             "memoria": memoria
     }
 
-    for nombre, componente in componentes.items():
+        for nombre, componente in componentes.items():
 
         metodos_requeridos = {
             "motor_cognitivo": ["explorar"],
@@ -44,19 +44,19 @@ class RazonadorBIA:
                         f"{nombre} no implementa {metodo}"
                     )            
 
-    for nombre, componente in componentes.items():
+        for nombre, componente in componentes.items():
 
-        if componente is not None:
-            setattr(self, nombre, componente)
-
-    return {
-        "ok": True,
-        "componentes_conectados": [
-            nombre
-            for nombre, componente in componentes.items()
-            if componente is not None
-        ]
-    }
+            if componente is not None:
+                setattr(self, nombre, componente)
+       
+         return {
+             "ok": True,
+             "componentes_conectados": [
+                  nombre
+                  for nombre, componente in componentes.items()
+                  if componente is not None
+             ]
+          }
 
     def _validar_componentes(self):
 

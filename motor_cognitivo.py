@@ -85,6 +85,7 @@ class MotorCognitivoBIA:
                      "variable": nueva_ruta,
                      "valor": numero,
                      "origen": origen
+                     "tipo_dato": tipo_dato, 
                 })
                     
                 elif isinstance(valor, (dict, list)):

@@ -159,7 +159,7 @@ class RazonadorBIA:
                 "ok": False,
                 "estado": "componentes_incompletos",
                 "componentes_faltantes": validacion["faltantes"]
-        }
+            }
 
         contexto = self.preparar_contexto(
             datos_actuales,
@@ -171,6 +171,13 @@ class RazonadorBIA:
             datos_actuales,
             historial
         )
+
+        if not isinstance(exploracion, dict) or not exploracion.get("ok"):
+            return {
+                "ok": False,
+                "estado": "error_en_exploracion",
+                "detalle": exploracion
+            }
 
         contexto["interpretacion"]["observaciones"] = (
             exploracion.get("observaciones", [])

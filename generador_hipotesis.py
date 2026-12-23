@@ -104,6 +104,11 @@ class GeneradorHipotesis:
                 hipotesis.append({
                     "id": str(uuid.uuid4()),
                     "relacion_id": id_relacion,
+
+                    "variables": copy.deepcopy(
+                        relacion.get("variables", [])
+                    ),
+
                     "relacion": copy.deepcopy(relacion),
                     "explicacion_posible": (
                         "La relación observada podría tener un "

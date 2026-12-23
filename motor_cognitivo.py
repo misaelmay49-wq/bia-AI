@@ -60,14 +60,25 @@ class MotorCognitivoBIA:
                     f"{ruta}.{clave}" if ruta else str(clave)
                 )
 
-                if self._es_numero(valor):
-                    variables.append({
-                        "entidad_id": identidad,
-                        "variable": nueva_ruta,
-                        "valor": float(valor),
-                        "origen": origen
-                    })
+                numero = None
 
+                if self._es_numero(valor):
+                    numero = float(valor)
+
+                elif isinstance(valor, str):
+                    try:
+                        numero = float(valor.strip())
+                    except (TypeError, ValueError):
+                        pass
+
+                if numero is not None and math.isfinite(numero):
+                    variables.append({
+                     "entidad_id": identidad,
+                     "variable": nueva_ruta,
+                     "valor": numero,
+                     "origen": origen
+                })
+                    
                 elif isinstance(valor, (dict, list)):
                     variables.extend(
                         self._extraer_variables(

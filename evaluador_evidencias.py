@@ -2224,6 +2224,13 @@ class EvaluadorEvidencias:
                     for variable in esperadas
                     if variable.rsplit(".", 1)[-1] in identificadas
             )
+
+            if evidencia.get("entidad", {}).get("id") is not None:
+                valores.update(
+                    variable
+                    for variable in esperadas
+                    if variable.rsplit(".", 1)[-1] in valores
+                )
         
             coincidentes = identificadas.intersection(
                 esperadas

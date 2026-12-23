@@ -530,7 +530,11 @@ class BIAAI:
                 in ("respaldo_documental", "parcial")
             ]              
 
-            if hipotesis_evaluadas and mecanismos_maestro:
+            if hipotesis_evaluadas and (
+                conocimientos.get("mecanismos_transformacion")
+                or conocimientos.get("mecanismos")
+                or conocimientos.get("mecanismos_intervencion")
+            ):
 
                 generacion_soluciones = self.componentes[
                     "generador_soluciones"

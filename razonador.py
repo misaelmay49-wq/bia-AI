@@ -191,6 +191,23 @@ class RazonadorBIA:
         contexto["relaciones"] = exploracion.get("relaciones", [])
         contexto["exploracion"] = exploracion
 
+        generacion = self.generador_hipotesis.generar(
+            contexto["relaciones"],
+            contexto
+        )
+
+        if not isinstance(generacion, dict) or not generacion.get("ok"):
+            return {
+                "ok": False,
+                "estado": "error_en_generacion_hipotesis",
+                "detalle": generacion
+            }
+
+        contexto["hipotesis"] = generacion.get("hipotesis", [])
+        contexto["relaciones_sin_explicaciones"] = (
+            generacion.get("relaciones_sin_explicaciones", [])
+        )
+
         resultado = {
             "ok": True,
             "estado": "contexto_preparado",

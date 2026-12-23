@@ -229,6 +229,12 @@ class RazonadorBIA:
                 "evaluacion": evaluacion
             })
 
+            hipotesis["evaluacion"] = copy.deepcopy(
+                evaluacion
+            )
+
+            hipotesis["estado_evaluacion"] = "evaluada"
+
         contexto["evaluaciones"] = evaluaciones
 
         resultado = {

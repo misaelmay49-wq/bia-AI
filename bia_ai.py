@@ -480,7 +480,7 @@ class BIAAI:
                     "contexto": {
                         "usuario_id": usuario_id,
                         "tipo_evento": evento.get("tipo"),
-                        "fuente_evento_id": evento.get("fuente_evento_id")
+                        "fuente_evento_id": evento.get("fuente_evento_id"),
                         "estado_anterior": evento.get("estado_anterior"),
                         "tipo_registro": evento.get("tipo_registro")
                     }

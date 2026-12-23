@@ -233,7 +233,15 @@ class RazonadorBIA:
                 evaluacion
             )
 
-            hipotesis["estado_evaluacion"] = "evaluada"
+            nivel_respaldo = (
+                evaluacion.get("respaldo", {}).get("nivel")
+            )
+
+            hipotesis["estado_evaluacion"] = (
+                "pendiente_de_evidencias"
+                if nivel_respaldo == "insuficiente"
+                else "evaluada"
+            )
 
         contexto["evaluaciones"] = evaluaciones
 

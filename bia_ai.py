@@ -364,11 +364,17 @@ class BIAAI:
             conocimientos = self.consultar_conocimientos()
 
             # 4. Preparar la investigación.
-            investigacion = self.razonador.analizar(
-                datos_actuales=datos_actuales,
-                historial=historial,
-                conocimientos_maestro=conocimientos
-            )
+            investigacion = {
+                "ok": True,
+                "estado": "contexto_preparado",
+                "contexto": self.razonador.preparar_contexto(
+                    datos_actuales=datos_actuales,
+                    historial=historial,
+                    conocimientos_maestro=conocimientos
+                ),
+                "investigaciones": [],
+                "conclusiones": []
+            }                
 
             exploracion = self.componentes["motor_cognitivo"].explorar(
                 datos_actuales=datos_actuales,

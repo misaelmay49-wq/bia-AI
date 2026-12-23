@@ -329,8 +329,18 @@ class BIAAI:
                     resultado[clave].extend(
                         mecanismo
                         for mecanismo in encontrados
-                        if isinstance(mecanismo, dict)
-                    )
+                        if (
+                            isinstance(mecanismo, dict)
+                            and isinstance(mecanismo.get("operacion"), str)
+                            and mecanismo.get("operacion").strip()
+                            and isinstance(
+                                mecanismo.get("variables_objetivo"),
+                                list
+                            )
+                            and len(mecanismo["variables_objetivo"]) >= 2                  
+                        )
+                     
+                    )              
 
         return resultado
    

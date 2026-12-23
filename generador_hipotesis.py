@@ -124,7 +124,9 @@ class GeneradorHipotesis:
                     "certeza": "indeterminada",
                     "evidencias_favorables": [],
                     "evidencias_contrarias": [],
-                    "preguntas_pendientes": []
+                    "preguntas_pendientes": [],
+                    "predicciones": [],
+                    "predicciones_pendientes": True
                 })
 
                 sin_explicaciones.append({

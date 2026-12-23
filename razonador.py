@@ -49,14 +49,14 @@ class RazonadorBIA:
             if componente is not None:
                 setattr(self, nombre, componente)
        
-         return {
-             "ok": True,
-             "componentes_conectados": [
-                  nombre
-                  for nombre, componente in componentes.items()
-                  if componente is not None
-             ]
-          }
+        return {
+            "ok": True,
+            "componentes_conectados": [
+                 nombre
+                 for nombre, componente in componentes.items()
+                 if componente is not None
+            ]
+         }
 
     def _validar_componentes(self):
 

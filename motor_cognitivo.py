@@ -388,16 +388,25 @@ class MotorCognitivoBIA:
             if not valores:
                 continue
 
-            resultados.append({
-                "entidad_id": clave[0],
-                "variable": clave[1],
-                "total_transiciones": len(valores),
-                "primer_valor": valores[0],
-                "ultimo_valor": valores[-1],
-                "cambio_acumulado": valores[-1] - valores[0],
-                "valores_anteriores_disponibles": len(anteriores),
-                "estado": "transiciones_detectadas"
-            })
+            relaciones.append({
+                "entidad_id": entidad,
+                "variable_1": primero,
+                "id": str(uuid.uuid4()),
+                "relacion_id": (
+                    f"relacion-{entidad}-{i}-{j}"
+                ),
+                "variables": [primero, segundo],
+                "mecanismos_candidatos": [],
+                "variable_2": segundo,
+                "valor_1": datos[primero],
+                "valor_2": datos[segundo],
+                "estado": "coexistencia_observada",
+                "evidencias": [],
+                "cantidad_observaciones": 1,
+                "asociacion_confirmada": False,
+                "causalidad_confirmada": False,
+                "requiere_investigacion": True
+            })                
 
         return resultados
 

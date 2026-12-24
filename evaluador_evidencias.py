@@ -1010,6 +1010,12 @@ class EvaluadorEvidencias:
 
             return periodo
 
+        fecha = evidencia.get("fecha")
+        
+        if isinstance(fecha, (datetime, date)):
+            
+            return fecha.strftime("%Y-%m")
+
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", periodo):
             try:
                 date.fromisoformat(periodo)

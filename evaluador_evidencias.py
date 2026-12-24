@@ -946,7 +946,6 @@ class EvaluadorEvidencias:
 
         if not isinstance(periodo, str) or not periodo.strip():
             periodo = None
-        else:
 
         periodo = unicodedata.normalize(
             "NFC",

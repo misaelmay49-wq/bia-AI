@@ -287,7 +287,7 @@ class MotorCognitivoBIA:
 
         reconstruccion_temporal = (
             self.reconstructor_temporal.reconstruir(
-                historial
+                historicos
             )
         )
 

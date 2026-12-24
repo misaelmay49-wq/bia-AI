@@ -582,7 +582,10 @@ class MotorCognitivoBIA:
                 resultados.append({
                     **relacion,
                     "anomalia_relacionada": True,
-                    "requiere_investigacion": True
+                    "anomalia_confirmada": False,
+                    "causalidad_confirmada": False,
+                    "requiere_investigacion": True,
+                    "estado_investigacion": "pendiente"
                 })
 
         return resultados

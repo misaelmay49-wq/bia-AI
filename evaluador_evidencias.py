@@ -944,8 +944,9 @@ class EvaluadorEvidencias:
     def _periodo_evidencia(self, evidencia):
         periodo = evidencia.get("periodo")
 
-        if not isinstance(periodo, str):
-            return None
+        if not isinstance(periodo, str) or not periodo.strip():
+            periodo = None
+        else:
 
         periodo = unicodedata.normalize(
             "NFC",

@@ -2838,8 +2838,8 @@ class EvaluadorEvidencias:
                 )
             )
 
-        if len(entidades) > 1 or len(periodos) > 1:
-
+            if len(entidades) > 1 or len(periodos) > 1:
+     
             identificadas = set()
             con_valor = set()
 
@@ -2871,14 +2871,14 @@ class EvaluadorEvidencias:
                                 ])
                            )
                         ),
-        len(
-            set().union(*[
-                set(evidencia.get("variables_con_valor", []))
-                for evidencia in grupo
-            ])
-        )
-    )
-                )                    
+                        len(
+                            set().union(*[
+                                set(evidencia.get("variables_con_valor", []))
+                                for evidencia in grupo
+                            ])
+                        )
+                     )
+                 )                    
 
                 for evidencia in grupo_principal:
 

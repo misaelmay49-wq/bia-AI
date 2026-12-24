@@ -136,7 +136,19 @@ class MotorCognitivoBIA:
 
             fecha = fecha.isoformat() if hasattr(fecha, "isoformat") else str(fecha or "")
 
-            entidad_id = acontecimiento.get("entidad_id") or datos.get("producto_id")
+            entidad_id = (
+                acontecimiento.get("entidad_id")
+                or datos.get("entidad_id")
+                or datos.get("producto_id")
+                or datos.get("cliente_id")
+                or datos.get("proveedor_id")
+            )
+
+            entidad_id = (
+                str(entidad_id)
+                if entidad_id is not None
+                else None
+            )
 
             cambios = datos.get("cambios", {})
 

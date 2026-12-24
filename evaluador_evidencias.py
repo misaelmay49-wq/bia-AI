@@ -2848,15 +2848,13 @@ class EvaluadorEvidencias:
             for evidencia in evidencias_compatibles:
 
                 clave = (
-                    self._normalizar_texto(
-                    evidencia.get("entidad_tipo")
-                    )
+                    evidencia.get("contexto", {}).get("usuario_id"),
+                    self._normalizar_texto(evidencia.get("entidad_tipo"))
                     if self._es_texto(evidencia.get("entidad_tipo"))
                     else None,
                     self._identidad_entidad(evidencia),
-                    self._firma(evidencia.get("contexto", {})),
-                    self._firma(self._periodo_evidencia(evidencia))
-                )                   
+                    self._periodo_evidencia(evidencia)
+                )
 
                 grupos[clave].append(evidencia)
 

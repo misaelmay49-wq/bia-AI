@@ -67,7 +67,7 @@ class GeneradorHipotesis:
             if not isinstance(candidatos, list):
                 continue
 
-            candidatos_validos = 0
+            mecanismos_procesados = set()
 
             for mecanismo in candidatos:
 

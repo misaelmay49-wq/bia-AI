@@ -68,6 +68,7 @@ class GeneradorHipotesis:
                 continue
 
             mecanismos_procesados = set()
+            candidatos_validos = 0
 
             for mecanismo in candidatos:
 

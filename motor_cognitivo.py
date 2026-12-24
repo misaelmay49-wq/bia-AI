@@ -525,18 +525,30 @@ class MotorCognitivoBIA:
                     primero = nombres[i]
                     segundo = nombres[j]
 
+                    relacion_id = (
+                        f"relacion-{uuid.uuid5(
+                            uuid.NAMESPACE_URL,
+                            str(entidad) + '|' + primero + '|' + segundo
+                        )}"
+                    )
+
                     relaciones.append({
                         "entidad_id": entidad,
                         "variable_1": primero,
-                        "id": str(uuid.uuid4()),
+                        "id": relacion_id,
+                        "relacion_id": relacion_id,
                         "variables": [primero, segundo],
                         "mecanismos_candidatos": [],
                         "variable_2": segundo,
                         "valor_1": datos[primero],
                         "valor_2": datos[segundo],
                         "estado": "coexistencia_observada",
-                        "causalidad_confirmada": False
-                    })
+                        "evidencias": [],
+                        "cantidad_observaciones": 1,
+                        "asociacion_confirmada": False,
+                        "causalidad_confirmada": False,
+                        "requiere_investigacion": True
+                  })                        
 
         return relaciones
 

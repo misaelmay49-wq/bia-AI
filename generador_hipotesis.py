@@ -70,38 +70,38 @@ class GeneradorHipotesis:
             mecanismos_procesados = set()
             candidatos_validos = 0
 
-            for mecanismo in candidatos:
+        for mecanismo in candidatos:
 
-                if clave_mecanismo in mecanismos_procesados:
-                    continue
+            if not isinstance(mecanismo, dict):
+                continue
 
-                mecanismos_procesados.add(clave_mecanismo)
+           id_mecanismo = mecanismo.get("relacion_id")
 
-                if not isinstance(mecanismo, dict):
-                    continue
+           if (
+               id_mecanismo is not None
+               and id_mecanismo not in ids_relacion
+           ):
+               continue
 
-                id_mecanismo = mecanismo.get("relacion_id")
+           descripcion = mecanismo.get("descripcion")
 
-                if (
-                    id_mecanismo is not None
-                    and id_mecanismo not in ids_relacion
-                ):
-                    continue
+           if (
+               not isinstance(descripcion, str)
+               or not descripcion.strip()
+           ):
+               continue
 
-                descripcion = mecanismo.get("descripcion")
+           clave_mecanismo = (
+               id_relacion,
+               descripcion.strip().lower()
+           )
 
-                if (
-                    not isinstance(descripcion, str)
-                    or not descripcion.strip()
-                ):
-                    continue
+           if clave_mecanismo in mecanismos_procesados:
+               continue
 
-                candidatos_validos += 1
-
-                clave_mecanismo = (
-                    id_relacion,
-                    descripcion.strip().lower()
-                )
+           mecanismos_procesados.add(clave_mecanismo)
+           candidatos_validos += 1
+      
 
                 hipotesis.append({
                     "id": str(uuid.uuid4()),

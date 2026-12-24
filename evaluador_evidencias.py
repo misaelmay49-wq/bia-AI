@@ -2861,16 +2861,16 @@ class EvaluadorEvidencias:
             if grupos:
 
                 grupo_principal = max(
-    grupos.values(),
-    key=lambda grupo: (
-        len(
-            esperadas.intersection(
-                set().union(*[
-                    set(evidencia.get("variables_con_valor", []))
-                    for evidencia in grupo
-                ])
-            )
-        ),
+                    grupos.values(),
+                    key=lambda grupo: (
+                        len(
+                            esperadas.intersection(
+                                set().union(*[
+                                    set(evidencia.get("variables_con_valor", []))
+                                    for evidencia in grupo
+                                ])
+                           )
+                        ),
         len(
             set().union(*[
                 set(evidencia.get("variables_con_valor", []))

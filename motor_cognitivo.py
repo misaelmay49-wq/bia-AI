@@ -8,13 +8,13 @@ from reconstructor_temporal import ReconstructorTemporalBIA
 class MotorCognitivoBIA:
 
     CAMPOS_IDENTIDAD = (
-        "id",
-        "usuario_id",
-        "negocio_id",
+        "entidad_id",
         "producto_id",
         "cliente_id",
         "proveedor_id",
-        "entidad_id"
+        "negocio_id",
+        "usuario_id",
+        "id"
     )
 
     def __init__(self):

@@ -255,6 +255,18 @@ class MotorCognitivoBIA:
             })
 
             if len(valores) < 3:
+                incertidumbres.append({
+                    "tipo": "historial_insuficiente",
+                    "variable": actual["variable"],
+                    "entidad_id": actual["entidad_id"],
+                    "registros_disponibles": len(valores),
+                    "registros_necesarios": 3,
+                    "descripcion": (
+                        "Existe una referencia histórica, pero todavía "
+                        "no hay suficientes registros para evaluar "                                    
+                        "anomalías estadísticas."                 
+                    )
+                }) 
                 continue
 
             dispersion = median([

@@ -71,11 +71,6 @@ class GeneradorHipotesis:
 
             for mecanismo in candidatos:
 
-                clave_mecanismo = (
-                    id_relacion,
-                    descripcion.strip().lower()
-                )
-
                 if clave_mecanismo in mecanismos_procesados:
                     continue
 
@@ -101,6 +96,11 @@ class GeneradorHipotesis:
                     continue
 
                 candidatos_validos += 1
+
+                clave_mecanismo = (
+                    id_relacion,
+                    descripcion.strip().lower()
+                )
 
                 hipotesis.append({
                     "id": str(uuid.uuid4()),

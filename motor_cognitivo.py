@@ -443,13 +443,13 @@ class MotorCognitivoBIA:
             if integridad == "requiere_revision":
                 problemas = serie.get("problemas", [])
 
-                problemas_permitidos = {
-                    "cambio_entre_estados_sin_transicion"
-                }
+                if not isinstance(problemas, list):
+                    continue
 
-                if not set(problemas).issubset(problemas_permitidos):
-                    continue                
-
+                if not serie.get("evidencia_temporal_confiable", False):
+                    if not problemas:
+                        continue
+                
             ordenados = serie.get("estados", [])
             
             valores = [

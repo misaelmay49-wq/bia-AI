@@ -799,6 +799,8 @@ class EvaluadorEvidencias:
             "NFC",
             nombre.strip()
         ).casefold()
+        if nombre.startswith("datos."):
+            nombre = nombre[6:]
 
         return nombre or None
 

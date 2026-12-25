@@ -154,7 +154,7 @@ class EvaluadorEvidencias:
         self.minimo_fuentes_independientes = 2
         self.minimo_evidencias_evaluables = 1
         self.max_historial_evaluaciones = 1000
-        self.estado = {}
+        self.estado = "preparado"
         self.ultima_evaluacion = None
         self.historial_evaluaciones = []
 

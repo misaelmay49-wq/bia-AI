@@ -2977,10 +2977,10 @@ class EvaluadorEvidencias:
 
         for evidencia in evidencias:
 
-            calidad = evidencia.get(
-                "calidad", {}
-            )
-
+            calidad = evidencia.get("calidad")
+            if not isinstance(calidad, dict):
+                calidad = {}
+                
             if not calidad.get("fecha_valida", False):
 
                 fechas_invalidas.append(

@@ -1751,9 +1751,34 @@ class EvaluadorEvidencias:
         if not con_valor:
             return 0.0
 
+        identificadas = {
+            self._normalizar_nombre_variable(v)
+            for v in identificadas
+        }
+
+        identificadas.discard(None)
+
+        con_valor = {
+            self._normalizar_nombre_variable(v)
+            for v in con_valor
+        }
+
+        con_valor.discard(None)
+
+        datos_validos = {
+            self._normalizar_nombre_variable(k)
+            for k, v in datos.items()
+            if self._valor_disponible(v)
+        }
+
+        datos_validos.discard(None)
+
+        if not identificadas:
+            return None
+
         cobertura = len(
-            set(con_valor) & set(identificadas)
-        ) / len(set(identificadas))
+            identificadas & con_valor & datos_validos
+        ) / len(identificadas)
 
         return round(cobertura, 4)
 

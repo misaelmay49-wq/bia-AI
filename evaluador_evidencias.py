@@ -945,11 +945,11 @@ class EvaluadorEvidencias:
         periodo = evidencia.get("periodo")
 
         if not isinstance(periodo, str):
-            fecha = evidencia.get("fecha")
-            if isinstance(fecha, (datetime, date)):
+            fecha = self._fecha(evidencia.get("fecha"))
+            if fecha is not None:
                 return fecha.strftime("%Y-%m")
             return None
-
+ 
         if not isinstance(periodo, str) or not periodo.strip():
             periodo = None
 

@@ -42,9 +42,16 @@ class GeneradorHipotesis:
             if not isinstance(relacion, dict):
                 continue
 
-            id_relacion = (
-                relacion.get("relacion_id")
-                or relacion.get("id")
+            id_relacion = next(
+                (
+                    valor.strip()
+                    for valor in (
+                        relacion.get("relacion_id"),
+                        relacion.get("id")
+                    )
+                    if isinstance(valor, str) and valor.strip()
+                ),
+                None
             )
 
             if not isinstance(id_relacion, str) or not id_relacion.strip():

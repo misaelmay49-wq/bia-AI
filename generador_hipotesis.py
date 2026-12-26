@@ -186,7 +186,10 @@ class GeneradorHipotesis:
                         "mecanismo explicativo aún no identificado."
                     ),
                     "mecanismo": None,
-                    "contexto": copy.deepcopy(contexto),
+                    "contexto": self._copiar_seguro(
+                        contexto,
+                        "contexto"
+                    ),
                     "estado": "pendiente_de_investigacion",
                     "certeza": "indeterminada",
                     "evidencias_favorables": [],

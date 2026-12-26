@@ -84,12 +84,13 @@ class GeneradorHipotesis:
 
                 id_mecanismo = mecanismo.get("relacion_id")
 
-                if (
-                    id_mecanismo is not None
-                    and id_mecanismo not in ids_relacion
-                ):
-                    continue
-
+                if id_mecanismo is not None:
+                    if (
+                        not isinstance(id_mecanismo, str)
+                        or id_mecanismo.strip() not in ids_relacion
+                    ):
+                        continue
+                    
                 descripcion = mecanismo.get("descripcion")
 
                 if (

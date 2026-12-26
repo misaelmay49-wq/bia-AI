@@ -121,17 +121,29 @@ class GeneradorHipotesis:
                     
                     "requiere_validacion": True,
 
-                    "variables": copy.deepcopy(
-                        relacion.get("variables", [])
+                    "variables": self._copiar_seguro(
+                        relacion.get("variables")
+                        if isinstance(relacion.get("variables"), list)
+                        else [],
+                        "variables"
                     ),
 
-                    "relacion": copy.deepcopy(relacion),
+                    "relacion": self._copiar_seguro(
+                        relacion,
+                        "relacion"
+                    ),
 
                     "explicacion_posible": descripcion,
 
-                    "mecanismo": copy.deepcopy(mecanismo),
+                    "mecanismo": self._copiar_seguro(
+                        mecanismo,
+                        "mecanismo"
+                    ),
 
-                    "contexto": copy.deepcopy(contexto),
+                    "contexto": self._copiar_seguro(
+                        contexto,
+                        "contexto"
+                    ),                       
 
                     "estado": "pendiente_de_investigacion",
 

@@ -58,7 +58,7 @@ class GeneradorHipotesis:
                 continue
 
             ids_relacion = {
-                valor
+                valor.strip()
                 for valor in (
                     relacion.get("id"),
                     relacion.get("relacion_id")

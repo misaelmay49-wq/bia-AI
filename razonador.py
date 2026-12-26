@@ -28,6 +28,7 @@ class RazonadorBIA:
             "generador_hipotesis": generador_hipotesis,
             "evaluador_evidencias": evaluador_evidencias,
             "memoria": memoria
+            "generador_soluciones": generador_soluciones,
         }
 
 

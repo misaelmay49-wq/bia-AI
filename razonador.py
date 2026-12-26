@@ -20,7 +20,8 @@ class RazonadorBIA:
         motor_cognitivo=None,
         generador_hipotesis=None,
         evaluador_evidencias=None,
-        memoria=None
+        memoria=None,
+        generador_soluciones=None
     ):
         componentes = {
             "motor_cognitivo": motor_cognitivo,

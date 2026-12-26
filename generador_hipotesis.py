@@ -57,14 +57,7 @@ class GeneradorHipotesis:
             if not isinstance(id_relacion, str) or not id_relacion.strip():
                 continue
 
-            ids_relacion = {
-                valor.strip()
-                for valor in (
-                    relacion.get("id"),
-                    relacion.get("relacion_id")
-                )
-                if isinstance(valor, str) and valor.strip()
-            }           
+            ids_relacion = {id_relacion}                
 
             candidatos = relacion.get(
                 "mecanismos_candidatos",

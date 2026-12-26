@@ -243,8 +243,8 @@ class RazonadorBIA:
                 }
             })
 
-            contexto["evidencias"] = evidencias
-            contexto["relaciones_sin_explicaciones"] = (
+        contexto["evidencias"] = evidencias
+        contexto["relaciones_sin_explicaciones"] = (
             generacion.get("relaciones_sin_explicaciones", [])
         )
 

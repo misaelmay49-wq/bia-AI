@@ -169,13 +169,18 @@ class GeneradorHipotesis:
                     "origen": "motor_cognitivo",
                     "requiere_validacion": True,
 
-                    "variables": copy.deepcopy(
+                    "variables": self._copiar_seguro(
                         relacion.get("variables")
                         if isinstance(relacion.get("variables"), list)
-                        else []
-                    ),                    
+                        else [],
+                        "variables"
+                    ),
 
-                    "relacion": copy.deepcopy(relacion),
+                    "relacion": self._copiar_seguro(
+                        relacion,
+                        "relacion"
+                    ),
+                        
                     "explicacion_posible": (
                         "La relación observada podría tener un "
                         "mecanismo explicativo aún no identificado."

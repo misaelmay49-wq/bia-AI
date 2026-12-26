@@ -150,8 +150,10 @@ class GeneradorHipotesis:
                     "requiere_validacion": True,
 
                     "variables": copy.deepcopy(
-                        relacion.get("variables", [])
-                    ),
+                        relacion.get("variables")
+                        if isinstance(relacion.get("variables"), list)
+                        else []
+                    ),                    
 
                     "relacion": copy.deepcopy(relacion),
                     "explicacion_posible": (

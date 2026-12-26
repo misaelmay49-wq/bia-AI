@@ -114,7 +114,8 @@ class GeneradorHipotesis:
                 hipotesis.append({
                     "id": str(uuid.uuid4()),
 
-                    "relacion_id": id_relacion,
+                    "origen": "motor_cognitivo",
+                    "requiere_validacion": True,
                     
                     "origen": "motor_cognitivo",
                     

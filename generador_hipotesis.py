@@ -19,13 +19,13 @@ class GeneradorHipotesis:
 
         return self._copiar_seguro(datos, nombre)
 
-        def _copiar_seguro(self, datos, nombre):
-            try:
-                return copy.deepcopy(datos)
-            except Exception as exc:
-                raise ValueError(
-                    f"'{nombre}' contiene datos que no se pueden copiar de forma segura"
-            ) from exc
+    def _copiar_seguro(self, datos, nombre):
+        try:
+            return copy.deepcopy(datos)
+        except Exception as exc:
+            raise ValueError(
+                f"'{nombre}' contiene datos que no se pueden copiar de forma segura"
+        ) from exc
 
     def generar(self, relaciones, contexto=None):
 

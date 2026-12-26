@@ -68,7 +68,8 @@ class RazonadorBIA:
         requeridos = {
             "motor_cognitivo": "explorar",
             "generador_hipotesis": "generar",
-            "evaluador_evidencias": "evaluar"
+            "evaluador_evidencias": "evaluar",
+            "generador_soluciones": "generar"
         }
 
         faltantes = []

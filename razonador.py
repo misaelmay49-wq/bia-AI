@@ -10,6 +10,7 @@ class RazonadorBIA:
         self.generador_hipotesis = None
         self.evaluador_evidencias = None
         self.memoria = None
+        self.generador_soluciones = None
 
         self.historial_razonamiento = []
         self.max_historial = 100

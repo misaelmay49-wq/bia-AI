@@ -36,6 +36,7 @@ class RazonadorBIA:
             "motor_cognitivo": ["explorar"],
             "generador_hipotesis": ["generar"],
             "evaluador_evidencias": ["evaluar"],
+            "generador_soluciones": ["generar"],
             "memoria": ["consultar_acontecimientos"]
         }
         

@@ -33,9 +33,9 @@ class BIAAI:
         self.razonador.conectar_componentes(
             motor_cognitivo=self.componentes["motor_cognitivo"],
             generador_hipotesis=self.componentes["generador_hipotesis"],
-            evaluador_evidencias=self.componentes["evaluador_evidencias"]
-        )
-
+            evaluador_evidencias=self.componentes["evaluador_evidencias"],
+            generador_soluciones=self.componentes["generador_soluciones"]
+        )           
         # Preparar la memoria de la red neuronal.
         self.archivo_pesos = os.environ.get(
             "BIA_AI_PESOS",

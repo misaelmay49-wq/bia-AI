@@ -392,7 +392,7 @@ class MemoriaBIA:
                     cursor.execute("""
                         SELECT * FROM acontecimientos
                         WHERE usuario_id = %s AND tipo = %s
-                        ORDER BY fecha_evento DESC
+                        ORDER BY fecha_evento DESC NULLS LAST, id DESC
                         LIMIT %s
                     """, (usuario_id, tipo, limite))
                 else:

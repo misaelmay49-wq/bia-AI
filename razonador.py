@@ -315,7 +315,7 @@ class RazonadorBIA:
             generacion.get("relaciones_sin_explicaciones", [])
         )
 
-        evaluaciones = []
+        evaluación = []
 
         for hipotesis in contexto["hipotesis"]:
 
@@ -334,7 +334,7 @@ class RazonadorBIA:
             evaluaciones.append({
                 "hipotesis_id": hipotesis.get("id"),
                 "evaluacion": evaluacion
-            })
+            })        
 
             hipotesis["evaluacion"] = copy.deepcopy(
                 evaluacion

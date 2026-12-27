@@ -380,195 +380,38 @@ class BIAAI:
             conocimientos = self.consultar_conocimientos()
 
             # 4. Preparar la investigación.
-            investigacion = {
-                "ok": True,
-                "estado": "contexto_preparado",
-                "contexto": self.razonador.preparar_contexto(
-                    datos_actuales=datos_actuales,
-                    historial=historial,
-                    conocimientos_maestro=conocimientos
-                ),
-                "investigaciones": [],
-                "conclusiones": []
-            }                
-
-            exploracion = self.componentes["motor_cognitivo"].explorar(
+            investigacion = self.razonador.analizar(
                 datos_actuales=datos_actuales,
-                historial=historial
+                historial=historial,
+                conocimientos_maestro=conocimientos
             )
 
-            relaciones = exploracion.get("relaciones", [])
+            if not investigacion.get("ok"):
+                return investigacion
 
-            mecanismos_maestro = (
-                conocimientos.get("mecanismos_transformacion", [])
-                + conocimientos.get("mecanismos", [])
-                + conocimientos.get("mecanismos_intervencion", [])
-            )
-
-            relaciones_hipotesis = []
-
-            for indice, relacion in enumerate(relaciones):
-
-                if not isinstance(relacion, dict):
-                    continue
-
-                variable_1 = relacion.get("variable_1")
-                variable_2 = relacion.get("variable_2")
-
-                if not variable_1 or not variable_2:
-                    continue
-
-                adaptada = dict(relacion)
-
-                adaptada["id"] = f"relacion-{usuario_id}-{indice}"
-                adaptada["variables"] = [variable_1, variable_2]
-                adaptada["mecanismos_candidatos"] = []
-  
-                for mecanismo in mecanismos_maestro:
-
-                    if not isinstance(mecanismo, dict):
-                        continue
-
-                    objetivos = mecanismo.get(
-                        "variables_objetivo",
-                        mecanismo.get("variables", [])
-                    )
-
-                    if not isinstance(objetivos, list):
-                        continue
-
-                    objetivos = [
-                        str(objetivo).strip().lower()
-                        for objetivo in objetivos
-                        if isinstance(objetivo, str) and objetivo.strip()
-                    ]
-
-                    variables_relacion = {
-                        str(variable_1).strip().lower().split(".")[-1],
-                        str(variable_2).strip().lower().split(".")[-1]
-                    }
-
-                    if (
-                        variables_relacion.issubset(set(objetivos))
-                        and isinstance(mecanismo.get("descripcion"), str)
-                        and mecanismo.get("descripcion").strip()
-                    ):
-                        candidato = dict(mecanismo)
-                        candidato["relacion_id"] = adaptada["id"]
-
-                        adaptada["mecanismos_candidatos"].append(candidato)                        
-                        
-                relaciones_hipotesis.append(adaptada)
-
-            generacion_hipotesis = self.componentes[
-                "generador_hipotesis"
-            ].generar(
-                relaciones=relaciones_hipotesis,
-                contexto={
-                    "usuario_id": usuario_id,
-                    "datos_actuales": datos_actuales,
-                    "exploracion": exploracion,
-                    "investigacion": investigacion
-                } 
-             )
-
-            hipotesis = generacion_hipotesis.get("hipotesis", [])
-
-            evidencias = []
-
-            for evento in historial:
-
-                if not isinstance(evento, dict):
-                    continue
-
-                datos_evento = evento.get("datos", {})
- 
-                if not isinstance(datos_evento, dict):
-                    continue
-
-                evidencias.append({
-                    "id": str(evento.get("id", "")),
-                    "fuente": evento.get("fuente"),                     
-                    "entidad": {
-                        "tipo": evento.get("entidad_tipo"),
-                        "id": evento.get("entidad_id")
-                    },
-                    "datos": datos_evento,
-                    "variables": list(datos_evento.keys()),
-                    "fecha": (
-                        evento.get("fecha_evento")
-                        or evento.get("fecha_registro")                   
-                    ),
-                    "contexto": {
-                        "usuario_id": usuario_id,
-                        "tipo_evento": evento.get("tipo"),
-                        "fuente_evento_id": evento.get("fuente_evento_id"),                        
-                    }
-                })
-
-            print("TIPO HIPOTESIS:", type(hipotesis), "CONTENIDO:", hipotesis)
-            evaluacion_evidencias = [
-                self.componentes["evaluador_evidencias"].evaluar(
-                    hipotesis=h,
-                    evidencias=evidencias
-                )
-                for h in hipotesis
-                if isinstance(h, dict)
-            ] 
-            print("RESULTADO EVALUADOR:", evaluacion_evidencias)
-
-            generacion_soluciones = {
-                "ok": True,
-                "total": 0,
-                "soluciones": [],
-                "estado": "sin_mecanismos_validos"             
-            }
-
-            hipotesis_evaluadas = [
-                resultado["hipotesis"]
-                for resultado in evaluacion_evidencias
-                if resultado.get("respaldo", {}).get("nivel")
-                in ("respaldo_documental", "parcial")
-            ]              
-
-            if hipotesis_evaluadas and (
-                conocimientos.get("mecanismos_transformacion")
-                or conocimientos.get("mecanismos")
-                or conocimientos.get("mecanismos_intervencion")
-            ):
-
-                generacion_soluciones = self.componentes[
-                    "generador_soluciones"
-                ].generar(
-                    problema={                                                                           
-                       "exploracion": exploracion,
-                       "investigacion": investigacion
-                    },
-                    hipotesis=hipotesis_evaluadas,
-                    mecanismos_transformacion=conocimientos.get(
-                        "mecanismos_transformacion", []
-                    ),
-                    datos_negocio=(
-                        datos_actuales
-                        if isinstance(datos_actuales, dict)
-                        else {"registros": datos_actuales}
-                    ),
-                    conocimientos_maestro=conocimientos,
-                    relaciones=relaciones_hipotesis
-                 )
             return {
                 "ok": True,
                 "usuario_id": usuario_id,
                 "historial_consultado": len(historial),
-                "conocimientos_consultados": len(conocimientos["registros"]),
+                "conocimientos_consultados": len(
+                    conocimientos["registros"]
+                ),
                 "investigacion": investigacion,
-                "exploracion": exploracion,
-                "relaciones": relaciones_hipotesis,
-                "generacion_hipotesis": generacion_hipotesis,
-                "hipotesis": hipotesis,       
-                "evaluacion_evidencias": evaluacion_evidencias,
-                "generacion_soluciones": generacion_soluciones
-            }      
+                "exploracion": investigacion["exploracion"],
+                "relaciones": investigacion["relaciones"],
+                "generacion_hipotesis": investigacion[
+                    "generacion_hipotesis"
+                ],
+                "hipotesis": investigacion["hipotesis"],
+                "evaluacion_evidencias": investigacion[
+                    "evaluacion_evidencias"
+                ],
+                "generacion_soluciones": investigacion[
+                    "generacion_soluciones"
+                ]
+            }
+
+      
 
         except Exception as error:
             return {

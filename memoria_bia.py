@@ -382,11 +382,10 @@ class MemoriaBIA:
 
         limite = max(1, min(limite, 500))
 
-        conexion = self.conectar()
-        if not conexion:
-            return []
+        conexion = None
 
         try:
+            conexion = self.conectar()
             with conexion.cursor(cursor_factory=RealDictCursor) as cursor:
                 if tipo:
                     cursor.execute("""
@@ -410,7 +409,8 @@ class MemoriaBIA:
             return []
 
         finally:
-            conexion.close()
+            if conexion is not None:
+                conexion.close()
 
 
     def consultar_ultimo_estado_producto(self, usuario_id, producto_id):

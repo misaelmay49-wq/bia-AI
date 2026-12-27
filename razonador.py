@@ -193,7 +193,74 @@ class RazonadorBIA:
             exploracion.get("incertidumbres", [])
         )
 
-        contexto["relaciones"] = exploracion.get("relaciones", [])
+        relaciones = exploracion.get("relaciones", [])
+
+        conocimientos = contexto["conocimientos_maestro"]["contenido"]
+
+        mecanismos_maestro = (
+            conocimientos.get("mecanismos_transformacion", [])
+            + conocimientos.get("mecanismos", [])
+            + conocimientos.get("mecanismos_intervencion", [])
+        )
+
+        relaciones_hipotesis = []
+
+        for indice, relacion in enumerate(relaciones):
+
+            if not isinstance(relacion, dict):
+                continue
+
+            variable_1 = relacion.get("variable_1")
+            variable_2 = relacion.get("variable_2")
+
+            if not variable_1 or not variable_2:
+                continue
+
+            adaptada = copy.deepcopy(relacion)
+
+            adaptada["id"] = f"relacion-{indice}"
+            adaptada["variables"] = [variable_1, variable_2]
+            adaptada["mecanismos_candidatos"] = []
+
+            for mecanismo in mecanismos_maestro:
+
+                if not isinstance(mecanismo, dict):
+                    continue
+
+                objetivos = mecanismo.get(
+                    "variables_objetivo",
+                    mecanismo.get("variables", [])
+                )
+
+                if not isinstance(objetivos, list):
+                    continue
+
+                objetivos = {
+                    str(objetivo).strip().lower()
+                    for objetivo in objetivos
+                    if isinstance(objetivo, str) and objetivo.strip()
+                }
+
+                variables_relacion = {
+                    str(variable_1).strip().lower().split(".")[-1],
+                    str(variable_2).strip().lower().split(".")[-1]
+                }
+
+                if (
+                    variables_relacion.issubset(objetivos)
+                    and isinstance(mecanismo.get("descripcion"), str)
+                    and mecanismo["descripcion"].strip()
+                ):
+                    candidato = copy.deepcopy(mecanismo)
+                    candidato["relacion_id"] = adaptada["id"]
+
+                    adaptada["mecanismos_candidatos"].append(
+                        candidato
+                    )
+
+            relaciones_hipotesis.append(adaptada)
+
+        contexto["relaciones"] = relaciones_hipotesis
         contexto["exploracion"] = exploracion
 
         generacion = self.generador_hipotesis.generar(

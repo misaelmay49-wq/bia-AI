@@ -254,7 +254,7 @@ class RazonadorBIA:
 
             evaluacion = self.evaluador_evidencias.evaluar(
                 hipotesis=hipotesis,
-                evidencias=[]
+                evidencias=evidencias 
             )
 
             if not isinstance(evaluacion, dict):

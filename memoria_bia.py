@@ -457,9 +457,10 @@ class MemoriaBIA:
     def guardar_pesos(self, arquitectura, pesos):
         from psycopg2.extras import Json
 
-        conexion = self.conectar()
+        conexion = None
 
         try:
+            conexion = self.conectar()  
             with conexion.cursor() as cursor:
                 cursor.execute("""
                     INSERT INTO bia_ai_pesos (
@@ -478,11 +479,13 @@ class MemoriaBIA:
             return {"ok": True, "mensaje": "Pesos guardados en Neon"}
 
         except Exception as error:
-            conexion.rollback()
+            if conexion is not None:
+                conexion.rollback()
             return {"ok": False, "error": str(error)}
 
         finally:
-            conexion.close()
+            if conexion is not None:
+                conexion.close()
 
     def cargar_pesos(self):
         from psycopg2.extras import RealDictCursor

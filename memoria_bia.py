@@ -443,6 +443,10 @@ class MemoriaBIA:
                 fila = cursor.fetchone()
                 return dict(fila) if fila else None
 
+        except Exception as error:
+            print(f"Error consultando estado del producto: {error}")
+            return None
+
         finally:
             conexion.close()
 

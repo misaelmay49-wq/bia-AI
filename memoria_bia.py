@@ -405,6 +405,10 @@ class MemoriaBIA:
 
                 return [dict(fila) for fila in cursor.fetchall()]
 
+        except Exception as error:
+            print(f"Error consultando acontecimientos: {error}")
+            return []
+
         finally:
             conexion.close()
 

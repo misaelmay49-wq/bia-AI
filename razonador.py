@@ -354,8 +354,14 @@ class RazonadorBIA:
 
         resultado = {
             "ok": True,
-            "estado": "contexto_preparado",
+            "estado": "analisis_completado",
             "contexto": contexto,
+            "exploracion": exploracion,
+            "relaciones": relaciones_hipotesis,
+            "generacion_hipotesis": generacion,
+            "hipotesis": contexto["hipotesis"],
+            "evaluacion_evidencias": evaluaciones,
+            "generacion_soluciones": generacion_soluciones,
             "investigaciones": [],
             "conclusiones": []
         }

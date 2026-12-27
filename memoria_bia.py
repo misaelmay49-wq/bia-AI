@@ -334,6 +334,7 @@ class MemoriaBIA:
                 """, (usuario_id,))
 
                 if not cursor.fetchone():
+                    conexion.rollback()
                     return {"ok": False, "error": "Negocio no registrado"}
 
                 cursor.execute("""

@@ -322,11 +322,10 @@ class MemoriaBIA:
         except (TypeError, ValueError):
             return {"ok": False, "error": "Los datos no son JSON válidos"}
 
-        conexion = self.conectar()
-        if not conexion:
-            return {"ok": False, "error": "No se pudo conectar"}
+        conexion = None
 
         try:
+            conexion = self.conectar() 
             with conexion.cursor() as cursor:
                 cursor.execute("""
                     SELECT 1 FROM negocios
@@ -368,7 +367,8 @@ class MemoriaBIA:
             return {"ok": False, "error": str(e)}
 
         finally:
-            conexion.close()
+            if conexion is not None:
+                conexion.close()
 
 
     def consultar_acontecimientos(self, usuario_id, limite=100, tipo=None):

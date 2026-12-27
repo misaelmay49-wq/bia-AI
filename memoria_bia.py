@@ -285,7 +285,8 @@ class MemoriaBIA:
             }
 
         except Exception as e:
-            conexion.rollback()
+            if conexion is not None:
+                conexion.rollback()
             return {"ok": False, "error": str(e)}
 
         finally:
@@ -363,7 +364,8 @@ class MemoriaBIA:
             return {"ok": True, "duplicado": True}
 
         except Exception as e:
-            conexion.rollback()
+            if conexion is not None:
+                conexion.rollback()
             return {"ok": False, "error": str(e)}
 
         finally:

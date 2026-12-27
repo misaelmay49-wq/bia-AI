@@ -490,9 +490,10 @@ class MemoriaBIA:
     def cargar_pesos(self):
         from psycopg2.extras import RealDictCursor
 
-        conexion = self.conectar()
+        conexion = None
 
         try:
+            conexion = self.conectar()       
             with conexion.cursor(
                 cursor_factory=RealDictCursor
             ) as cursor:
@@ -510,7 +511,8 @@ class MemoriaBIA:
                 return dict(fila)
 
         finally:
-            conexion.close()
+            if conexion is not None:
+                conexion.close()
 
 
 if __name__ == "__main__":

@@ -425,6 +425,11 @@ class MemoriaBIA:
         ):
             return None
 
+        if producto_id is None or str(producto_id).strip() == "":
+            return None
+
+        producto_id = str(producto_id).strip()
+
         conexion = None
 
         try:

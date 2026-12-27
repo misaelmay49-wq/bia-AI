@@ -352,6 +352,19 @@ class RazonadorBIA:
 
         contexto["evaluaciones"] = evaluaciones
 
+        hipotesis_evaluadas = []
+
+        for hipotesis in contexto["hipotesis"]:
+
+            nivel = hipotesis.get(
+                "evaluacion", {}
+            ).get("respaldo", {}).get("nivel")
+
+            if nivel in ("respaldo_documental", "parcial"):
+                hipotesis_evaluadas.append(
+                    copy.deepcopy(hipotesis)
+                )
+
         resultado = {
             "ok": True,
             "estado": "analisis_completado",

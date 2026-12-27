@@ -436,7 +436,7 @@ class MemoriaBIA:
                       AND fuente = 'bialink_inventario'
                       AND entidad_tipo = 'producto'
                       AND entidad_id = %s
-                    ORDER BY fecha_evento DESC, id DESC
+                    ORDER BY fecha_evento DESC NULLS LAST, id DESC
                     LIMIT 1
                 """, (usuario_id, str(producto_id)))
 

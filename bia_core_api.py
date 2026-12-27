@@ -277,6 +277,17 @@ def recibir_negocio():
             "analisis": analisis
         }), 500
 
+    persistencia_incompleta = (
+        errores_persistencia > 0 or errores_inventario > 0
+    )
+
+    analisis["calidad_historial"] = {
+        "completo": not persistencia_incompleta,
+        "requiere_revision": persistencia_incompleta,
+        "errores_ventas": errores_persistencia,
+        "errores_inventario": errores_inventario
+    }
+
 
     return jsonify({
     "ok": True,

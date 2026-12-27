@@ -365,6 +365,57 @@ class RazonadorBIA:
                     copy.deepcopy(hipotesis)
                 )
 
+        generacion_soluciones = {
+            "ok": True,
+            "total": 0,
+            "soluciones": [],
+            "estado": "sin_mecanismos_validos"
+        }
+
+        hay_mecanismos = any(
+            isinstance(conocimientos.get(clave), list)
+            and conocimientos.get(clave)
+            for clave in (
+                "mecanismos_transformacion",
+                "mecanismos",
+                "mecanismos_intervencion"
+            )
+        )
+
+        if hipotesis_evaluadas and hay_mecanismos:
+
+            datos_negocio = (
+                datos_actuales
+                if isinstance(datos_actuales, dict)
+                else {"registros": datos_actuales}
+            )
+
+            generacion_soluciones = self.generador_soluciones.generar(
+                problema={
+                    "exploracion": exploracion,
+                    "investigacion": contexto
+                },
+                hipotesis=hipotesis_evaluadas,
+                mecanismos_transformacion=conocimientos.get(
+                    "mecanismos_transformacion", []
+                ),
+                datos_negocio=datos_negocio,
+                conocimientos_maestro=conocimientos,
+                relaciones=relaciones_hipotesis
+            )
+
+            if (
+                not isinstance(generacion_soluciones, dict)
+                or not generacion_soluciones.get("ok")
+            ):
+                return {
+                    "ok": False,
+                    "estado": "error_en_generacion_soluciones",
+                    "detalle": generacion_soluciones
+                }
+
+        contexto["generacion_soluciones"] = generacion_soluciones
+
         resultado = {
             "ok": True,
             "estado": "analisis_completado",

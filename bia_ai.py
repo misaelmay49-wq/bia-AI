@@ -318,8 +318,9 @@ class BIAAI:
                             "id": registro.get("id_unico"),
                             "tipo": tipo,
                             "descripcion": registro.get("texto"),
+                            "operacion": datos.get("operacion"),
                             "variables_objetivo": objetivos
-                    })
+                        })                            
 
             for clave in claves:
 

@@ -270,6 +270,13 @@ def recibir_negocio():
         datos_actuales=datos_actuales
     )
 
+    if not analisis.get("ok"):
+        return jsonify({
+            "ok": False,
+            "error": "No se pudo completar el análisis de BIA AI",
+            "analisis": analisis
+        }), 500
+
 
     return jsonify({
     "ok": True,

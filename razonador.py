@@ -319,10 +319,10 @@ class RazonadorBIA:
 
         for hipotesis in contexto["hipotesis"]:
 
-            evaluacion = self.evaluador_evidencias.evaluar(
-                hipotesis=hipotesis,
-                evidencias=evidencias 
-            )
+            evaluaciones.append({                
+                "hipotesis_id": hipotesis.get("id"),
+                **copy.deepcopy(evaluacion)
+            })             
 
             if not isinstance(evaluacion, dict):
                 return {

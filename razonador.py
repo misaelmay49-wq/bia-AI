@@ -315,7 +315,7 @@ class RazonadorBIA:
             generacion.get("relaciones_sin_explicaciones", [])
         )
 
-        evidencias=evidencias
+        evaluaciones = []
 
         for hipotesis in contexto["hipotesis"]:
 

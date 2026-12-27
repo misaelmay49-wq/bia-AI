@@ -423,9 +423,10 @@ class MemoriaBIA:
         ):
             return None
 
-        conexion = self.conectar()
+        conexion = None
 
         try:
+            conexion = self.conectar()
             with conexion.cursor(
                 cursor_factory=RealDictCursor
             ) as cursor:
@@ -448,7 +449,8 @@ class MemoriaBIA:
             return None
 
         finally:
-            conexion.close()
+            if conexion is not None:
+                conexion.close()
 
     def guardar_pesos(self, arquitectura, pesos):
         from psycopg2.extras import Json

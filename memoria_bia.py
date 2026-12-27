@@ -263,11 +263,10 @@ class MemoriaBIA:
         if not isinstance(usuario_id, int) or isinstance(usuario_id, bool) or usuario_id <= 0:
             return {"ok": False, "error": "ID de negocio inválido"}
 
-        conexion = self.conectar()
-        if not conexion:
-            return {"ok": False, "error": "No se pudo conectar a la memoria"}
+        conexion = None
 
         try:
+            conexion = self.conectar()        
             with conexion.cursor() as cursor:
                 cursor.execute("""
                     INSERT INTO negocios (usuario_id)
@@ -290,7 +289,8 @@ class MemoriaBIA:
             return {"ok": False, "error": str(e)}
 
         finally:
-            conexion.close()
+            if conexion is not None:
+                conexion.close()
 
 
     def guardar_acontecimiento(

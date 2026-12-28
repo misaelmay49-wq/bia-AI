@@ -60,6 +60,9 @@ class MotorCognitivoBIA:
                     f"{ruta}.{clave}" if ruta else str(clave)
                 )
 
+                if clave.lower().endswith("_id") or clave.lower() == "id":
+                    continue 
+
                 numero = None
 
                 if self._es_numero(valor):
@@ -101,12 +104,12 @@ class MotorCognitivoBIA:
                     self._extraer_variables(
                         elemento,
                         origen,
-                        entidad_id,
+                        None,
                         f"{ruta}[{indice}]"
                     )
                 )
 
-        return variables
+        return 
 
     def _clave(self, variable):
         return (

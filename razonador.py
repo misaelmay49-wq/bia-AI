@@ -314,7 +314,7 @@ class RazonadorBIA:
         contexto["relaciones_sin_explicaciones"] = (
             generacion.get("relaciones_sin_explicaciones", [])
         )
-
+      
         evaluaciones = []
 
         for hipotesis in contexto["hipotesis"]:
@@ -324,7 +324,7 @@ class RazonadorBIA:
                 evidencias
             )
 
-            if not isinstance(evaluacion, dict) or not evaluacion.get("ok"):
+            if not isinstance(evaluacion, dict):
                 return {
                     "ok": False,
                     "estado": "error_en_evaluacion",
@@ -346,21 +346,7 @@ class RazonadorBIA:
                 "pendiente_de_evidencias"
                 if nivel_respaldo == "insuficiente"
                 else "evaluada"
-            )     
-
-            hipotesis["evaluacion"] = copy.deepcopy(
-                evaluacion
-            )
-
-            nivel_respaldo = (
-                evaluacion.get("respaldo", {}).get("nivel")
-            )
-
-            hipotesis["estado_evaluacion"] = (
-                "pendiente_de_evidencias"
-                if nivel_respaldo == "insuficiente"
-                else "evaluada"
-            )
+            )        
 
         contexto["evaluaciones"] = evaluaciones
 

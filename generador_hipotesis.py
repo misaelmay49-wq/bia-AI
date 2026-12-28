@@ -77,16 +77,16 @@ class GeneradorHipotesis:
             mecanismos_procesados = set()
             candidatos_validos = 0
 
-                variables = relacion.get("variables", [])
-                preguntas = []
-                predicciones = []
+            variables = relacion.get("variables", [])
+            preguntas = []
+            predicciones = []
 
-                if isinstance(variables, list) and len(variables) >= 2:
-                    for variable in variables:
-                        preguntas.append(
-                            f"¿Qué cambios presenta {variable} "
-                            "durante el periodo observado?"
-                        )
+            if isinstance(variables, list) and len(variables) >= 2:
+                for variable in variables:
+                    preguntas.append(
+                        f"¿Qué cambios presenta {variable} "
+                        "durante el periodo observado?"
+                    )
 
                 operacion = mecanismo.get("operacion")
                 condiciones = mecanismo.get("condiciones", [])

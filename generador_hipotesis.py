@@ -41,7 +41,6 @@ class GeneradorHipotesis:
             raise ValueError(
                 "El contexto debe ser un diccionario"
             )
-
         hipotesis = []
         sin_explicaciones = []
 
@@ -92,7 +91,10 @@ class GeneradorHipotesis:
                     ):
                         continue
                     
-                descripcion = mecanismo.get("descripcion")
+                descripcion = (
+                    mecanismo.get("descripcion")
+                    or mecanismo.get("texto")
+                )
 
                 if (
                     not isinstance(descripcion, str)

@@ -319,7 +319,9 @@ class BIAAI:
                             "tipo": tipo,
                             "descripcion": registro.get("texto"),
                             "operacion": datos.get("operacion"),
-                            "variables_objetivo": objetivos
+                            "variables_objetivo": objetivos,
+                            "condiciones": datos.get("condiciones", []),
+                            "limitaciones": datos.get("limitaciones", [])
                         })                            
 
             for clave in claves:

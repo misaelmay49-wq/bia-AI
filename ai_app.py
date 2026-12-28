@@ -52,6 +52,15 @@ def api_ensenar():
     condiciones = data.get("condiciones", [])
     limitaciones = data.get("limitaciones", [])
 
+    if not isinstance(variables_objetivo, list):
+        return jsonify({"error": "variables_objetivo debe ser una lista"}), 400
+
+    if operacion is not None and not isinstance(operacion, str):
+        return jsonify({"error": "operacion debe ser texto"}), 400
+
+    if not isinstance(condiciones, list) or not isinstance(limitaciones, list):
+        return jsonify({"error": "condiciones y limitaciones deben ser listas"}), 400
+
     resultado = bia.ensenar(
         texto,
         tipo,

@@ -123,7 +123,15 @@ class Maestro:
                 pass
             raise
 
-    def ensenar(self, texto, tipo, variables_objetivo=None):
+    def ensenar(
+        self,
+        texto,
+        tipo,
+        variables_objetivo=None,
+        operacion=None,
+        condiciones=None,
+        limitaciones=None
+    ):
         if not isinstance(texto, str):
             return {"ok": False, "error": "Debe ser texto"}
         texto_limpio = texto.strip()

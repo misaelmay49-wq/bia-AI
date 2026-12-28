@@ -388,25 +388,27 @@ class MotorCognitivoBIA:
             if not valores:
                 continue
 
-            relaciones.append({
-                "entidad_id": entidad,
-                "variable_1": primero,
-                "id": str(uuid.uuid4()),
-                "relacion_id": (
-                    f"relacion-{entidad}-{i}-{j}"
-                ),
-                "variables": [primero, segundo],
-                "mecanismos_candidatos": [],
-                "variable_2": segundo,
-                "valor_1": datos[primero],
-                "valor_2": datos[segundo],
-                "estado": "coexistencia_observada",
-                "evidencias": [],
-                "cantidad_observaciones": 1,
-                "asociacion_confirmada": False,
-                "causalidad_confirmada": False,
-                "requiere_investigacion": True
-            })                
+            for anterior, actual in zip(anteriores, transiciones):
+                valor_anterior = anterior["valor"]
+                valor_actual = actual["valor"]
+                variacion = valor_actual - valor_anterior
+
+                porcentaje = (
+                    variacion / valor_anterior * 100
+                    if valor_anterior != 0
+                    else None
+                )
+
+                resultados.append({
+                    "entidad_id": clave[0],
+                    "variable": clave[1],
+                    "fecha": actual["fecha"],
+                    "valor_anterior": valor_anterior,
+                    "valor_actual": valor_actual,
+                    "variacion": variacion,
+                    "variacion_porcentual": porcentaje,
+                    "estado": "transicion_observada"
+                })                                
 
         return resultados
 

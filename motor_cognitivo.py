@@ -3,6 +3,7 @@ import math
 import uuid
 from statistics import median
 from reconstructor_temporal import ReconstructorTemporalBIA
+from decimal import Decimal
 
 
 class MotorCognitivoBIA:
@@ -34,7 +35,7 @@ class MotorCognitivoBIA:
 
     def _es_numero(self, valor):
         return (
-            isinstance(valor, (int, float))
+            isinstance(valor, (int, float, Decimal))
             and not isinstance(valor, bool)
             and math.isfinite(valor)
         )

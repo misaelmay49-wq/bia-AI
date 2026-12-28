@@ -513,6 +513,9 @@ class MotorCognitivoBIA:
                 continue
             entidad = variable.get("entidad_id")
             nombre = variable.get("variable")
+
+            if nombre.startswith("ventas["):
+                continue
             valor = variable.get("valor")
 
             if not self._es_numero(valor):

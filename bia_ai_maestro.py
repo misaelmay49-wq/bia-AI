@@ -162,6 +162,23 @@ class Maestro:
             v.strip() for v in variables_objetivo
         ))
 
+        if tipo in [
+            "mecanismo_transformacion",
+            "mecanismo",
+            "mecanismo_intervencion"
+        ]:
+            if not isinstance(operacion, str) or not operacion.strip():
+                return {
+                    "ok": False,
+                    "error": "Los mecanismos requieren una operacion válida"
+                }
+
+            if len(variables_objetivo) < 2:
+                return {
+                    "ok": False,
+                    "error": "Los mecanismos requieren al menos dos variables objetivo"
+                }
+
         if operacion is not None and not isinstance(operacion, str):
             return {"ok": False, "error": "operacion debe ser texto"}
 

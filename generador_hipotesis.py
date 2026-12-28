@@ -88,6 +88,12 @@ class GeneradorHipotesis:
                         "durante el periodo observado?"
                     )
 
+
+            for mecanismo in candidatos:
+
+                if not isinstance(mecanismo, dict):
+                    continue
+
                 operacion = mecanismo.get("operacion")
                 condiciones = mecanismo.get("condiciones", [])
                 limitaciones = mecanismo.get("limitaciones", [])
@@ -110,11 +116,6 @@ class GeneradorHipotesis:
                         "estado": "pendiente_de_contraste",
                         "causalidad_confirmada": False
                     })
-
-            for mecanismo in candidatos:
-
-                if not isinstance(mecanismo, dict):
-                    continue
 
                 id_mecanismo = mecanismo.get("relacion_id")
 

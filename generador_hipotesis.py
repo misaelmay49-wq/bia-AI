@@ -77,6 +77,40 @@ class GeneradorHipotesis:
             mecanismos_procesados = set()
             candidatos_validos = 0
 
+                variables = relacion.get("variables", [])
+                preguntas = []
+                predicciones = []
+
+                if isinstance(variables, list) and len(variables) >= 2:
+                    for variable in variables:
+                        preguntas.append(
+                            f"¿Qué cambios presenta {variable} "
+                            "durante el periodo observado?"
+                        )
+
+                operacion = mecanismo.get("operacion")
+                condiciones = mecanismo.get("condiciones", [])
+                limitaciones = mecanismo.get("limitaciones", [])
+
+                if isinstance(operacion, str) and operacion.strip():
+                    predicciones.append({
+                        "tipo": "prediccion_derivada_del_mecanismo",
+                        "descripcion": operacion.strip(),
+                        "variables": copy.deepcopy(variables),
+                        "condiciones_requeridas": (
+                            copy.deepcopy(condiciones)
+                            if isinstance(condiciones, list)
+                            else []
+                        ),
+                        "limitaciones": (
+                            copy.deepcopy(limitaciones)
+                            if isinstance(limitaciones, list)
+                            else []
+                        ),
+                        "estado": "pendiente_de_contraste",
+                        "causalidad_confirmada": False
+                    })
+
             for mecanismo in candidatos:
 
                 if not isinstance(mecanismo, dict):

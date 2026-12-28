@@ -203,7 +203,7 @@ class RazonadorBIA:
             + conocimientos.get("mecanismos_intervencion", [])
         )
 
-                relaciones_hipotesis = []
+        relaciones_hipotesis = []
 
         for indice, relacion in enumerate(relaciones):
 

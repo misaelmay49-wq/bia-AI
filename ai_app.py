@@ -48,6 +48,18 @@ def api_ensenar():
         return jsonify({"error": "texto y tipo deben ser texto"}), 400
 
     variables_objetivo = data.get("variables_objetivo", [])
+    operacion = data.get("operacion")
+    condiciones = data.get("condiciones", [])
+    limitaciones = data.get("limitaciones", [])
+
+    resultado = bia.ensenar(
+        texto,
+        tipo,
+        variables_objetivo,
+        operacion,
+        condiciones,
+        limitaciones
+    )
 
     resultado = bia.ensenar(
         texto,

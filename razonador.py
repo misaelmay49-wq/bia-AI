@@ -315,26 +315,38 @@ class RazonadorBIA:
             generacion.get("relaciones_sin_explicaciones", [])
         )
 
-        evaluación = []
+        evaluaciones = []
 
         for hipotesis in contexto["hipotesis"]:
 
-            evaluaciones.append({                
-                "hipotesis_id": hipotesis.get("id"),
-                **copy.deepcopy(evaluacion)
-            })             
+            evaluacion = self.evaluador_evidencias.evaluar(
+                hipotesis,
+                evidencias
+            )
 
-            if not isinstance(evaluacion, dict):
+            if not isinstance(evaluacion, dict) or not evaluacion.get("ok"):
                 return {
                     "ok": False,
                     "estado": "error_en_evaluacion",
-                    "detalle": "El evaluador devolvió un formato inválido."
+                    "detalle": evaluacion
                 }
 
             evaluaciones.append({
                 "hipotesis_id": hipotesis.get("id"),
-                "evaluacion": evaluacion
-            })        
+                "evaluacion": copy.deepcopy(evaluacion)
+            })
+
+            hipotesis["evaluacion"] = copy.deepcopy(evaluacion)
+
+            nivel_respaldo = (
+                evaluacion.get("respaldo", {}).get("nivel")
+            )
+
+            hipotesis["estado_evaluacion"] = (
+                "pendiente_de_evidencias"
+                if nivel_respaldo == "insuficiente"
+                else "evaluada"
+            )     
 
             hipotesis["evaluacion"] = copy.deepcopy(
                 evaluacion

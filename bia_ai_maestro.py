@@ -162,8 +162,29 @@ class Maestro:
             v.strip() for v in variables_objetivo
         ))
 
+        if operacion is not None and not isinstance(operacion, str):
+            return {"ok": False, "error": "operacion debe ser texto"}
+
+        if condiciones is None:
+            condiciones = []
+
+        if limitaciones is None:
+            limitaciones = []
+
+        if not isinstance(condiciones, list):
+            return {"ok": False, "error": "condiciones debe ser una lista"}
+
+        if not isinstance(limitaciones, list):
+            return {"ok": False, "error": "limitaciones debe ser una lista"}
+
+        if any(not isinstance(x, str) or not x.strip() for x in condiciones + limitaciones):
+            return {"ok": False, "error": "Condiciones y limitaciones deben contener textos válidos"}
+
         datos = {
-            "variables_objetivo": variables_objetivo
+            "variables_objetivo": variables_objetivo,
+            "operacion": operacion.strip() if operacion else None,
+            "condiciones": [x.strip() for x in condiciones],
+            "limitaciones": [x.strip() for x in limitaciones]
         }
 
         registro = {

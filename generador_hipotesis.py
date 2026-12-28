@@ -189,11 +189,12 @@ class GeneradorHipotesis:
 
                     "evidencias_contrarias": [],
 
-                    "preguntas_pendientes": [],
-                    
-                    "predicciones": [],
-                    
-                    "predicciones_pendientes": True
+                    "preguntas_pendientes": preguntas,
+
+                    "predicciones": predicciones,
+
+                    "predicciones_pendientes": len(predicciones) == 0                                   
+ 
                 })
 
             if candidatos_validos == 0:

@@ -203,7 +203,7 @@ class RazonadorBIA:
             + conocimientos.get("mecanismos_intervencion", [])
         )
 
-        relaciones_hipotesis = []
+                relaciones_hipotesis = []
 
         for indice, relacion in enumerate(relaciones):
 
@@ -218,41 +218,51 @@ class RazonadorBIA:
 
             adaptada = copy.deepcopy(relacion)
 
-            adaptada["id"] = f"relacion-{indice}"
+            relacion_id = (
+                relacion.get("relacion_id")
+                or relacion.get("id")
+                or f"relacion-{indice}"
+            )
+
+            adaptada["id"] = relacion_id
+            adaptada["relacion_id"] = relacion_id
             adaptada["variables"] = [variable_1, variable_2]
             adaptada["mecanismos_candidatos"] = []
+
+            variables_relacion = {
+                str(variable_1).strip().lower().split(".")[-1],
+                str(variable_2).strip().lower().split(".")[-1]
+            }
 
             for mecanismo in mecanismos_maestro:
 
                 if not isinstance(mecanismo, dict):
                     continue
 
-                objetivos = mecanismo.get(
-                    "variables_objetivo",
-                    mecanismo.get("variables", [])
-                )
+                objetivos = mecanismo.get("variables_objetivo", [])
 
                 if not isinstance(objetivos, list):
                     continue
 
                 objetivos = {
-                    str(objetivo).strip().lower()
+                    str(objetivo).strip().lower().split(".")[-1]
                     for objetivo in objetivos
                     if isinstance(objetivo, str) and objetivo.strip()
                 }
 
-                variables_relacion = {
-                    str(variable_1).strip().lower().split(".")[-1],
-                    str(variable_2).strip().lower().split(".")[-1]
-                }
+                descripcion = (
+                    mecanismo.get("descripcion")
+                    or mecanismo.get("texto")
+                )
 
                 if (
                     variables_relacion.issubset(objetivos)
-                    and isinstance(mecanismo.get("descripcion"), str)
-                    and mecanismo["descripcion"].strip()
+                    and isinstance(descripcion, str)
+                    and descripcion.strip()
                 ):
                     candidato = copy.deepcopy(mecanismo)
-                    candidato["relacion_id"] = adaptada["id"]
+                    candidato["descripcion"] = descripcion
+                    candidato["relacion_id"] = relacion_id
 
                     adaptada["mecanismos_candidatos"].append(
                         candidato
@@ -262,6 +272,7 @@ class RazonadorBIA:
 
         contexto["relaciones"] = relaciones_hipotesis
         contexto["exploracion"] = exploracion
+        
 
         generacion = self.generador_hipotesis.generar(
             contexto["relaciones"],

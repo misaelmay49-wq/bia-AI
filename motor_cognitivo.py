@@ -109,7 +109,7 @@ class MotorCognitivoBIA:
                     )
                 )
 
-        return 
+            return variables
 
     def _clave(self, variable):
         return (

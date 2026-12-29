@@ -234,6 +234,11 @@ class RazonadorBIA:
                 str(variable_2).strip().lower().split(".")[-1]
             }
 
+            variables_relacion = {
+                "ventas" if v.startswith("ventas_") else v
+                for v in variables_relacion
+            }
+
             for mecanismo in mecanismos_maestro:
 
                 if not isinstance(mecanismo, dict):

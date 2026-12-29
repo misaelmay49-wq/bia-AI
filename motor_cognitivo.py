@@ -323,6 +323,90 @@ class MotorCognitivoBIA:
             actuales, "datos_actuales"
         )
 
+            if isinstance(actuales, dict):
+
+            from datetime import datetime
+            from zoneinfo import ZoneInfo
+
+            zona = ZoneInfo("America/Mexico_City")
+            ahora = datetime.now(zona)
+
+            productos = actuales.get("productos", [])
+            ventas = actuales.get("ventas", [])
+
+            inventario_total = sum(
+                float(p["cantidad"])
+                for p in productos
+                if isinstance(p, dict)
+                and self._es_numero(p.get("cantidad"))
+            ) if isinstance(productos, list) else 0
+
+            variables.append({
+                "entidad_id": "negocio",
+                "variable": "inventario",
+                "valor": inventario_total,
+                "tipo_dato": "actual",
+                "origen": "datos_actuales"
+            })
+
+            periodos = {
+                "ventas_dia": 0.0,
+                "ventas_semana": 0.0,
+                "ventas_mes": 0.0
+            }
+
+            inicio_semana = (
+                ahora.date().toordinal() - ahora.weekday()
+            )
+
+            for venta in ventas if isinstance(ventas, list) else []:
+
+                if not isinstance(venta, dict):
+                    continue
+
+                total = venta.get("total")
+                fecha = venta.get("fecha")
+
+                if not self._es_numero(total) or not fecha:
+                    continue
+
+                try:
+                    fecha_venta = datetime.fromisoformat(
+                        str(fecha).replace("Z", "+00:00")
+                    )
+
+                    if fecha_venta.tzinfo is None:
+                        fecha_venta = fecha_venta.replace(tzinfo=zona)
+
+                    fecha_venta = fecha_venta.astimezone(zona)
+
+                except (ValueError, TypeError):
+                    continue
+
+                if fecha_venta.date() == ahora.date():
+                    periodos["ventas_dia"] += float(total)
+
+                if (
+                    fecha_venta.date().toordinal() >= inicio_semana
+                    and fecha_venta.date() <= ahora.date()
+                ):
+                    periodos["ventas_semana"] += float(total)
+
+                if (
+                    fecha_venta.year == ahora.year
+                    and fecha_venta.month == ahora.month
+                ):
+                    periodos["ventas_mes"] += float(total)
+
+            for nombre, valor in periodos.items():
+                variables.append({
+                    "entidad_id": "negocio",
+                    "variable": nombre,
+                    "valor": valor,
+                    "tipo_dato": "actual",
+                    "origen": "datos_actuales"
+                })
+
         comparaciones, observaciones, incertidumbres = (
             self._comparar(variables, historicos)
         )

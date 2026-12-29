@@ -390,14 +390,6 @@ class RazonadorBIA:
         }
 
         hay_mecanismos = any(
-            if hipotesis_evaluadas:
-            mecanismos_presentes = [
-                h.get("mecanismo")
-                for h in hipotesis_evaluadas
-                if isinstance(h.get("mecanismo"), dict)
-            ]
-            if mecanismos_presentes:
-                hay_mecanismos = True
             isinstance(conocimientos.get(clave), list)
             and conocimientos.get(clave)
             for clave in (
@@ -406,6 +398,15 @@ class RazonadorBIA:
                 "mecanismos_intervencion"
             )
         )
+
+        if hipotesis_evaluadas:
+            mecanismos_presentes = [
+                h.get("mecanismo")
+                for h in hipotesis_evaluadas
+                if isinstance(h.get("mecanismo"), dict)
+        ]
+        if mecanismos_presentes:
+            hay_mecanismos = True
 
         if hipotesis_evaluadas and hay_mecanismos:
 

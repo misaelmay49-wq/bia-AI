@@ -323,7 +323,7 @@ class MotorCognitivoBIA:
             actuales, "datos_actuales"
         )
 
-            if isinstance(actuales, dict):
+        if isinstance(actuales, dict):
 
             from datetime import datetime
             from zoneinfo import ZoneInfo

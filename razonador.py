@@ -380,6 +380,29 @@ class RazonadorBIA:
                 if misma_entidad and mismas_variables:
                     evidencias_hipotesis.append(evidencia)
 
+            if entidad_id == "negocio":
+                valores = dict(zip(
+                    relacion.get("variables", []),
+                    [relacion.get("valor_1"), relacion.get("valor_2")]
+                ))
+
+                if all(valor is not None for valor in valores.values()):
+                    evidencias_hipotesis.append({
+                        "id": f"observacion_actual_{hipotesis.get('id', '')}",
+                        "fuente": "datos_actuales",
+                        "entidad": {
+                            "tipo": "negocio",
+                            "id": "negocio"
+                        },
+                        "datos": valores,
+                        "variables": list(valores.keys()),
+                        "fecha": datetime.now().astimezone().isoformat(),
+                        "contexto": {
+                            "tipo_evento": "observacion_estado_actual",
+                            "origen": "motor_cognitivo"
+                        }
+                    })
+
             evaluacion = self.evaluador_evidencias.evaluar(
                 hipotesis,
                 evidencias_hipotesis

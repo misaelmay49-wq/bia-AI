@@ -423,10 +423,10 @@ class RazonadorBIA:
             mecanismos_presentes = [
                 h.get("mecanismo")
                 for h in hipotesis_evaluadas
-                if isinstance(h.get("mecanismo"), dict)
-        ]
-        if mecanismos_presentes:
-            hay_mecanismos = True
+                if isinstance(h.get("mecanismo"), dict)          
+           ]
+           if mecanismos_presentes:
+               hay_mecanismos = True
 
         if hipotesis_evaluadas and hay_mecanismos:
 

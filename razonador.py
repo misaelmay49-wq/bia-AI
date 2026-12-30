@@ -249,8 +249,10 @@ class RazonadorBIA:
          variables_relacion = {
              normalizar_variable(variable_1),
              normalizar_variable(variable_2)
-         }                
-
+         }   
+         
+            candidatos = []
+        
             for mecanismo in mecanismos_maestro:
 
                 if not isinstance(mecanismo, dict):

@@ -3425,7 +3425,8 @@ class EvaluadorEvidencias:
                 continue
 
             calidad = self._evaluar_calidad(
-                normalizada
+                normalizada,
+                hipotesis 
             )
 
             normalizada["calidad"] = calidad

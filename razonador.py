@@ -203,6 +203,23 @@ class RazonadorBIA:
             + conocimientos.get("mecanismos_intervencion", [])
         )
 
+        def normalizar_variable(nombre):
+            nombre = str(nombre).strip().lower().split(".")[-1]
+            nombre = nombre.split("[")[0]
+
+            equivalencias = {
+                "precio_producto": "precio",
+                "costo_producto": "costo",
+                "cantidad_producto": "cantidad",
+                "stock": "cantidad",
+                "inventario_total": "inventario",
+                "ventas_dia": "ventas",
+                "ventas_semana": "ventas",
+                "ventas_mes": "ventas"
+            }
+
+            return equivalencias.get(nombre, nombre)
+
         relaciones_hipotesis = []
 
         for indice, relacion in enumerate(relaciones):
@@ -227,23 +244,6 @@ class RazonadorBIA:
             adaptada["id"] = relacion_id
             adaptada["relacion_id"] = relacion_id
             adaptada["variables"] = [variable_1, variable_2]
-
-         def normalizar_variable(nombre):
-             nombre = str(nombre).strip().lower().split(".")[-1]
-             nombre = nombre.split("[")[0]
-
-             equivalencias = {
-                 "precio_producto": "precio",
-                 "costo_producto": "costo",
-                 "cantidad_producto": "cantidad",
-                 "stock": "cantidad",
-                 "inventario_total": "inventario",
-                 "ventas_dia": "ventas",
-                 "ventas_semana": "ventas",
-                 "ventas_mes": "ventas"
-             }
-
-             return equivalencias.get(nombre, nombre)
 
          variables_relacion = {
              normalizar_variable(variable_1),

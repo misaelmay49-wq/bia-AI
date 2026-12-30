@@ -824,7 +824,11 @@ class GeneradorSoluciones:
 
             "preguntas_pendientes": list(dict.fromkeys(preguntas)),
 
-            "evidencias_necesarias": [],
+            "evidencias_necesarias": [
+                f"Obtener datos históricos comparables de '{variable}' "
+                "para comprobar su comportamiento."
+                for variable in sorted(variables)
+            ],
 
             "estado": "pendiente_de_investigacion",
 

@@ -258,7 +258,14 @@ class RazonadorBIA:
                 if not isinstance(mecanismo, dict):
                     continue
 
-                objetivos = mecanismo.get("variables_objetivo", [])
+                datos_mecanismo = mecanismo.get("datos", {})
+                if not isinstance(datos_mecanismo, dict):
+                    datos_mecanismo = {}
+
+                objetivos = mecanismo.get(
+                    "variables_objetivo",
+                    datos_mecanismo.get("variables_objetivo", [])
+                )
 
                 if not isinstance(objetivos, list):
                     continue

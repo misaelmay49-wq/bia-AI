@@ -289,7 +289,6 @@ class RazonadorBIA:
 
         contexto["relaciones"] = relaciones_hipotesis
         contexto["exploracion"] = exploracion
-        contexto["evidencias"] = evidencias
 
         historial = self._validar_fuente(historial, "historial")
        
@@ -323,8 +322,8 @@ class RazonadorBIA:
                     "fuente_evento_id": evento.get("fuente_evento_id")
                 }
             })
-        
 
+        contexto["evidencias"] = evidencias  
         generacion = self.generador_hipotesis.generar(
             contexto["relaciones"],
             contexto

@@ -117,10 +117,21 @@ class GeneradorHipotesis:
                     nombre_variable = str(elemento.get("variable", "")).strip().lower().split(".")[-1].split("[")[0]
 
                     if nombre_variable in variables_normalizadas:
-                    
-                        evidencias_relacionadas.append(
-                            copy.deepcopy(elemento)
+                        clave = (
+                            nombre_variable,
+                            str(elemento.get("entidad_id", ""))
                         )
+
+                        if not any(
+                            (
+                                str(x.get("variable", "")).strip().lower().split(".")[-1].split("[")[0],
+                                str(x.get("entidad_id", ""))
+                            ) == clave
+                            for x in evidencias_relacionadas
+                        ):
+                            evidencias_relacionadas.append(
+                                copy.deepcopy(elemento)
+                            )
 
             if isinstance(variables, list) and len(variables) >= 2:
                 for variable in variables:

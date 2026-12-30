@@ -941,7 +941,7 @@ class GeneradorSoluciones:
                 if equivalencias.get(variable) in objetivos
             }
 
-            if variables and variables.issubset(objetivos_ampliados):
+            if variables.intersection(objetivos_ampliados):
                 candidatos.append(mecanismo)
 
         alternativas = []

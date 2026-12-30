@@ -745,6 +745,22 @@ class GeneradorSoluciones:
 
         observaciones = []
 
+        nivel_respaldo = analisis.get(
+            "nivel_respaldo",
+            "no_determinado"        
+        )
+
+        if nivel_respaldo in (         
+            "insuficiente",
+            "conflictivo",
+            "sin_respaldo_identificado"
+        ):
+        observaciones.append(            
+            "La hipótesis tiene respaldo insuficiente "
+            "o presenta conflictos. La solución requiere "
+            "investigación adicional antes de considerarse viable."
+        )
+
         for mecanismo in examinados:
             observaciones.extend(
                 mecanismo["observaciones"]

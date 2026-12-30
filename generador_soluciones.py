@@ -469,7 +469,7 @@ class GeneradorSoluciones:
             operaciones = self._obtener_operaciones_permitidas(
                 variable,
                 metadatos,
-                relaciones
+                relaciones_validas
             )
 
             for operacion in operaciones:

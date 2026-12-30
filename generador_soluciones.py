@@ -783,6 +783,15 @@ class GeneradorSoluciones:
 
             "hipotesis_id": hipotesis.get("id"),
 
+            "evaluacion_evidencias": copy.deepcopy(
+                analisis.get("evaluacion_evidencias", {})
+            ),
+
+            "nivel_respaldo": analisis.get(
+                "nivel_respaldo",
+                "no_determinado"
+            ),
+
             "causa_investigada": copy.deepcopy(analisis),
 
             "mecanismos": copy.deepcopy(mecanismos),

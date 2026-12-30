@@ -460,7 +460,7 @@ class GeneradorSoluciones:
             ]
 
             if not relaciones_validas:
-                 
+                continue              
 
             if len(derivados) >= self.max_mecanismos_derivados:
                 break

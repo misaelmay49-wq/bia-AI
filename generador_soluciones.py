@@ -487,6 +487,11 @@ class GeneradorSoluciones:
                 relaciones_validas
             )
 
+            if not operaciones:
+                operaciones = list(
+                    self.OPERACIONES_GENERALES.keys()
+                )
+
             for operacion in operaciones:
 
                 if len(derivados) >= self.max_mecanismos_derivados:

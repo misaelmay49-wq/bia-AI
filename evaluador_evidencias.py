@@ -1585,9 +1585,10 @@ class EvaluadorEvidencias:
             if not isinstance(dimensiones_originales, dict):
                 dimensiones_originales = {}
 
-            original = dimensiones_originales.get(
-                dimension
-            )
+            if dimension == "integridad":
+                original = self._evaluar_integridad(evidencia)
+            else:
+                original = dimensiones_originales.get(dimension)
 
             if original is None:
 

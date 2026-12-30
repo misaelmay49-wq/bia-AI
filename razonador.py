@@ -245,13 +245,13 @@ class RazonadorBIA:
             adaptada["relacion_id"] = relacion_id
             adaptada["variables"] = [variable_1, variable_2]
 
-         variables_relacion = {
-             normalizar_variable(variable_1),
-             normalizar_variable(variable_2)
-         }   
-         
             candidatos = []
-        
+
+            variables_relacion = {
+                normalizar_variable(variable_1),
+                normalizar_variable(variable_2)
+            }
+
             for mecanismo in mecanismos_maestro:
 
                 if not isinstance(mecanismo, dict):
@@ -262,8 +262,8 @@ class RazonadorBIA:
                 if not isinstance(objetivos, list):
                     continue
 
-                objetivos = {
-                    str(objetivo).strip().lower().split(".")[-1]
+                objetivos_normalizados = {
+                    normalizar_variable(objetivo)
                     for objetivo in objetivos
                     if isinstance(objetivo, str) and objetivo.strip()
                 }
@@ -273,27 +273,18 @@ class RazonadorBIA:
                     or mecanismo.get("texto")
                 )
 
-                objetivos_normalizados = {
-                    normalizar_variable(objetivo)
-                    for objetivo in objetivos
-                    if isinstance(objetivo, str) and objetivo.strip()
-                }
-
                 if (
                     variables_relacion.issubset(objetivos_normalizados)
                     and isinstance(descripcion, str)
                     and descripcion.strip()
                 ):
-
                     candidato = copy.deepcopy(mecanismo)
                     candidato["descripcion"] = descripcion
                     candidato["relacion_id"] = relacion_id
+                    candidatos.append(candidato)
 
-                    adaptada["mecanismos_candidatos"].append(
-                        candidato
-                    )
-
-            relaciones_hipotesis.append(adaptada)
+            adaptada["mecanismos_candidatos"] = candidatos
+            relaciones_hipotesis.append(adaptada)          
 
         contexto["relaciones"] = relaciones_hipotesis
         contexto["exploracion"] = exploracion

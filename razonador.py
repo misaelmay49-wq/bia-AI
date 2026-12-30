@@ -229,15 +229,27 @@ class RazonadorBIA:
             adaptada["variables"] = [variable_1, variable_2]
             adaptada["mecanismos_candidatos"] = []
 
-            variables_relacion = {
-                str(variable_1).strip().lower().split(".")[-1],
-                str(variable_2).strip().lower().split(".")[-1]
-            }
+         def normalizar_variable(nombre):
+             nombre = str(nombre).strip().lower().split(".")[-1]
+             nombre = nombre.split("[")[0]
 
-            variables_relacion = {
-                "ventas" if v.startswith("ventas_") else v
-                for v in variables_relacion
-            }
+             equivalencias = {
+                 "precio_producto": "precio",
+                 "costo_producto": "costo",
+                 "cantidad_producto": "cantidad",
+                 "stock": "cantidad",
+                 "inventario_total": "inventario",
+                 "ventas_dia": "ventas",
+                 "ventas_semana": "ventas",
+                 "ventas_mes": "ventas"
+             }
+
+             return equivalencias.get(nombre, nombre)
+
+         variables_relacion = {
+             normalizar_variable(variable_1),
+             normalizar_variable(variable_2)
+         }                
 
             for mecanismo in mecanismos_maestro:
 

@@ -288,6 +288,7 @@ class RazonadorBIA:
 
         contexto["relaciones"] = relaciones_hipotesis
         contexto["exploracion"] = exploracion
+        contexto["evidencias"] = evidencias
 
         historial = self._validar_fuente(historial, "historial")
        

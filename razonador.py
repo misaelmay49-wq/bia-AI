@@ -1,5 +1,6 @@
 
 import copy
+from datetime import datetime
 
 class RazonadorBIA:
 

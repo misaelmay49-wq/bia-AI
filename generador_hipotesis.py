@@ -248,42 +248,42 @@ class GeneradorHipotesis:
 
             if candidatos_validos == 0:
 
-            variable_1 = relacion.get("variable_1", "")
-            variable_2 = relacion.get("variable_2", "")
-            valor_1 = relacion.get("valor_1")
-            valor_2 = relacion.get("valor_2")
+                variable_1 = relacion.get("variable_1", "")
+                variable_2 = relacion.get("variable_2", "")
+                valor_1 = relacion.get("valor_1")
+                valor_2 = relacion.get("valor_2")
 
-            if (
-                isinstance(valor_1, (int, float))
-                and isinstance(valor_2, (int, float))
-                and "precio" in variable_1
-                and "costo" in variable_2
-            ):
-                explicacion = (
-                    f"El precio registrado es {valor_1} y el costo "
-                    f"es {valor_2}, con una diferencia de "
-                    f"{valor_1 - valor_2} por unidad."
-                )
+                if (
+                    isinstance(valor_1, (int, float))
+                    and isinstance(valor_2, (int, float))
+                    and "precio" in variable_1
+                    and "costo" in variable_2
+                ):
+                    explicacion = (
+                        f"El precio registrado es {valor_1} y el costo "
+                        f"es {valor_2}, con una diferencia de "
+                        f"{valor_1 - valor_2} por unidad."
+                    )
 
-            elif (
-                isinstance(valor_1, (int, float))
-                and isinstance(valor_2, (int, float))
-                and "costo" in variable_1
-                and "precio" in variable_2
-            ):
-                explicacion = (
-                    f"El precio registrado es {valor_2} y el costo "
-                    f"es {valor_1}, con una diferencia de "
-                    f"{valor_2 - valor_1} por unidad."
-                )
+                elif (
+                    isinstance(valor_1, (int, float))
+                    and isinstance(valor_2, (int, float))
+                    and "costo" in variable_1
+                    and "precio" in variable_2
+                ):
+                    explicacion = (
+                        f"El precio registrado es {valor_2} y el costo "
+                        f"es {valor_1}, con una diferencia de "
+                        f"{valor_2 - valor_1} por unidad."
+                    )
 
-            else:
-                explicacion = (
-                    f"Se observa que {variable_1} tiene un valor "
-                    f"de {valor_1} y {variable_2} tiene un valor "
-                    f"de {valor_2}. Esta coexistencia requiere "
-                    f"más observaciones para identificar su relación."
-                )
+                else:
+                    explicacion = (
+                        f"Se observa que {variable_1} tiene un valor "
+                        f"de {valor_1} y {variable_2} tiene un valor "
+                        f"de {valor_2}. Esta coexistencia requiere "
+                        f"más observaciones para identificar su relación."
+                    )
 
                 hipotesis.append({
                     "id": str(uuid.uuid4()),

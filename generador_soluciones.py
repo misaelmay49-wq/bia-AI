@@ -465,14 +465,14 @@ class GeneradorSoluciones:
                 r for r in relaciones
                 if (
                     isinstance(r, dict)
-                    and r.get("estado") not in (
-                        "coexistencia_observada",
-                        "sin_historial_comparable"
-                    )
                     and variable in r.get("variables", [])
+                    and isinstance(
+                        r.get("transformaciones_permitidas"),
+                        list
+                    )
                     and r.get("transformaciones_permitidas")
                 )
-            ]            
+                        ]
 
             if len(derivados) >= self.max_mecanismos_derivados:
                 break

@@ -441,10 +441,8 @@ class RazonadorBIA:
                 "evaluacion", {}
             ).get("respaldo", {}).get("nivel")
 
-            if (
-                nivel in ("respaldo_documental", "parcial")
-                or hipotesis.get("mecanismo")
-            ):
+            if nivel in ("respaldo_documental", "parcial"):
+                
                 hipotesis_evaluadas.append(
                     copy.deepcopy(hipotesis)
                 )

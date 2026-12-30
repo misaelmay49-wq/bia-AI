@@ -457,10 +457,7 @@ class GeneradorSoluciones:
                     and variable in r.get("variables", [])
                     and r.get("transformaciones_permitidas")
                 )
-            ]
-
-            if not relaciones_validas:
-                continue              
+            ]            
 
             if len(derivados) >= self.max_mecanismos_derivados:
                 break

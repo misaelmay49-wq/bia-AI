@@ -238,6 +238,11 @@ class GeneradorHipotesis:
 
                     "evidencias_contrarias": [],
 
+                    "evidencias_relacionadas": self._copiar_seguro(
+                        evidencias_relacionadas,
+                        "evidencias_relacionadas"
+                    ),
+
                     "preguntas_pendientes": preguntas,
 
                     "predicciones": predicciones,

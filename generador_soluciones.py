@@ -446,6 +446,22 @@ class GeneradorSoluciones:
 
         for variable in variables:
 
+            relaciones_validas = [
+                r for r in relaciones
+                if (
+                    isinstance(r, dict)
+                    and r.get("estado") not in (
+                        "coexistencia_observada",
+                        "sin_historial_comparable"
+                    )
+                    and variable in r.get("variables", [])
+                    and r.get("transformaciones_permitidas")
+                )
+            ]
+
+            if not relaciones_validas:
+                 
+
             if len(derivados) >= self.max_mecanismos_derivados:
                 break
 

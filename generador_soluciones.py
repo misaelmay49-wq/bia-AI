@@ -791,6 +791,54 @@ class GeneradorSoluciones:
                     f"{mecanismo['mecanismo_id']}?"
                 )
 
+        evidencias_necesarias = []
+
+        if nivel_respaldo == "insuficiente":
+            evidencias_necesarias.append(
+                "Obtener más evidencias evaluables para "
+                "examinar la hipótesis."
+        )
+
+        elif nivel_respaldo == "conflictivo":
+            evidencias_necesarias.append(
+                "Investigar las contradicciones detectadas "
+                "y determinar por qué las evidencias discrepan."
+            )
+
+        elif nivel_respaldo == "sin_respaldo_identificado":
+            evidencias_necesarias.append(
+                "Buscar evidencias directamente relacionadas "
+                "con las variables y la hipótesis."
+            )
+
+        elif nivel_respaldo == "limitado":
+            evidencias_necesarias.append(
+                "Obtener evidencias de fuentes independientes "
+                "para ampliar el respaldo."
+            )
+
+        elif nivel_respaldo == "parcial":
+            evidencias_necesarias.append(
+                "Completar las evidencias parciales para "
+                "mejorar la evaluación de la hipótesis."
+            )
+
+        elif nivel_respaldo == "respaldo_documental":
+            evidencias_necesarias.append(
+                "Investigar las relaciones causales y comprobar "
+                "si la hipótesis explica los resultados observados."
+            )
+
+        for variable in sorted(variables):
+            evidencias_necesarias.append(
+                f"Obtener datos históricos comparables de '{variable}' "
+                "para comprobar su comportamiento."
+            )
+
+evidencias_necesarias = list(
+    dict.fromkeys(evidencias_necesarias)
+)
+
         return {
 
             "id": str(uuid.uuid4()),

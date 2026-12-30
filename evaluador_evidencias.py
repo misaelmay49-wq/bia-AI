@@ -2239,7 +2239,7 @@ class EvaluadorEvidencias:
         for variable in variables:
 
             nombre = self._normalizar_nombre_variable(
-                variable
+                str(variable).rsplit(".", 1)[-1]
             )
 
             if nombre is not None:

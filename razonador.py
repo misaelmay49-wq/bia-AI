@@ -227,7 +227,6 @@ class RazonadorBIA:
             adaptada["id"] = relacion_id
             adaptada["relacion_id"] = relacion_id
             adaptada["variables"] = [variable_1, variable_2]
-            adaptada["mecanismos_candidatos"] = []
 
          def normalizar_variable(nombre):
              nombre = str(nombre).strip().lower().split(".")[-1]

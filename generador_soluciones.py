@@ -287,6 +287,12 @@ class GeneradorSoluciones:
 
             "hipotesis_id": hipotesis.get("id"),
 
+            "evaluacion_evidencias": copy.deepcopy(evaluacion),
+
+            "nivel_respaldo": evaluacion.get(
+                "respaldo", {}
+            ).get("nivel", "no_determinado"),
+
             "causa_propuesta": hipotesis.get(
                 "explicacion_posible"
             ),

@@ -1576,42 +1576,95 @@ class EvaluadorEvidencias:
         faltantes = []
         invalidos = []
 
-        for dimension in self.DIMENSIONES_CALIDAD:
+        dimensiones_originales = calidad_original.get(
+            "dimensiones", {}
+        )
 
-            dimensiones_originales = calidad_original.get(
-                "dimensiones", {}   
+        if not isinstance(dimensiones_originales, dict):
+            dimensiones_originales = {}
+
+        calculadas = {
+            "integridad": self._evaluar_integridad(evidencia),
+            "consistencia": None,
+            "precision": None,
+            "trazabilidad": None,
+            "relevancia": None
+        }
+
+        datos = evidencia.get("datos", {})
+        identificadas = evidencia.get(
+            "variables_identificadas", []
+        )
+        con_valor = evidencia.get(
+            "variables_con_valor", []
+        )
+
+        if isinstance(datos, dict) and datos:
+            valores_datos = list(datos.values())
+
+            calculadas["consistencia"] = (
+                1.0 if len(valores_datos) == len(set(
+                    str(v) for v in valores_datos
+                )) else 0.5
             )
 
-            if not isinstance(dimensiones_originales, dict):
-                dimensiones_originales = {}
+            calculadas["precision"] = (
+                len(con_valor) / len(identificadas)
+                if isinstance(identificadas, list)
+                and isinstance(con_valor, list)
+                and identificadas
+                else None
+            )
 
-            if dimension == "integridad":
-                original = self._evaluar_integridad(evidencia)
-            else:
+        fuente = self._identidad_fuente(evidencia)
+        identificador = evidencia.get("id")
+
+        calculadas["trazabilidad"] = (
+            1.0 if fuente is not None and identificador is not None
+            else None
+        )
+
+        if isinstance(hipotesis, dict):
+            relacion = hipotesis.get("relacion", {})
+            variables_h = relacion.get("variables", [])
+
+            normalizar = self._normalizar_nombre_variable
+
+            vars_h = {
+                normalizar(v) for v in variables_h
+            } if isinstance(variables_h, list) else set()
+
+            vars_e = {
+                normalizar(v) for v in identificadas
+            } if isinstance(identificadas, list) else set()
+
+            vars_h.discard(None)
+            vars_e.discard(None)
+
+            if vars_h:
+                calculadas["relevancia"] = (
+                    len(vars_h & vars_e) / len(vars_h)
+                )
+
+        for dimension in self.DIMENSIONES_CALIDAD:
+            original = calculadas.get(dimension)
+
+            if original is None:
                 original = dimensiones_originales.get(dimension)
 
             if original is None:
-
                 dimensiones[dimension] = None
                 faltantes.append(dimension)
-
                 observaciones.append(
                     f"No hay información para evaluar {dimension}."
                 )
-
                 continue
 
             valor = self._numero(original)
 
             if valor is None or not 0 <= valor <= 1:
-
                 dimensiones[dimension] = None
                 invalidos.append(dimension)
-
-                observaciones.append(
-                    f"{dimension} contiene un valor inválido."
-                )
-
                 continue
 
             dimensiones[dimension] = valor

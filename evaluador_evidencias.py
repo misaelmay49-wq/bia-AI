@@ -1561,7 +1561,7 @@ class EvaluadorEvidencias:
     # 4. CALIDAD Y FIABILIDAD
     # =====================================================
 
-    def _evaluar_calidad(self, evidencia):
+    def _evaluar_calidad(self, evidencia, hipotesis=None):
 
         calidad_original = evidencia.get(
             "calidad", {}

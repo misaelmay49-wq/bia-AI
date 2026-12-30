@@ -835,9 +835,9 @@ class GeneradorSoluciones:
                 "para comprobar su comportamiento."
             )
 
-evidencias_necesarias = list(
-    dict.fromkeys(evidencias_necesarias)
-)
+       evidencias_necesarias = list(
+           dict.fromkeys(evidencias_necesarias)
+       )
 
         return {
 
@@ -847,7 +847,7 @@ evidencias_necesarias = list(
 
             "hipotesis_id": hipotesis.get("id"),
 
-            "evaluacion_evidencias": copy.deepcopy(
+            "evidencias_necesarias": evidencias_necesarias,: copy.deepcopy(
                 analisis.get("evaluacion_evidencias", {})
             ),
 

@@ -117,10 +117,10 @@ class GeneradorHipotesis:
                     nombre_variable = str(elemento.get("variable", "")).strip().lower().split(".")[-1].split("[")[0]
 
                     if nombre_variable in variables_normalizadas:
-                        clave = (
-                            nombre_variable,
-                            str(elemento.get("entidad_id", ""))
-                        )
+                        if elemento not in evidencias_relacionadas:
+                            evidencias_relacionadas.append(
+                                copy.deepcopy(elemento)
+                            )
 
                         if not any(
                             (

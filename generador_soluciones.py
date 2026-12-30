@@ -782,10 +782,13 @@ class GeneradorSoluciones:
                 ],
 
                 "fundamento": [
-                    mecanismo.get("justificacion", "")
+                    mecanismo["justificacion"].strip()
                     for mecanismo in mecanismos
+                    if self._texto_valido(
+                        mecanismo.get("justificacion")
+                    )
                 ],
-
+                    
                 "origenes": [
                     mecanismo.get("origen", "no_especificado")
                     for mecanismo in mecanismos

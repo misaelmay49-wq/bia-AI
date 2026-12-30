@@ -42,6 +42,17 @@ class GeneradorHipotesis:
                 "El contexto debe ser un diccionario"
             )
         hipotesis = []
+
+        exploracion = contexto.get("exploracion", {})
+
+        if not isinstance(exploracion, dict):
+            exploracion = {}
+
+        comparaciones = exploracion.get("comparaciones", [])
+        tendencias = exploracion.get("tendencias", [])
+        transiciones = exploracion.get("transiciones", [])
+        observaciones = exploracion.get("observaciones", [])
+        incertidumbres = exploracion.get("incertidumbres", [])
         sin_explicaciones = []
 
         for relacion in relaciones:

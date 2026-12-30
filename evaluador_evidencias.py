@@ -1578,7 +1578,14 @@ class EvaluadorEvidencias:
 
         for dimension in self.DIMENSIONES_CALIDAD:
 
-            original = calidad_original.get(
+            dimensiones_originales = calidad_original.get(
+                "dimensiones", {}   
+            )
+
+            if not isinstance(dimensiones_originales, dict):
+                dimensiones_originales = {}
+
+            original = dimensiones_originales.get(
                 dimension
             )
 

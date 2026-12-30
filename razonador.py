@@ -349,11 +349,35 @@ class RazonadorBIA:
             relacion = hipotesis.get("relacion", {})
             entidad_id = str(relacion.get("entidad_id", ""))
 
-            evidencias_hipotesis = [
-                evidencia
-                for evidencia in evidencias
-                if str(evidencia.get("entidad", {}).get("id", "")) == entidad_id
-            ]
+            variables_hipotesis = {
+                normalizar_variable(variable)
+                for variable in relacion.get("variables", [])
+            }
+
+            evidencias_hipotesis = []
+
+            for evidencia in evidencias:
+
+                entidad_evidencia = str(
+                    evidencia.get("entidad", {}).get("id", "")
+                )
+
+                variables_evidencia = {
+                    normalizar_variable(variable)
+                    for variable in evidencia.get("variables", [])
+                }
+
+                misma_entidad = (
+                    entidad_id == "negocio"
+                    or entidad_evidencia == entidad_id
+                )
+
+                mismas_variables = bool(
+                    variables_hipotesis.intersection(variables_evidencia)
+                )
+
+                if misma_entidad and mismas_variables:
+                    evidencias_hipotesis.append(evidencia)
 
             evaluacion = self.evaluador_evidencias.evaluar(
                 hipotesis,

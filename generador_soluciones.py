@@ -835,9 +835,9 @@ class GeneradorSoluciones:
                 "para comprobar su comportamiento."
             )
 
-       evidencias_necesarias = list(
-           dict.fromkeys(evidencias_necesarias)
-       )
+        evidencias_necesarias = list(
+            dict.fromkeys(evidencias_necesarias)
+        )
 
         return {
 

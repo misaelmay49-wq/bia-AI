@@ -847,7 +847,7 @@ class GeneradorSoluciones:
 
             "hipotesis_id": hipotesis.get("id"),
 
-            "evidencias_necesarias": evidencias_necesarias,: copy.deepcopy(
+            "evidencias_necesarias": copy.deepcopy(
                 analisis.get("evaluacion_evidencias", {})
             ),
 
@@ -908,11 +908,7 @@ class GeneradorSoluciones:
 
             "preguntas_pendientes": list(dict.fromkeys(preguntas)),
 
-            "evidencias_necesarias": [
-                f"Obtener datos históricos comparables de '{variable}' "
-                "para comprobar su comportamiento."
-                for variable in sorted(variables)
-            ],
+            "evidencias_necesarias": evidencias_necesarias,                
 
             "estado": "pendiente_de_investigacion",
 

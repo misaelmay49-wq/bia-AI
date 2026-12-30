@@ -382,7 +382,7 @@ class GeneradorSoluciones:
 
             mecanismo["origen"] = mecanismo.get(
                 "origen",
-                "maestro"
+                "no_especificado"
             )
 
             mecanismo["justificacion"] = (

@@ -929,10 +929,19 @@ class GeneradorSoluciones:
                 examen["variables_objetivo"]
             )
 
-            if (
-                variables
-                and variables.issubset(objetivos)
-            ):
+            equivalencias = {
+                "ventas_dia": "ventas",
+                "ventas_semana": "ventas",
+                "ventas_mes": "ventas"
+            }
+
+            objetivos_ampliados = objetivos | {
+                variable
+                for variable in variables
+                if equivalencias.get(variable) in objetivos
+            }
+
+            if variables and variables.issubset(objetivos_ampliados):
                 candidatos.append(mecanismo)
 
         alternativas = []

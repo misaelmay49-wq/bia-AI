@@ -1583,50 +1583,36 @@ class EvaluadorEvidencias:
         if not isinstance(dimensiones_originales, dict):
             dimensiones_originales = {}
 
-        calculadas = {
-            "integridad": self._evaluar_integridad(evidencia),
-            "consistencia": None,
-            "precision": None,
-            "trazabilidad": None,
-            "relevancia": None
-        }
+        calculadas = {}
+
+        calculadas["integridad"] = (
+            self._evaluar_integridad(evidencia)
+        )
 
         datos = evidencia.get("datos", {})
-        identificadas = evidencia.get(
-            "variables_identificadas", []
-        )
-        con_valor = evidencia.get(
-            "variables_con_valor", []
-        )
 
         if isinstance(datos, dict) and datos:
-            valores_datos = list(datos.values())
-
-            calculadas["consistencia"] = (
-                1.0 if len(valores_datos) == len(set(
-                    str(v) for v in valores_datos
-                )) else 0.5
-            )
+            validos = [
+                valor for valor in datos.values()
+                if self._valor_disponible(valor)
+            ]
 
             calculadas["precision"] = (
-                len(con_valor) / len(identificadas)
-                if isinstance(identificadas, list)
-                and isinstance(con_valor, list)
-                and identificadas
-                else None
+                len(validos) / len(datos)
             )
 
         fuente = self._identidad_fuente(evidencia)
-        identificador = evidencia.get("id")
 
         calculadas["trazabilidad"] = (
-            1.0 if fuente is not None and identificador is not None
-            else None
+            1.0 if fuente is not None else None
         )
 
         if isinstance(hipotesis, dict):
             relacion = hipotesis.get("relacion", {})
             variables_h = relacion.get("variables", [])
+            variables_e = evidencia.get(
+                "variables_identificadas", []
+            )
 
             normalizar = self._normalizar_nombre_variable
 
@@ -1635,29 +1621,29 @@ class EvaluadorEvidencias:
             } if isinstance(variables_h, list) else set()
 
             vars_e = {
-                normalizar(v) for v in identificadas
-            } if isinstance(identificadas, list) else set()
+                normalizar(v) for v in variables_e
+            } if isinstance(variables_e, list) else set()
 
             vars_h.discard(None)
             vars_e.discard(None)
 
-            if vars_h:
-                calculadas["relevancia"] = (
-                    len(vars_h & vars_e) / len(vars_h)
-                )
+            calculadas["relevancia"] = (
+                len(vars_h & vars_e) / len(vars_h)
+                if vars_h else None
+            )
 
         for dimension in self.DIMENSIONES_CALIDAD:
+
             original = calculadas.get(dimension)
 
             if original is None:
-                original = dimensiones_originales.get(dimension)
+                original = dimensiones_originales.get(
+                    dimension
+                )
 
             if original is None:
                 dimensiones[dimension] = None
                 faltantes.append(dimension)
-                observaciones.append(
-                    f"No hay información para evaluar {dimension}."
-                )
                 continue
 
             valor = self._numero(original)
@@ -1669,6 +1655,7 @@ class EvaluadorEvidencias:
 
             dimensiones[dimension] = valor
             valores.append(valor)
+        
 
         cobertura = (
             len(valores) / len(self.DIMENSIONES_CALIDAD)

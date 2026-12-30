@@ -755,10 +755,10 @@ class GeneradorSoluciones:
             "conflictivo",
             "sin_respaldo_identificado"
         ):
-        observaciones.append(            
-            "La hipótesis tiene respaldo insuficiente "
-            "o presenta conflictos. La solución requiere "
-            "investigación adicional antes de considerarse viable."
+            observaciones.append(            
+                "La hipótesis tiene respaldo insuficiente "
+                "o presenta conflictos. La solución requiere "
+                "investigación adicional antes de considerarse viable."
         )
 
         for mecanismo in examinados:

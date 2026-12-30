@@ -211,6 +211,11 @@ class GeneradorSoluciones:
 
         variables = self._obtener_variables(hipotesis)
 
+        evaluacion = hipotesis.get("evaluacion", {})
+
+        if not isinstance(evaluacion, dict):
+            evaluacion = {}
+
         relaciones_relevantes = []
 
         for relacion in relaciones:

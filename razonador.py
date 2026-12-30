@@ -346,9 +346,18 @@ class RazonadorBIA:
 
         for hipotesis in contexto["hipotesis"]:
 
+            relacion = hipotesis.get("relacion", {})
+            entidad_id = str(relacion.get("entidad_id", ""))
+
+            evidencias_hipotesis = [
+                evidencia
+                for evidencia in evidencias
+                if str(evidencia.get("entidad", {}).get("id", "")) == entidad_id
+            ]
+
             evaluacion = self.evaluador_evidencias.evaluar(
                 hipotesis,
-                evidencias
+                evidencias_hipotesis
             )
 
             if not isinstance(evaluacion, dict):

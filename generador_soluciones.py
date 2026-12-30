@@ -935,7 +935,14 @@ class GeneradorSoluciones:
                 contexto["restricciones"]
             )
 
-            if examen["variables_conectadas"]:
+            objetivos = set(
+                examen["variables_objetivo"]
+            )
+
+            if (
+                variables
+                and variables.issubset(objetivos)
+            ):
                 candidatos.append(mecanismo)
 
         alternativas = []

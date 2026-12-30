@@ -128,16 +128,6 @@ class GeneradorHipotesis:
                                 copy.deepcopy(elemento)
                             )
 
-                        if not any(
-                            (
-                                str(x.get("variable", "")).strip().lower().split(".")[-1].split("[")[0],
-                                str(x.get("entidad_id", ""))
-                            ) == clave
-                            for x in evidencias_relacionadas
-                        ):
-                            evidencias_relacionadas.append(
-                                copy.deepcopy(elemento)
-                            )
 
             if isinstance(variables, list) and len(variables) >= 2:
                 for variable in variables:

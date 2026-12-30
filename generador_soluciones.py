@@ -147,16 +147,6 @@ class GeneradorSoluciones:
                 )
             )
 
-        mecanismo = hipotesis.get("mecanismo", {})
-
-        if isinstance(mecanismo, dict):
-
-            variables.update(
-                self._normalizar_textos(
-                    mecanismo.get("variables_objetivo", [])
-                )
-            )
-
         return variables
 
     def _obtener_metadatos_variable(

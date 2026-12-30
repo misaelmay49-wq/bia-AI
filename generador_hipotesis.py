@@ -114,12 +114,10 @@ class GeneradorHipotesis:
                     if not isinstance(elemento, dict):
                         continue
 
-                    texto = str(elemento).lower()
+                    nombre_variable = str(elemento.get("variable", "")).strip().lower().split(".")[-1].split("[")[0]
 
-                    if any(
-                        variable in texto
-                        for variable in variables_normalizadas
-                    ):
+                    if nombre_variable in variables_normalizadas:
+                    
                         evidencias_relacionadas.append(
                             copy.deepcopy(elemento)
                         )

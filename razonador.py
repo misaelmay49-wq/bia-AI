@@ -272,11 +272,18 @@ class RazonadorBIA:
                     or mecanismo.get("texto")
                 )
 
+                objetivos_normalizados = {
+                    normalizar_variable(objetivo)
+                    for objetivo in objetivos
+                    if isinstance(objetivo, str) and objetivo.strip()
+                }
+
                 if (
-                    variables_relacion.issubset(objetivos)
+                    variables_relacion.issubset(objetivos_normalizados)
                     and isinstance(descripcion, str)
                     and descripcion.strip()
                 ):
+
                     candidato = copy.deepcopy(mecanismo)
                     candidato["descripcion"] = descripcion
                     candidato["relacion_id"] = relacion_id

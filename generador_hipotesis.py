@@ -275,7 +275,18 @@ class GeneradorHipotesis:
                     "certeza": "indeterminada",
                     "evidencias_favorables": [],
                     "evidencias_contrarias": [],
-                    "preguntas_pendientes": [],
+                    "preguntas_pendientes": [
+                        f"¿Cómo se relaciona {variable} "
+                        "con los cambios observados?"
+                        for variable in variables
+                        if isinstance(variable, str)
+                    ],
+
+                    "evidencias_relacionadas": self._copiar_seguro(
+                        evidencias_relacionadas,
+                        "evidencias_relacionadas"
+                    ),
+
                     "predicciones": [],
                     "predicciones_pendientes": True
                 })

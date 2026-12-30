@@ -964,6 +964,23 @@ class GeneradorSoluciones:
                 if self._buscar_contradicciones(combinacion):
                     continue
 
+                cobertura = set()
+
+                for mecanismo in combinacion:
+                    objetivos = set(
+                        self._normalizar_textos(
+                            mecanismo.get("variables_objetivo", [])
+                        )
+                    )
+                    cobertura.update(objetivos)
+                    cobertura.update(
+                        variable for variable in variables
+                        if equivalencias.get(variable) in objetivos
+                    ) 
+
+                if variables and not variables.issubset(cobertura):
+                    continue
+
                 alternativas.append(
                     self._crear_alternativa(
                         problema,

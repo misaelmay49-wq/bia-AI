@@ -382,7 +382,7 @@ class RazonadorBIA:
                 "pendiente_de_evidencias"
                 if nivel_respaldo == "insuficiente"
                 else "evaluada"
-            )        
+           )        
 
         contexto["evaluaciones"] = evaluaciones
 

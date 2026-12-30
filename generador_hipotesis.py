@@ -92,6 +92,38 @@ class GeneradorHipotesis:
             preguntas = []
             predicciones = []
 
+            variables_normalizadas = {
+                str(v).strip().lower().split(".")[-1].split("[")[0]
+                for v in variables
+                if isinstance(v, str)
+            }
+
+            evidencias_relacionadas = []
+
+            for grupo in (
+                comparaciones,
+                tendencias,
+                transiciones,
+                observaciones,
+                incertidumbres
+            ):
+                if not isinstance(grupo, list):
+                    continue
+
+                for elemento in grupo:
+                    if not isinstance(elemento, dict):
+                        continue
+
+                    texto = str(elemento).lower()
+
+                    if any(
+                        variable in texto
+                        for variable in variables_normalizadas
+                    ):
+                        evidencias_relacionadas.append(
+                            copy.deepcopy(elemento)
+                        )
+
             if isinstance(variables, list) and len(variables) >= 2:
                 for variable in variables:
                     preguntas.append(

@@ -364,6 +364,20 @@ class GeneradorSoluciones:
             if not self._texto_valido(operacion):
                 continue
 
+            descripcion = mecanismo.get("descripcion")
+
+            if not self._texto_valido(descripcion):
+                continue
+
+            mecanismo["origen"] = mecanismo.get(
+                "origen",
+                "maestro"
+            )
+
+            mecanismo["justificacion"] = (
+                descripcion.strip()
+            )
+
             mecanismo_id = mecanismo_id.strip()
 
             if mecanismo_id in identificadores:

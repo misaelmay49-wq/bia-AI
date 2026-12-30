@@ -385,7 +385,7 @@ class GeneradorSoluciones:
         self,
         variable,
         metadatos,
-        relaciones
+        relaciones_validas
     ):
 
         permitidas = []

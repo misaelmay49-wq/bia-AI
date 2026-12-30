@@ -338,7 +338,6 @@ class RazonadorBIA:
 
         contexto["hipotesis"] = generacion.get("hipotesis", [])
 
-        contexto["evidencias"] = evidencias
         contexto["relaciones_sin_explicaciones"] = (
             generacion.get("relaciones_sin_explicaciones", [])
         )

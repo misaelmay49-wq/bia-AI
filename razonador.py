@@ -288,6 +288,39 @@ class RazonadorBIA:
 
         contexto["relaciones"] = relaciones_hipotesis
         contexto["exploracion"] = exploracion
+
+        historial = self._validar_fuente(historial, "historial")
+       
+        evidencias = []
+
+        for evento in historial:
+            
+            if not isinstance(evento, dict):
+                continue
+
+            datos_evento = evento.get("datos", {})
+
+            if not isinstance(datos_evento, dict):
+                continue
+
+            evidencias.append({
+                "id": str(evento.get("id", "")),
+                "fuente": evento.get("fuente"),
+                "entidad": {
+                    "tipo": evento.get("entidad_tipo"),
+                    "id": evento.get("entidad_id")
+                },
+                "datos": copy.deepcopy(datos_evento),
+                "variables": list(datos_evento.keys()),
+                "fecha": (
+                    evento.get("fecha_evento")
+                    or evento.get("fecha_registro")
+                ),
+                "contexto": {
+                    "tipo_evento": evento.get("tipo"),
+                    "fuente_evento_id": evento.get("fuente_evento_id")
+                }
+            })
         
 
         generacion = self.generador_hipotesis.generar(

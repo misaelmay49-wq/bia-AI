@@ -35,7 +35,7 @@ class ConectorMaestro:
         )
 
         try:
-            with urlopen(solicitud, timeout=15) as respuesta:
+            with urlopen(solicitud, timeout=45) as respuesta:
                 datos = json.loads(
                     respuesta.read().decode("utf-8")
                 )

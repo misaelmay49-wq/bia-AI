@@ -514,12 +514,17 @@ class GeneradorSoluciones:
                     "variables_objetivo": [variable],
 
                     "justificacion": (
-                        f"Se deriva esta intervención porque "
-                        f"la variable '{variable}' participa "
-                        f"en las relaciones investigadas. "
-                        f"La operación propuesta busca modificar "
-                        f"su comportamiento."
-                    ),
+                        f"La intervención consiste en {operacion} "
+                        f"la variable '{variable}'. "
+                        + (
+                            "Se apoya en los metadatos disponibles: "
+                            + "; ".join(descripciones)
+                            if descripciones
+                            else
+                            "Es una intervención candidata que "
+                            "requiere validación con evidencia."
+                        )
+                    ),                    
 
                     "fundamento_variable": descripciones,
 

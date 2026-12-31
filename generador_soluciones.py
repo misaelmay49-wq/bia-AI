@@ -982,10 +982,7 @@ class GeneradorSoluciones:
                         coberturas[mecanismo["id"]]
                     )
 
-                if (
-                    variables
-                    and not variables.issubset(cobertura_total)
-                ):
+                if not variables.intersection(cobertura_total):
                     continue
 
                 alternativas.append(

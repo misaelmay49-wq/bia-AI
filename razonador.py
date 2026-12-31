@@ -495,8 +495,10 @@ class RazonadorBIA:
                     "investigacion": contexto
                 },
                 hipotesis=hipotesis_evaluadas,
-                mecanismos_transformacion=conocimientos.get(
-                    "mecanismos_transformacion", []
+                mecanismos_transformacion=(
+                    conocimientos.get("mecanismos_transformacion", [])
+                    + conocimientos.get("mecanismos", [])
+                    + conocimientos.get("mecanismos_intervencion", [])
                 ),
                 datos_negocio=datos_negocio,
                 conocimientos_maestro=conocimientos,

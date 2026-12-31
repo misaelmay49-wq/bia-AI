@@ -718,7 +718,8 @@ class GeneradorSoluciones:
         hipotesis,
         mecanismos,
         analisis,
-        contexto
+        contexto,
+        examenes 
     ):
 
         variables = set(
@@ -990,7 +991,8 @@ class GeneradorSoluciones:
                         hipotesis,
                         list(combinacion),
                         analisis,
-                        contexto
+                        contexto,
+                        examenes 
                     )
                 )
 

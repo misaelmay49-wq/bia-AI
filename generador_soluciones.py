@@ -1101,12 +1101,8 @@ class GeneradorSoluciones:
             todos_los_derivados.extend(derivados)
 
             mecanismos_completos = (
-                mecanismos_fuentes + derivados
-            )
-
-            mecanismos_completos = (
                 self._validar_mecanismos(
-                    mecanismos_completos
+                    mecanismos_fuentes + derivados
                 )
             )
 

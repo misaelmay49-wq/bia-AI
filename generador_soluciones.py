@@ -847,7 +847,7 @@ class GeneradorSoluciones:
                 "no_determinado"
             ),
 
-            "causa_investigada": copy.deepcopy(analisis),
+            "causa_investigada": analisis,
 
             "mecanismos": copy.deepcopy(mecanismos),
 

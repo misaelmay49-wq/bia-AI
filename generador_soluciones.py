@@ -48,7 +48,7 @@ class GeneradorSoluciones:
     def __init__(
         self,
         max_mecanismos_por_solucion=3,
-        max_alternativas=100,
+        max_alternativas=20,
         max_mecanismos_derivados=10
     ):
 

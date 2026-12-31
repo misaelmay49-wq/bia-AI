@@ -726,11 +726,7 @@ class GeneradorSoluciones:
         )
 
         examinados = [
-            self._examinar_mecanismo(
-                mecanismo,
-                variables,
-                contexto["restricciones"]
-            )
+            examenes[mecanismo["id"]]
             for mecanismo in mecanismos
         ]
 

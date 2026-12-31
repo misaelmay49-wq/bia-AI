@@ -1392,8 +1392,12 @@ class EvaluadorEvidencias:
         if not isinstance(resultado.get("calidad"), dict):
             resultado["calidad"] = {}
 
-        if not isinstance(resultado.get("contexto"), dict):
-            resultado["contexto"] = {}
+        if not isinstance(resultado.get("contexto"), dict) or not resultado["contexto"]:
+            resultado["contexto"] = {
+                "usuario_id": resultado.get("usuario_id"),
+                "entidad_tipo": resultado.get("entidad_tipo"),
+                "entidad_id": resultado.get("entidad_id")
+            }
 
         if not isinstance(resultado.get("unidades"), dict):
             resultado["unidades"] = {}

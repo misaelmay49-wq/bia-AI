@@ -954,6 +954,7 @@ class GeneradorSoluciones:
                 coberturas[mecanismo["id"]] = cobertura
 
         alternativas = []
+        combinaciones_vistas = set()
 
         candidatos = candidatos[:10]
 
@@ -984,6 +985,11 @@ class GeneradorSoluciones:
 
                 if not variables.intersection(cobertura_total):
                     continue
+
+                clave = tuple(sorted(m["id"] for m in combinacion))
+                if clave in combinaciones_vistas:
+                    continue
+                combinaciones_vistas.add(clave)
 
                 alternativas.append(
                     self._crear_alternativa(

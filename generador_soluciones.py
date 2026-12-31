@@ -862,7 +862,7 @@ class GeneradorSoluciones:
                 "cadena_de_razonamiento": [
                     {
                         "etapa": "analisis_de_causa",
-                        "contenido": copy.deepcopy(analisis)
+                        "contenido": analisis
                     },
                     {
                         "etapa": "examen_de_intervenciones",
@@ -885,7 +885,7 @@ class GeneradorSoluciones:
 
             },
 
-            "contexto": copy.deepcopy(contexto),
+            "contexto": contexto,
 
             "consecuencias_previstas": [
                 efecto

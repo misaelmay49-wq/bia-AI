@@ -1694,6 +1694,8 @@ class EvaluadorEvidencias:
 
         fecha = self._fecha(
             evidencia.get("fecha")
+            or evidencia.get("fecha_evento")
+            or evidencia.get("fecha_registro")
         )
 
         fecha_valida = fecha is not None

@@ -41,6 +41,12 @@ class GeneradorHipotesis:
             raise ValueError(
                 "El contexto debe ser un diccionario"
             )
+
+        contexto_hipotesis = self._copiar_seguro(
+            {k: v for k, v in contexto.items() if k != "hipotesis"},
+            "contexto"
+        )
+        
         hipotesis = []
 
         exploracion = contexto.get("exploracion", {})

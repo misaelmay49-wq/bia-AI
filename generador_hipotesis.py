@@ -225,10 +225,7 @@ class GeneradorHipotesis:
                         "mecanismo"
                     ),
 
-                    "contexto": self._copiar_seguro(
-                        contexto,
-                        "contexto"
-                    ),                       
+                    "contexto": contexto,                       
 
                     "estado": "pendiente_de_investigacion",
 
@@ -312,10 +309,9 @@ class GeneradorHipotesis:
                     "explicacion_posible": explicacion,
                         
                     "mecanismo": None,
-                    "contexto": self._copiar_seguro(
-                        contexto,
-                        "contexto"
-                    ),
+                    
+                    "contexto": contexto,
+                    
                     "estado": "pendiente_de_investigacion",
                     "certeza": "indeterminada",
                     "evidencias_favorables": [],

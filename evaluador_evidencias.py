@@ -1447,6 +1447,9 @@ class EvaluadorEvidencias:
             ):
                 variables_con_valor.add(nombre)
 
+        if "cantidad" in datos and self._valor_disponible(datos["cantidad"]):
+            variables_con_valor.add("inventario")
+ 
         resultado["variables_con_valor"] = sorted(
             variables_con_valor
         )

@@ -920,7 +920,14 @@ class GeneradorSoluciones:
             analisis["variables_involucradas"]
         )
 
+        equivalencias = {
+            "ventas_dia": "ventas",
+            "ventas_semana": "ventas",
+            "ventas_mes": "ventas"
+        }
+
         candidatos = []
+        coberturas = {}
 
         for mecanismo in mecanismos:
 
@@ -934,20 +941,17 @@ class GeneradorSoluciones:
                 examen["variables_objetivo"]
             )
 
-            equivalencias = {
-                "ventas_dia": "ventas",
-                "ventas_semana": "ventas",
-                "ventas_mes": "ventas"
-            }
-
-            objetivos_ampliados = objetivos | {
+            cobertura = objetivos | {
                 variable
                 for variable in variables
                 if equivalencias.get(variable) in objetivos
             }
 
-            if variables.intersection(objetivos_ampliados):
+            if variables.intersection(cobertura):
+
                 candidatos.append(mecanismo)
+
+                coberturas[mecanismo["id"]] = cobertura
 
         alternativas = []
 
@@ -969,21 +973,17 @@ class GeneradorSoluciones:
                 if self._buscar_contradicciones(combinacion):
                     continue
 
-                cobertura = set()
+                cobertura_total = set()
 
                 for mecanismo in combinacion:
-                    objetivos = set(
-                        self._normalizar_textos(
-                            mecanismo.get("variables_objetivo", [])
-                        )
+                    cobertura_total.update(
+                        coberturas[mecanismo["id"]]
                     )
-                    cobertura.update(objetivos)
-                    cobertura.update(
-                        variable for variable in variables
-                        if equivalencias.get(variable) in objetivos
-                    ) 
 
-                if variables and not variables.issubset(cobertura):
+                if (
+                    variables
+                    and not variables.issubset(cobertura_total)
+                ):
                     continue
 
                 alternativas.append(
@@ -996,7 +996,8 @@ class GeneradorSoluciones:
                     )
                 )
 
-        return alternativas
+        return alternativas        
+                        
 
     def generar(
         self,

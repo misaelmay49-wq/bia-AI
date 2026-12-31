@@ -1444,9 +1444,14 @@ class EvaluadorEvidencias:
             variables_con_valor
         )
 
-        fecha = self._fecha(
+        fecha_original = (
             resultado.get("fecha")
+            or resultado.get("fecha_evento")
+            or resultado.get("fecha_registro")
         )
+
+        fecha = self._fecha(fecha_original)
+        resultado["fecha"] = fecha_original
 
         resultado["calidad"]["fecha_valida"] = (
             fecha is not None

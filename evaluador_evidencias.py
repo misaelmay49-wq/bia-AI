@@ -1617,7 +1617,8 @@ class EvaluadorEvidencias:
             normalizar = self._normalizar_nombre_variable
 
             vars_h = {
-                normalizar(v) for v in variables_h
+                normalizar(str(v).rsplit(".", 1)[-1])
+                for v in variables_h
             } if isinstance(variables_h, list) else set()
 
             vars_e = {

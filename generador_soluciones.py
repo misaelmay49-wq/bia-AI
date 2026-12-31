@@ -909,7 +909,8 @@ class GeneradorSoluciones:
         hipotesis,
         mecanismos,
         analisis,
-        contexto
+        contexto,
+        examenes 
     ):
 
         variables = set(

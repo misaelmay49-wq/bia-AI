@@ -49,7 +49,7 @@ class GeneradorSoluciones:
         self,
         max_mecanismos_por_solucion=3,
         max_alternativas=100,
-        max_mecanismos_derivados=100
+        max_mecanismos_derivados=10
     ):
 
         limites = [

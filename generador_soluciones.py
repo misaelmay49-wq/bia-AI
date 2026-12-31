@@ -955,6 +955,8 @@ class GeneradorSoluciones:
 
         alternativas = []
 
+        candidatos = candidatos[:10]
+
         limite = min(
             self.max_mecanismos,
             len(candidatos)

@@ -862,7 +862,7 @@ class GeneradorSoluciones:
                 "cadena_de_razonamiento": [
                     {
                         "etapa": "analisis_de_causa",
-                        "contenido": analisis
+                        "contenido": copy.deepcopy(analisis)
                     },
                     {
                         "etapa": "examen_de_intervenciones",
@@ -885,7 +885,7 @@ class GeneradorSoluciones:
 
             },
 
-            "contexto": contexto,
+            "contexto": copy.deepcopy(contexto),
 
             "consecuencias_previstas": [
                 efecto
@@ -928,6 +928,7 @@ class GeneradorSoluciones:
 
         candidatos = []
         coberturas = {}
+        examenes = {} 
 
         for mecanismo in mecanismos:
 

@@ -1418,6 +1418,9 @@ class EvaluadorEvidencias:
             if nombre is not None:
                 identificadas.add(nombre)
 
+        if "cantidad" in datos:
+            identificadas.add("inventario")
+
         for variable in datos:
             nombre = self._normalizar_nombre_variable(
                 variable

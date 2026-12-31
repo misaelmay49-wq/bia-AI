@@ -938,6 +938,8 @@ class GeneradorSoluciones:
                 contexto["restricciones"]
             )
 
+            examenes[mecanismo["id"]] = examen
+
             objetivos = set(
                 examen["variables_objetivo"]
             )

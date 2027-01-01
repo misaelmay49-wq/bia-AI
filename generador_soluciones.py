@@ -348,6 +348,8 @@ class GeneradorSoluciones:
               )
         }
 
+        historial = self._analizar_historial(datos_negocio)
+
         preguntas = []
 
         if not variables:
@@ -411,6 +413,8 @@ class GeneradorSoluciones:
 
             "contexto_datos": contexto_datos,
 
+            "historial": historial,
+            
             "preguntas_pendientes": preguntas
 
         }

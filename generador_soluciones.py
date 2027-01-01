@@ -1145,7 +1145,35 @@ class GeneradorSoluciones:
 
             "preguntas_pendientes": list(dict.fromkeys(preguntas)),
 
-            "evidencias_necesarias": evidencias_necesarias,                
+            "evidencias_necesarias": evidencias_necesarias,  
+
+            "tipo": "exploratoria",
+
+            "descripcion": (
+                analisis.get("causa_propuesta")
+                or "Alternativa exploratoria pendiente de validación."
+            ),
+
+            "acciones": [
+                {
+                    "operacion": mecanismo.get("operacion"),
+                    "variable": variable,
+                    "justificacion": mecanismo.get("justificacion"),
+                    "condiciones_previas": mecanismo.get("condiciones", [])
+                }
+                for mecanismo in mecanismos
+                for variable in mecanismo.get("variables_objetivo", [])
+            ],
+
+            "fundamento": [
+                mecanismo["justificacion"].strip()
+                for mecanismo in mecanismos
+                if self._texto_valido(
+                    mecanismo.get("justificacion")
+                )
+            ],
+
+            "validaciones": copy.deepcopy(evidencias_necesarias),
 
             "estado": "pendiente_de_investigacion",
 

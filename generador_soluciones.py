@@ -47,7 +47,7 @@ class GeneradorSoluciones:
 
     def __init__(
         self,
-        max_mecanismos_por_solucion=3,
+        max_mecanismos_por_solucion=3,        
         max_alternativas=20,
         max_mecanismos_derivados=10,
         max_soluciones_totales=100
@@ -71,6 +71,8 @@ class GeneradorSoluciones:
                 )
 
         self.max_soluciones_totales = max_soluciones_totales
+
+        self.hipotesis_pendientes = []
 
         ]
 

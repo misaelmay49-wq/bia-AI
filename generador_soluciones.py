@@ -56,16 +56,22 @@ class GeneradorSoluciones:
         limites = [
             max_mecanismos_por_solucion,
             max_alternativas,
-            max_mecanismos_derivados
+            max_mecanismos_derivados,
+            max_soluciones_totales
+        ]
 
+        for limite in limites:
             if (
-                not isinstance(max_soluciones_totales, int)
-                or isinstance(max_soluciones_totales, bool)               
-                or max_soluciones_totales < 1
+                not isinstance(limite, int)
+                or isinstance(limite, bool)
+                or limite < 1
             ):
-                raise ValueError("El límite total debe ser un entero positivo.")
-    
-            self.max_soluciones_totales = max_soluciones_totales
+                raise ValueError(
+                    "Los límites deben ser enteros positivos."
+                )
+
+        self.max_soluciones_totales = max_soluciones_totales
+
         ]
 
         for limite in limites:

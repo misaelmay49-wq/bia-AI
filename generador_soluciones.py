@@ -199,6 +199,19 @@ class GeneradorSoluciones:
                     ):
                         metadatos.append(copy.deepcopy(dato))
 
+        if isinstance(datos_negocio, dict) and variable.startswith("integridad."):
+            campo = variable.split(".", 1)[1]
+            registro = datos_negocio.get("integridad", {})
+            if isinstance(registro, dict) and campo in registro:
+                metadatos.append({
+                    "nombre": variable,
+                    "valor": copy.deepcopy(registro[campo]),
+                    "entidad": "integridad",
+                    "indice": None,
+                    "campo": campo,
+                    "fuente": "datos_negocio"
+               })
+
         # Recuperar el valor directamente de los datos del negocio.
         if isinstance(datos_negocio, dict) and "[" in variable:
 

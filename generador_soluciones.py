@@ -158,32 +158,30 @@ class GeneradorSoluciones:
 
         return variables
 
+    
     def _obtener_metadatos_variable(
         self,
         variable,
-        relaciones
+        relaciones,
+        datos_negocio=None
     ):
 
         metadatos = []
 
+        # Recuperar información existente en las relaciones.
         for relacion in relaciones:
 
             if not isinstance(relacion, dict):
                 continue
 
-            informacion = relacion.get(
-                "variables_info",
-                {}
-            )
+            informacion = relacion.get("variables_info", {})
 
             if isinstance(informacion, dict):
 
                 dato = informacion.get(variable)
 
                 if isinstance(dato, dict):
-                    metadatos.append(
-                        copy.deepcopy(dato)
-                    )
+                    metadatos.append(copy.deepcopy(dato))
 
             elif isinstance(informacion, list):
 
@@ -193,11 +191,40 @@ class GeneradorSoluciones:
                         isinstance(dato, dict)
                         and dato.get("nombre") == variable
                     ):
-                        metadatos.append(
-                            copy.deepcopy(dato)
-                        )
+                        metadatos.append(copy.deepcopy(dato))
+
+        # Recuperar el valor directamente de los datos del negocio.
+        if isinstance(datos_negocio, dict) and "[" in variable:
+
+            coleccion, _, resto = variable.partition("[")
+            indice_texto, separador, campo = resto.partition("].")
+
+            if separador and indice_texto.isdigit():
+
+                registros = datos_negocio.get(coleccion, [])
+                indice = int(indice_texto)
+
+                if (
+                    isinstance(registros, list)
+                    and indice < len(registros)
+                    and isinstance(registros[indice], dict)
+                ):
+
+                    registro = registros[indice]
+
+                    if campo in registro:
+
+                        metadatos.append({
+                            "nombre": variable,
+                            "valor": copy.deepcopy(registro[campo]),
+                            "entidad": coleccion,
+                            "indice": indice,
+                            "campo": campo,
+                            "fuente": "datos_negocio"
+                        })
 
         return metadatos
+        
 
     def _analizar_causa(
         self,
@@ -242,6 +269,7 @@ class GeneradorSoluciones:
                 self._obtener_metadatos_variable(
                     variable,
                     relaciones_relevantes
+                    datos_negocio 
                 )
             )
 

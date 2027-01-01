@@ -1084,6 +1084,26 @@ class GeneradorSoluciones:
         }
 
         soluciones = []
+
+        for hipotesis_id in list(self.alternativas_pendientes):
+
+            restantes = self.alternativas_pendientes.pop(
+                hipotesis_id
+            )
+
+            espacio = (
+                self.max_soluciones_totales - len(soluciones)
+            )
+
+            soluciones.extend(restantes[:espacio])
+
+            if len(restantes) > espacio:
+                self.alternativas_pendientes[hipotesis_id] = (
+                    restantes[espacio:]
+                )
+
+            if len(soluciones) >= self.max_soluciones_totales:
+                break
         analisis_hipotesis = []
         hipotesis_sin_mecanismos = []
         todos_los_derivados = []

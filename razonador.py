@@ -282,7 +282,7 @@ class RazonadorBIA:
                 )
 
                 if (
-                    len(variables_relacion) == 2 and variables_relacion.issubset(objetivos_normalizados)
+                    variables_relacion.intersection(objetivos_normalizados)
                     and isinstance(descripcion, str)
                     and descripcion.strip()
                 ):

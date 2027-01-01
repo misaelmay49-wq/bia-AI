@@ -1116,13 +1116,7 @@ class GeneradorSoluciones:
                 self.hipotesis_pendientes.extend(
                     pendientes[indice:]
                 )
-                break
-
-            if len(soluciones) >= self.max_soluciones_totales:
-                self.hipotesis_pendientes.extend(
-                    pendientes[indice:]
-                )
-                break
+                break            
 
             if not isinstance(hipotesis_actual, dict):
                 continue

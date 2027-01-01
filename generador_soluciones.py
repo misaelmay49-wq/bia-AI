@@ -1096,7 +1096,16 @@ class GeneradorSoluciones:
             mecanismos_fuentes
         )
 
-        for hipotesis_actual in hipotesis:
+        pendientes = self.hipotesis_pendientes + hipotesis
+        self.hipotesis_pendientes = []
+
+        for indice, hipotesis_actual in enumerate(pendientes):
+
+            if len(soluciones) >= self.max_soluciones_totales:
+                self.hipotesis_pendientes.extend(
+                    pendientes[indice:]
+                )
+                break
 
             if not isinstance(hipotesis_actual, dict):
                 continue

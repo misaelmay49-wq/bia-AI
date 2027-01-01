@@ -906,7 +906,7 @@ class GeneradorSoluciones:
                         "operacion": mecanismo.get("operacion"),
                         "variable": variable,
                         "justificacion": mecanismo.get("justificacion"),
-                        "pasos": mecanismo.get("condiciones", [])
+                        "condiciones_previas": mecanismo.get("condiciones", [])
                     }
                     for mecanismo in mecanismos
                     for variable in mecanismo.get("variables_objetivo", [])
@@ -923,6 +923,9 @@ class GeneradorSoluciones:
                     }
                     for r in analisis.get("relaciones_relevantes", [])
                 ],
+                "validacion_necesaria": evidencias_necesarias,
+                "requiere_aprobacion": True
+            },
 
             "riesgos": observaciones,
 

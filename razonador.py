@@ -198,6 +198,19 @@ class RazonadorBIA:
 
         conocimientos = contexto["conocimientos_maestro"]["contenido"]
 
+        if isinstance(conocimientos, list):
+            conocimientos = {
+                "registros": conocimientos,
+                "mecanismos_transformacion": [
+                    x for x in conocimientos
+                    if isinstance(x, dict) and (
+                        "mecanismo" in str(x.get("tipo", "")).lower()
+                        or "transformacion" in str(x.get("tipo", "")).lower()
+                        or "intervencion" in str(x.get("tipo", "")).lower()
+                    )
+                ]
+           }
+
         mecanismos_maestro = (
             conocimientos.get("mecanismos_transformacion", [])
             + conocimientos.get("mecanismos", [])

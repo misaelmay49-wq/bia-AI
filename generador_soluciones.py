@@ -304,16 +304,34 @@ class GeneradorSoluciones:
                     "ganancias": 0
                 }
 
+            if "por_mes" not in resumen["por_producto"][producto]:
+                resumen["por_producto"][producto]["por_mes"] = {}
+
+            if mes not in resumen["por_producto"][producto]["por_mes"]:
+                resumen["por_producto"][producto]["por_mes"][mes] = {
+                    "ventas": 0,
+                    "cantidad": 0,
+                    "ingresos": 0,
+                    "ganancias": 0
+                }
+
             resumen["por_producto"][producto]["ventas"] += 1
             resumen["por_producto"][producto]["cantidad"] += cantidad
             resumen["por_producto"][producto]["ingresos"] += ingresos
             resumen["por_producto"][producto]["ganancias"] += ganancia
 
+            mensual = resumen["por_producto"][producto]["por_mes"][mes]
+            mensual["ventas"] += 1
+            mensual["cantidad"] += cantidad
+            mensual["ingresos"] += ingresos
+            mensual["ganancias"] += ganancia
+
         meses = sorted(resumen["por_mes"])
 
         comparaciones = []
 
-        for anterior, actual in zip(meses, meses[1:]):
+        for anterior, actuaganancia
+        (meses, meses[1:]):
 
             datos_anterior = resumen["por_mes"][anterior]
             datos_actual = resumen["por_mes"][actual]

@@ -709,9 +709,7 @@ class GeneradorSoluciones:
             )
 
             if not operaciones:
-                operaciones = list(
-                    self.OPERACIONES_GENERALES.keys()
-                )
+                continue
 
             for operacion in operaciones:
 

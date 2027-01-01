@@ -74,6 +74,8 @@ class GeneradorSoluciones:
 
         self.hipotesis_pendientes = []
 
+        self.alternativas_pendientes = {}
+
         ]
 
         for limite in limites:

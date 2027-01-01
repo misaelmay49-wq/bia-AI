@@ -1166,7 +1166,18 @@ class GeneradorSoluciones:
 
                 continue
 
-            soluciones.extend(alternativas)
+            espacio_disponible = (
+                self.max_soluciones_totales - len(soluciones)
+            )
+
+            soluciones.extend(
+                alternativas[:espacio_disponible]
+            )
+
+            if len(alternativas) > espacio_disponible:
+                self.hipotesis_pendientes.append(
+                    hipotesis_actual
+                )
 
         self.ultima_generacion = copy.deepcopy(
             soluciones

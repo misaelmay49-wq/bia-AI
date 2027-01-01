@@ -213,7 +213,7 @@ class GeneradorSoluciones:
                 if (
                     isinstance(registros, list)
                     and indice < len(registros)
-                    and isinstance(registros[indice], dict)
+                    and hasattr(registros[indice], "get")
                 ):
 
                     registro = registros[indice]

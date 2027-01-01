@@ -334,6 +334,26 @@ class GeneradorSoluciones:
 
         resumen["comparaciones"] = comparaciones
 
+        comparaciones_producto = {}
+
+        for producto, meses_producto in resumen["por_producto"].items():
+            comparaciones_producto[producto] = []
+
+            for anterior, actual in zip(meses, meses[1:]):
+                datos_anterior = meses_producto.get(anterior, {})
+                datos_actual = meses_producto.get(actual, {})
+
+                comparaciones_producto[producto].append({
+                    "periodo_anterior": anterior,
+                    "periodo_actual": actual,
+                    "cambio_ventas": datos_actual.get("ventas", 0) - datos_anterior.get("ventas", 0),
+                    "cambio_cantidad": datos_actual.get("cantidad", 0) - datos_anterior.get("cantidad", 0),
+                    "cambio_ingresos": round(datos_actual.get("ingresos", 0) - datos_anterior.get("ingresos", 0), 2),
+                    "cambio_ganancias": round(datos_actual.get("ganancias", 0) - datos_anterior.get("ganancias", 0), 2)
+                })
+
+        resumen["comparaciones_por_producto"] = comparaciones_producto
+
         return resumen
         
 

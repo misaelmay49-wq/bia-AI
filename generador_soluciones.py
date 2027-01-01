@@ -1177,8 +1177,8 @@ class GeneradorSoluciones:
             )
 
             if len(alternativas) > espacio_disponible:
-                self.hipotesis_pendientes.append(
-                    hipotesis_actual
+                self.alternativas_pendientes[hipotesis_id] = (
+                    alternativas[espacio_disponible:]
                 )
 
         self.ultima_generacion = copy.deepcopy(

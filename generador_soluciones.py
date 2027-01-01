@@ -273,6 +273,15 @@ class GeneradorSoluciones:
                 )
             )
 
+        contexto_datos = {
+             "productos": len(datos_negocio.get("productos", [])),
+              "ventas": len(datos_negocio.get("ventas", [])),
+              "variables_con_datos": sum(
+                  bool(valor)
+                  for valor in metadatos_variables.values()
+              )
+        }
+
         preguntas = []
 
         if not variables:
@@ -333,6 +342,8 @@ class GeneradorSoluciones:
             "metadatos_variables": metadatos_variables,
 
             "relaciones_relevantes": relaciones_relevantes,
+
+            "contexto_datos": contexto_datos,
 
             "preguntas_pendientes": preguntas
 

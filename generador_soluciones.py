@@ -899,6 +899,32 @@ class GeneradorSoluciones:
                 for efecto in mecanismo["efectos_esperados"]
             ],
 
+            "propuesta": {
+                "tipo": "exploratoria",
+                "acciones": [
+                    {
+                        "operacion": mecanismo.get("operacion"),
+                        "variable": variable,
+                        "justificacion": mecanismo.get("justificacion"),
+                        "pasos": mecanismo.get("condiciones", [])
+                    }
+                    for mecanismo in mecanismos
+                    for variable in mecanismo.get("variables_objetivo", [])
+                ],
+                "datos_utilizados": {
+                    variable: [
+                        relacion.get("valor_1")
+                        if relacion.get("variable_1") == variable
+                        else relacion.get("valor_2")
+                        for relacion in analisis["relaciones_relevantes"]
+                        if variable in relacion.get("variables", [])
+                    ]
+                    for variable in sorted(variables)
+                },
+                "validacion_necesaria": evidencias_necesarias,
+                "requiere_aprobacion": True
+            },
+
             "riesgos": observaciones,
 
             "contradicciones": contradicciones,

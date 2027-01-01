@@ -911,7 +911,7 @@ class GeneradorSoluciones:
                     for mecanismo in mecanismos
                     for variable in mecanismo.get("variables_objetivo", [])
                 ],
-                "datos_utilizados": [
+                "datos_observados": [
                     {
                         "entidad_id": r.get("entidad_id"),
                         "variable_1": r.get("variable_1"),

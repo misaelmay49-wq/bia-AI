@@ -330,8 +330,7 @@ class GeneradorSoluciones:
 
         comparaciones = []
 
-        for anterior, actuaganancia
-        (meses, meses[1:]):
+        for anterior, actual in zip(meses, meses[1:]):
 
             datos_anterior = resumen["por_mes"][anterior]
             datos_actual = resumen["por_mes"][actual]

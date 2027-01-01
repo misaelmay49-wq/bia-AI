@@ -268,7 +268,7 @@ class GeneradorSoluciones:
             metadatos_variables[variable] = (
                 self._obtener_metadatos_variable(
                     variable,
-                    relaciones_relevantes
+                    relaciones_relevantes,
                     datos_negocio 
                 )
             )

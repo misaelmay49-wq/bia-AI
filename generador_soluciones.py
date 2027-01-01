@@ -289,6 +289,31 @@ class GeneradorSoluciones:
             resumen["por_producto"][producto]["ingresos"] += ingresos
             resumen["por_producto"][producto]["ganancias"] += ganancia
 
+        meses = sorted(resumen["por_mes"])
+
+        comparaciones = []
+
+        for anterior, actual in zip(meses, meses[1:]):
+
+            datos_anterior = resumen["por_mes"][anterior]
+            datos_actual = resumen["por_mes"][actual]
+
+            comparaciones.append({
+                "periodo_anterior": anterior,
+                "periodo_actual": actual,
+                "cambio_ingresos": round(
+                    datos_actual["ingresos"] - datos_anterior["ingresos"], 2
+                ),
+                "cambio_ganancias": round(
+                    datos_actual["ganancias"] - datos_anterior["ganancias"], 2
+                ),
+                "cambio_ventas": (
+                    datos_actual["ventas"] - datos_anterior["ventas"]
+                )
+            })
+
+        resumen["comparaciones"] = comparaciones
+
         return resumen
         
 

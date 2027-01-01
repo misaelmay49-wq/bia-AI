@@ -355,9 +355,23 @@ class GeneradorSoluciones:
 
             if variables.intersection(variables_relacion):
 
-                relaciones_relevantes.append(
-                    copy.deepcopy(relacion)
-                )
+                entidades_variables = {
+                    variable.partition("[")[0]
+                    for variable in variables.intersection(variables_relacion)
+                    if "[" in variable
+                }
+
+                entidades_relacion = {
+                    variable.partition("[")[0]
+                    for variable in variables_relacion
+                    if "[" in variable
+                }
+
+                if entidades_variables.intersection(entidades_relacion):
+
+                    relaciones_relevantes.append(
+                        copy.deepcopy(relacion)
+                    )
 
         metadatos_variables = {}
 

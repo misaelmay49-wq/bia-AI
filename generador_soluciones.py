@@ -358,8 +358,8 @@ class GeneradorSoluciones:
                 meses_producto = sorted(datos_producto["por_mes"])
 
                 for anterior, actual in zip(meses_producto, meses_producto[1:]):
-                datos_anterior = datos_producto["por_mes"][anterior]
-                datos_actual = datos_producto["por_mes"][actual]
+                    datos_anterior = datos_producto["por_mes"][anterior]
+                    datos_actual = datos_producto["por_mes"][actual]
 
                 comparaciones_producto[producto].append({
                     "periodo_anterior": anterior,

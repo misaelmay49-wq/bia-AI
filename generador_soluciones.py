@@ -377,6 +377,12 @@ class GeneradorSoluciones:
 
         preguntas = []
 
+        if historial["comparaciones"]:
+            preguntas.append(
+                "Examinar los cambios históricos entre periodos "
+                "y comprobar qué variables podrían explicarlos."
+            )
+
         if not variables:
 
             preguntas.append(

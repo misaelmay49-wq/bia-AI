@@ -143,6 +143,12 @@ class GeneradorSoluciones:
         )
 
         variables.update(
+            self._normalizar_textos(
+                hipotesis.get("variables", [])
+            )
+        )
+
+        variables.update(
             self._normalizar_textos(relacionadas)
         )
 

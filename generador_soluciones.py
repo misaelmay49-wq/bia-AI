@@ -911,19 +911,18 @@ class GeneradorSoluciones:
                     for mecanismo in mecanismos
                     for variable in mecanismo.get("variables_objetivo", [])
                 ],
-                "datos_utilizados": {
-                    variable: [
-                        relacion.get("valor_1")
-                        if relacion.get("variable_1") == variable
-                        else relacion.get("valor_2")
-                        for relacion in analisis["relaciones_relevantes"]
-                        if variable in relacion.get("variables", [])
-                    ]
-                    for variable in sorted(variables)
-                },
-                "validacion_necesaria": evidencias_necesarias,
-                "requiere_aprobacion": True
-            },
+                "datos_utilizados": [
+                    {
+                        "entidad_id": r.get("entidad_id"),
+                        "variable_1": r.get("variable_1"),
+                        "valor_1": str(r.get("valor_1")),
+                        "variable_2": r.get("variable_2"),
+                        "valor_2": str(r.get("valor_2")),
+                        "estado": r.get("estado"),
+                        "causalidad_confirmada": r.get("causalidad_confirmada", False)
+                    }
+                    for r in analisis.get("relaciones_relevantes", [])
+                ],
 
             "riesgos": observaciones,
 

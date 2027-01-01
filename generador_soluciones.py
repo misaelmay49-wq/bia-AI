@@ -225,7 +225,8 @@ class GeneradorSoluciones:
                             "valor": copy.deepcopy(registro[campo]),
                             "entidad": coleccion,
                             "indice": indice,
-                            "campo": campo,
+                            "campo": campo,                         
+                            "entidad_id": str(next((v for k, v in registro.items() if k.endswith("_id") and k != "usuario_id" and k != "categoria_id"), "")),                          
                             "fuente": "datos_negocio"
                         })
 

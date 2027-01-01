@@ -224,6 +224,72 @@ class GeneradorSoluciones:
                         })
 
         return metadatos
+
+    def _analizar_historial(self, datos_negocio):
+
+        ventas = datos_negocio.get("ventas", [])
+
+        resumen = {
+            "total_registros": len(ventas),
+            "por_mes": {},
+            "por_producto": {}
+        }
+
+        for venta in ventas:
+
+            if not isinstance(venta, dict):
+                continue
+
+            fecha = venta.get("fecha")
+
+            if not fecha:
+                continue
+
+            mes = str(fecha)[:7]
+
+            producto = venta.get(
+                "producto",
+                venta.get("nombre_producto", "sin_nombre")
+            )
+
+            cantidad = venta.get("cantidad", 0)
+            ingresos = venta.get("total", 0)
+            ganancia = venta.get("ganancia", 0)
+
+            try:
+                cantidad = float(cantidad or 0)
+                ingresos = float(ingresos or 0)
+                ganancia = float(ganancia or 0)
+            except (TypeError, ValueError):
+                continue
+
+            if mes not in resumen["por_mes"]:
+                resumen["por_mes"][mes] = {
+                    "ventas": 0,
+                    "cantidad": 0,
+                    "ingresos": 0,
+                    "ganancias": 0
+                }
+
+            resumen["por_mes"][mes]["ventas"] += 1
+            resumen["por_mes"][mes]["cantidad"] += cantidad
+            resumen["por_mes"][mes]["ingresos"] += ingresos
+            resumen["por_mes"][mes]["ganancias"] += ganancia
+
+            if producto not in resumen["por_producto"]:
+                resumen["por_producto"][producto] = {
+                    "ventas": 0,
+                    "cantidad": 0,
+                    "ingresos": 0,
+                    "ganancias": 0
+                }
+
+            resumen["por_producto"][producto]["ventas"] += 1
+            resumen["por_producto"][producto]["cantidad"] += cantidad
+            resumen["por_producto"][producto]["ingresos"] += ingresos
+            resumen["por_producto"][producto]["ganancias"] += ganancia
+
+        return resumen
         
 
     def _analizar_causa(

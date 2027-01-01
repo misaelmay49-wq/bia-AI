@@ -330,7 +330,8 @@ class GeneradorSoluciones:
 
         comparaciones = []
 
-        for anterior, actual in zip(meses, meses[1:]):
+        meses_producto_ordenados = sorted(meses_producto)
+        for anterior, actual in zip(meses_producto_ordenados, meses_producto_ordenados[1:]):
 
             datos_anterior = resumen["por_mes"][anterior]
             datos_actual = resumen["por_mes"][actual]

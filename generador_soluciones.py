@@ -75,18 +75,7 @@ class GeneradorSoluciones:
         self.hipotesis_pendientes = []
 
         self.alternativas_pendientes = {}
-
-        ]
-
-        for limite in limites:
-            if (
-                not isinstance(limite, int)
-                or isinstance(limite, bool)
-                or limite < 1
-            ):
-                raise ValueError(
-                    "Los límites deben ser enteros positivos."
-                )
+                        
 
         self.max_mecanismos = max_mecanismos_por_solucion
         self.max_alternativas = max_alternativas

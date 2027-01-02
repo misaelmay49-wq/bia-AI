@@ -1195,7 +1195,8 @@ class GeneradorSoluciones:
         equivalencias = {
             "ventas_dia": "ventas",
             "ventas_semana": "ventas",
-            "ventas_mes": "ventas"
+            "ventas_mes": "ventas",
+            "inventario": "cantidad"
         }
 
         candidatos = []

@@ -295,6 +295,11 @@ class RazonadorBIA:
                     or mecanismo.get("texto")
                 )
 
+                operacion = (
+                    mecanismo.get("operacion")
+                    or datos_mecanismo.get("operacion")
+                )
+
                 if (
                     variables_relacion.intersection(objetivos_normalizados)
                     and isinstance(descripcion, str)
@@ -302,6 +307,10 @@ class RazonadorBIA:
                 ):
                     candidato = copy.deepcopy(mecanismo)
                     candidato["descripcion"] = descripcion
+
+                    if operacion:
+                        candidato["operacion"] = operacion 
+                        
                     candidato["relacion_id"] = relacion_id
                     candidatos.append(candidato)
 

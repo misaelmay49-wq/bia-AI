@@ -148,6 +148,15 @@ class GeneradorHipotesis:
                 if not isinstance(mecanismo, dict):
                     continue
 
+                id_mecanismo = mecanismo.get("relacion_id")
+
+                if id_mecanismo is not None:
+                    if (
+                        not isinstance(id_mecanismo, str)
+                        or id_mecanismo.strip() not in ids_relacion
+                    ):
+                        continue
+
                 operacion = mecanismo.get("operacion")
                 condiciones = mecanismo.get("condiciones", [])
                 limitaciones = mecanismo.get("limitaciones", [])
@@ -157,21 +166,11 @@ class GeneradorHipotesis:
                         "tipo": "prediccion_derivada_del_mecanismo",
                         "descripcion": operacion.strip(),
                         "variables": copy.deepcopy(variables),
-                        "condiciones_requeridas": (
-                            copy.deepcopy(condiciones)
-                            if isinstance(condiciones, list)
-                            else []
-                        ),
-                        "limitaciones": (
-                            copy.deepcopy(limitaciones)
-                            if isinstance(limitaciones, list)
-                            else []
-                        ),
+                        "condiciones_requeridas": copy.deepcopy(condiciones) if isinstance(condiciones, list) else [],
+                        "limitaciones": copy.deepcopy(limitaciones) if isinstance(limitaciones, list) else [],
                         "estado": "pendiente_de_contraste",
                         "causalidad_confirmada": False
                     })
-
-                id_mecanismo = mecanismo.get("relacion_id")
 
                 if id_mecanismo is not None:
                     if (

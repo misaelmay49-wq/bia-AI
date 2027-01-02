@@ -227,7 +227,7 @@ class RazonadorBIA:
                 "cantidad_producto": "cantidad",
                 "stock": "cantidad",
                 "inventario_total": "inventario",
-                "inventario": "cantidad",
+                "inventario": "inventario",
                 "ventas_dia": "ventas",
                 "ventas_semana": "ventas",
                 "ventas_mes": "ventas"
